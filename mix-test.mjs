@@ -4,7 +4,7 @@ import {smoothLoop} from './src/loop.mjs'
 import {bands,Lift,opponentSound,perspective,sampleRpm} from './src/engine-sound.mjs'
 import {half} from './src/track.mjs'
 import {relative} from './src/traffic.mjs'
-import {newCar} from './src/sim.mjs'
+import {newCar, vehicles} from './src/sim.mjs'
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
 for(const points of [[1500,3000,3800,5900],[1350,2650,3950,6500],[1350,2700,3250,5050]]){
@@ -29,9 +29,9 @@ for(const hz of [20,30,60,120,240]){
  lift.reset()
  assert.equal(lift.update(0,5000,3800,false,4.1),false)
 }
-for(const id of [0,1,2,3,4]){
+for(const v of vehicles){
  function pass(along) {
-  return opponentSound(id,0,4900,relative({s:10,d:0,v:60},{s:10+along,d:3,v:30}))
+  return opponentSound(v.id,0,4900,relative({s:10,d:0,v:60},{s:10+along,d:3,v:30}))
  }
  assert.ok(pass(50).rate>pass(0).rate && pass(0).rate>pass(-50).rate)
  close(pass(0).rate,4900/sampleRpm[pass(0).key])
@@ -60,15 +60,15 @@ const audio=new AudioMix(config)
 await audio.ready
 const garage={on:false,view:0}
 const game={p:{...newCar(),rpm:5100,v:42,gas:1},rain:1,go:true,
- ai:[0,1,2].map((car,i)=>({...newCar(3*i-2,3),car,rpm:5200,v:40}))}
+ ai:vehicles.slice(0,3).map((v,i)=>({...newCar(3*i-2,3,v.id),rpm:5200,v:40}))}
 function step(){
  audio.ctx.currentTime+=.02
  audio.update(true,game,garage,false,false)
 }
 const gain=id=>audio.loops[id].g.gain.value
-for(const car of [0,1,2,3,4]){
- config.car=car
- const engine=['high','high','high','italiaH','stiTop'][car]
+for(const v of vehicles){
+ config.car=v.id
+ const engine=v.audio.layers.at(-1).id
  game.p.gas=1; game.p.shift=0
  step()
  const bright=audio.filter.frequency.value,full=gain(engine)
@@ -80,7 +80,7 @@ for(const car of [0,1,2,3,4]){
  game.p.gas=1;step()
  const ids=['wind','rain','wiper','bot0roar','bot1high','bot2roar',engine]
  const before=ids.map(gain)
- if(car===4)assert.ok(gain('stiTop')>0)
+ if(v.id==='subaru-impreza-wrx-sti-2005')assert.ok(gain('stiTop')>0)
  const road=gain('road0'),edge=audio.edgeBus.gain.value,guide=audio.assist.gain.value
  audio.say('Desni ovinek. Priporočeno sto.', 'pilot')
  step()
@@ -170,15 +170,15 @@ if(process.argv.includes('--recordings')){
   if(rms.has(key) && buses[bus])power+=(gain*rms.get(key)*buses[bus])**2
   return realLoop(id,key,bus,gain,...rest)
  }
- for(const car of [0,1,2,3,4]){
-  config.car=car
+ for(const v of vehicles){
+  config.car=v.id
   power=0;step()
   const normal=power
   audio.say('Desni ovinek.', 'pilot')
   power=0;step()
   const change=10*Math.log10(power/normal)
   assert.ok(change < -7, 'background too loud during speech')
-  console.log('Car',car,'wet race: engine, rivals and weather under speech',change.toFixed(2),'dB')
+  console.log('Car',v.id,'wet race: engine, rivals and weather under speech',change.toFixed(2),'dB')
   audio.stopSpeech()
  }
 }

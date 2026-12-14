@@ -1,4 +1,6 @@
 import * as T from './three.module.min.js'
+import {palettes, paints, defaultVehicleId, getVehicle, normalizeColor} from './vehicles.mjs'
+export {palettes, paints}
 export const rgb=(c,metal=.12,rough=.65)=>new T.MeshStandardMaterial({color:c,metalness:metal,roughness:rough,side:T.DoubleSide})
 export const lit=c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide})
 export function draw(w,h,fn){
@@ -10,6 +12,7 @@ export function mesh(g,geo,mat,x=0,y=0,z=0){
  const m=new T.Mesh(geo,mat);g.add(m);m.position.set(x,y,z);return m
 }
 const cube=new T.BoxGeometry(1,1,1),plane=new T.PlaneGeometry(1,1)
+cube.userData.shared=true;plane.userData.shared=true
 export function box(g,m,x,y,z,w,h,d){
  const b=mesh(g,cube,m,x,y,z);b.scale.set(w,h,d);return b
 }
@@ -49,8 +52,6 @@ export function batch(g){
  }
 }
 const identity=new T.Matrix4()
-export const palettes=[['#101826','#0085ff','#e1ff12'],['#e3eff7','#174699','#ff4146'],['#bb1826','#222635','#ffcd38'],['#006255','#141b25','#caff60'],['#f67709','#141728','#fff4ee'],['#471677','#17bafd','#ff7bde'],['#064cc6','#132656','#ffd350']]
-export const paints=['grafitna','bela','rdeča','smaragdna','oranžna','vijolična','ralijevsko modra']
 function plate(num,c1,c2){
  return draw(1024,450,(c,w,h)=>{
  c.fillStyle=c1;c.beginPath();c.moveTo(0,h);c.lineTo(w,8);c.lineTo(w,120);c.lineTo(460,h);c.fill()
@@ -70,14 +71,16 @@ function nameTag(name){
 export function textMap(s,ink='#fff',bg='#121929',w=1024,h=128){
  return draw(w,h,(c,w,h)=>{if(bg){c.fillStyle=bg;c.fillRect(0,0,w,h)}c.fillStyle=ink;c.font='italic 900 '+Math.round(h*.79)+'px Arial';c.textAlign='center';c.fillText(s,w/2,h*.785,w*.91)})
 }
-export function buildCar(scene,{color=0,num='23',name='Miha',car=0}={},simple=false){
- if(car===4)return impreza(scene,color,num,name,simple)
- if(car===3)return italia(scene,color,num,name,simple)
+export function buildCar(scene,{color=0,num='23',name='Miha',car=defaultVehicleId}={},simple=false){
+ const vehicle=getVehicle(car)
+ const col=normalizeColor(color,vehicle.visual.defaultColor)
+ if(vehicle.model.builder==='impreza-sedan')return impreza(scene,col,num,name,simple,vehicle)
+ if(vehicle.model.builder==='italia-coupe')return italia(scene,col,num,name,simple,vehicle)
  const g=new T.Group();scene.add(g)
- const [base,a,b]=palettes[color],paint=rgb(base,.55,.235),blue=rgb(a,.33,.23),acid=rgb(b,.18,.27),dark=rgb(0x0c1018,.36,.33),glass=rgb(0x091626,.51,.115),black=rgb(0x08090d,.02,.78),metal=rgb(0x566579,.74,.27),silver=rgb(0xb9c7d7,.78,.27)
+ const [base,a,b]=palettes[col],paint=rgb(vehicle.model.paletteOverrides?.[col]??base,.55,.235),blue=rgb(a,.33,.23),acid=rgb(b,.18,.27),dark=rgb(0x0c1018,.36,.33),glass=rgb(0x091626,.51,.115),black=rgb(0x08090d,.02,.78),metal=rgb(0x566579,.74,.27),silver=rgb(0xb9c7d7,.78,.27)
  const led=lit(0xe4f8ff),red=lit(0xe80b24),tail=rgb(0x550615,.3,.2)
  const label=decal(plate(num,a,b)),tag=decal(nameTag(name)),banner=decal(textMap('A P E X   /   R X','#0a101d',b))
- const rim=rgb(car==2?0xa38c64:0x364052,.71,.22)
+ const rim=rgb(vehicle.model.rimColor??0x364052,.71,.22)
  const baseGroup=new T.Group();g.add(baseGroup)
  const body=new T.Group();baseGroup.add(body)
  // Bodywork loft, from splitter to diffuser. Wheel flare cutouts in lower side panels.
@@ -100,7 +103,7 @@ export function buildCar(scene,{color=0,num='23',name='Miha',car=0}={},simple=fa
  }
  box(body,black,0,.187,0,1.63,.13,3.8)
  // Sloped glass and roof
- const top=car==1?1.445:car==2?1.303:1.381
+ const top=vehicle.model.roofHeight??1.381
  quad(body,glass,[-.794,.853,-.903],[.794,.853,-.903],[.625,top-.036,-.236],[-.625,top-.036,-.236])
  quad(body,banner,[-.66,top-.121,-.365],[.66,top-.121,-.365],[.623,top-.035,-.24],[-.623,top-.035,-.24],true)
  box(body,paint,0,top-.02,.47,1.29,.061,1.43)
@@ -192,10 +195,10 @@ export function buildCar(scene,{color=0,num='23',name='Miha',car=0}={},simple=fa
 
 
 // 2005 Impreza. Sections describe the sill, shoulder and hood in metres.
-function impreza(scene,color,num,name,simple){
+function impreza(scene,color,num,name,simple,vehicle){
  const g=new T.Group(),body=new T.Group(),doors=[],wheels=[]
  scene.add(g);g.add(body)
- const paint=rgb(palettes[color][0],.46,.21),glass=rgb(0x0b172a,.5,.122)
+ const paint=rgb(vehicle.model.paletteOverrides?.[color]??palettes[color][0],.46,.21),glass=rgb(0x0b172a,.5,.122)
  const dark=rgb(0x10131c,.16,.54),rubber=rgb(0x111215,.01,.88),gold=rgb(0xe4ab48,.63,.24)
  const red=lit(0xe11125),silver=rgb(0xc0c9d2,.73,.27),lamp=lit(0xfff8de),amber=lit(0xff9811)
  const sideDecal=decal(plate(num,'#18356c','#ffc95a')),tag=decal(nameTag(name))
@@ -301,10 +304,10 @@ function impreza(scene,color,num,name,simple){
 }
 
 // Custom bodywork. Coordinates in metres, origin midway between the two axles.
-function italia(scene,color,num,name,simple){
+function italia(scene,color,num,name,simple,vehicle){
  const g=new T.Group(),body=new T.Group(),wheels=[],doors=[]
  g.add(body);scene.add(g)
- const pi=Math.PI,paint=rgb(color===2?0xd81012:palettes[color][0],.37,.205)
+ const pi=Math.PI,paint=rgb(vehicle.model.paletteOverrides?.[color]??palettes[color][0],.37,.205)
  const black=rgb(0x080c11,.15,.43),rubber=rgb(0x141519,.03,.87),inset=rgb(0x05070c,.05,.97)
  const glass=rgb(0x0b1626,.59,.093),silver=rgb(0xced1d4,.75,.19),grey=rgb(0x595c64,.67,.29),yellow=rgb(0xffbe13)
  const red=lit(0xff1122),led=lit(0xe4f7ff),plate=decal(textMap('458   /   '+num,'#e4f2f7','#121824',640,146))

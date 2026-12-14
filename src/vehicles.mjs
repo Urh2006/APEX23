@@ -1,0 +1,744 @@
+// Single source of truth for APEX 23 vehicle definitions, stable IDs and validation.
+// Pure ES module (no DOM or Three.js dependencies) so simulation, audio, peer protocol
+// and Node.js verification suites share identical vehicle data.
+
+/**
+ * @typedef {string} VehicleId
+ *
+ * @typedef {Object} VehicleProgressiveThrottle
+ * @property {number} cornerInitial
+ * @property {number} cornerRise
+ * @property {number} straightInitial
+ * @property {number} straightRise
+ *
+ * @typedef {Object} VehicleAutoBrake
+ * @property {number} gravelSpeedScale
+ * @property {number} highSpeedThreshold
+ * @property {number} highSpeedLookahead
+ * @property {number} highSpeedScale
+ *
+ * @typedef {Object} VehiclePowertrain
+ * @property {'rallycross' | 'gt-na' | 'turbo-boxer'} kind
+ * @property {number} maxAccelGrip
+ * @property {number} [peakTorqueNm]
+ * @property {number} [efficiency]
+ *
+ * @typedef {Object} VehiclePhysics
+ * @property {number} power
+ * @property {number} top
+ * @property {number} grip
+ * @property {number} redline
+ * @property {number} idleRpm
+ * @property {number} garageIdleRpm
+ * @property {number} gears
+ * @property {readonly number[]} ratios
+ * @property {number} [mass]
+ * @property {number} [wheelbase]
+ * @property {boolean} [rwd]
+ * @property {boolean} [boxer]
+ * @property {number} shiftTime
+ * @property {number} gravelPenalty
+ * @property {number} upshiftRatio
+ * @property {number} downshiftRatio
+ * @property {number} clutchSlipSpeed
+ * @property {number} clutchSlipRpm
+ * @property {number} rollingDrag
+ * @property {number} aeroDrag
+ * @property {number} brakeAccel
+ * @property {number} brakeHighSpeedDrop
+ * @property {number} brakeHighSpeedStart
+ * @property {number} brakeHighSpeedSpan
+ * @property {number} corneringGrip
+ * @property {number} coachDecel
+ * @property {VehicleProgressiveThrottle} progressive
+ * @property {VehicleAutoBrake} autoBrake
+ * @property {VehiclePowertrain} powertrain
+ *
+ * @typedef {Object} VehicleDimensions
+ * @property {number} length
+ * @property {number} width
+ * @property {number} height
+ *
+ * @typedef {Object} VehicleCamera
+ * @property {number} cockpitHeight
+ * @property {number} garageSpan
+ * @property {number} garageEngineAngle
+ * @property {number} garageEngineHeightOffset
+ *
+ * @typedef {Object} VehicleModel
+ * @property {'rx-hatch' | 'italia-coupe' | 'impreza-sedan'} builder
+ * @property {number} [roofHeight]
+ * @property {number} [rimColor]
+ * @property {Record<number, number>} [paletteOverrides]
+ *
+ * @typedef {Object} VehicleVisual
+ * @property {number} defaultColor
+ * @property {'rxColor' | 'gtColor' | 'stiColor'} legacyColorGroup
+ *
+ * @typedef {Object} VehicleAudioLayer
+ * @property {string} id
+ * @property {string} key
+ * @property {'low' | 'mid' | 'high' | 'midHigh'} band
+ * @property {number} gain
+ * @property {number} [backGain]
+ * @property {number} [cabinGain]
+ * @property {number} [powerBase]
+ * @property {number} [powerScale]
+ * @property {number} [midWeight]
+ * @property {number} [highWeight]
+ * @property {number} pan
+ *
+ * @typedef {Object} VehicleAudioHarmonics
+ * @property {readonly number[]} orders
+ * @property {readonly number[]} gains
+ * @property {number} powerBase
+ * @property {number} powerScale
+ * @property {number} shiftScale
+ *
+ * @typedef {Object} VehicleAudioWhine
+ * @property {number} baseFreq
+ * @property {number} rpmSpan
+ * @property {number} speedFactor
+ * @property {number} gain
+ *
+ * @typedef {Object} VehicleAudioLift
+ * @property {number} threshold
+ * @property {'turbo' | 'pop' | 'v8'} style
+ * @property {string} [key]
+ * @property {number} [gain]
+ * @property {number} [backGain]
+ * @property {number} [rate]
+ * @property {number} [pan]
+ *
+ * @typedef {Object} VehicleAudio
+ * @property {{key: string, raceRate: number, garageRate: number}} ignition
+ * @property {{style: 'rally' | 'dct'}} shift
+ * @property {VehicleAudioLift} lift
+ * @property {readonly [number, number, number, number]} bands
+ * @property {readonly VehicleAudioLayer[]} layers
+ * @property {string} opponentKey
+ * @property {string} [opponentAltKey]
+ * @property {VehicleAudioHarmonics} [harmonics]
+ * @property {VehicleAudioWhine} [whine]
+ * @property {readonly string[]} [smoothLoops]
+ *
+ * @typedef {Object} VehicleMeta
+ * @property {string} badge
+ * @property {string} drivetrainSpeech
+ * @property {'rallycross' | 'gt' | 'rally-street'} category
+ * @property {boolean} fictional
+ * @property {number} [year]
+ *
+ * @typedef {Object} VehicleDefinition
+ * @property {VehicleId} id
+ * @property {number} [legacyIndex]
+ * @property {string} name
+ * @property {number} price
+ * @property {number} power
+ * @property {number} top
+ * @property {number} grip
+ * @property {number} redline
+ * @property {number} gears
+ * @property {VehicleMeta} meta
+ * @property {VehicleDimensions} dimensions
+ * @property {VehiclePhysics} physics
+ * @property {VehicleCamera} camera
+ * @property {VehicleModel} model
+ * @property {VehicleVisual} visual
+ * @property {VehicleAudio} audio
+ * @property {readonly string[]} specs
+ */
+
+export const palettes = [
+ ['#101826', '#0085ff', '#e1ff12'],
+ ['#e3eff7', '#174699', '#ff4146'],
+ ['#bb1826', '#222635', '#ffcd38'],
+ ['#006255', '#141b25', '#caff60'],
+ ['#f67709', '#141728', '#fff4ee'],
+ ['#471677', '#17bafd', '#ff7bde'],
+ ['#064cc6', '#132656', '#ffd350']
+]
+
+export const paints = ['grafitna', 'bela', 'rdeča', 'smaragdna', 'oranžna', 'vijolična', 'ralijevsko modra']
+
+export const VEHICLE_ID_PATTERN = /^(?=.*[a-z])[a-z0-9][a-z0-9-]{0,47}$/
+
+export const KNOWN_BUILDERS = new Set(['rx-hatch', 'italia-coupe', 'impreza-sedan'])
+export const KNOWN_POWERTRAINS = new Set(['rallycross', 'gt-na', 'turbo-boxer'])
+export const KNOWN_CATEGORIES = new Set(['rallycross', 'gt', 'rally-street'])
+export const KNOWN_LEGACY_GROUPS = new Set(['rxColor', 'gtColor', 'stiColor'])
+export const EFFECT_KEYS = 'stiIdle stiMid stiHigh stiPop idle idle2 mid roar high start gravel stones grass road wet pebbles grit tyre skid shift gear turbo rain wiper crowd fans open close bang wind gtIdle gtMid gtHigh gtIgnition clap cheer roarFans stadium'.split(' ')
+export const KNOWN_EFFECT_KEYS = new Set(EFFECT_KEYS)
+export const KNOWN_ENGINE_LOOPS = new Set(
+ 'idle idle2 mid roar high stiIdle stiMid stiHigh gtIdle gtMid gtHigh'.split(' ')
+)
+
+// Canadian STi 6MT, 225/45 R17, final drive 3.9. Speed at the simulated rev limiter.
+const stiSpeeds = [0, ...[3.636, 2.375, 1.761, 1.346, .971, .756].map(r => Math.PI * .6343 * 7000 * .06 / (3.9 * r))]
+
+const rxAudio = () => ({
+ ignition: {key: 'start', raceRate: 1.22, garageRate: 1.15},
+ shift: {style: 'rally'},
+ lift: {threshold: 3200, style: 'turbo', key: 'turbo', gain: .32, rate: 1.14, pan: .31},
+ bands: [1500, 3000, 3800, 5900],
+ layers: [
+  {id: 'idle', key: 'idle', band: 'low', gain: .65, backGain: .32, pan: -.12},
+  {id: 'idle2', key: 'idle2', band: 'low', gain: .55, backGain: .82, pan: .12},
+  {id: 'mid', key: 'mid', band: 'mid', gain: .66, cabinGain: .73, pan: -.12},
+  {id: 'roar', key: 'roar', band: 'midHigh', midWeight: .47, highWeight: .31, gain: 1, backGain: 1.26, pan: .12},
+  {id: 'high', key: 'high', band: 'high', gain: .76, cabinGain: .67, pan: -.06}
+ ],
+ whine: {baseFreq: 552, rpmSpan: 1650, speedFactor: 5, gain: .013},
+ opponentKey: 'roar',
+ opponentAltKey: 'high'
+})
+
+const rxPhysicsBase = {
+ redline: 8000,
+ idleRpm: 1180,
+ garageIdleRpm: 1200,
+ gears: 6,
+ shiftTime: .095,
+ gravelPenalty: .27,
+ upshiftRatio: .937,
+ downshiftRatio: .76,
+ clutchSlipSpeed: 28,
+ clutchSlipRpm: 3500,
+ rollingDrag: .37,
+ aeroDrag: .00122,
+ brakeAccel: 15.3,
+ brakeHighSpeedDrop: 0,
+ brakeHighSpeedStart: 0,
+ brakeHighSpeedSpan: 1,
+ corneringGrip: 15.3,
+ coachDecel: 12.4,
+ progressive: {cornerInitial: .19, cornerRise: 2.9, straightInitial: .46, straightRise: .85},
+ autoBrake: {gravelSpeedScale: 1, highSpeedThreshold: 0, highSpeedLookahead: 0, highSpeedScale: 1},
+ powertrain: {kind: 'rallycross', maxAccelGrip: 18.08}
+}
+
+const rxCamera = {
+ cockpitHeight: 1.16,
+ garageSpan: 7.37,
+ garageEngineAngle: .06,
+ garageEngineHeightOffset: 0
+}
+
+const rxDimensions = {length: 3.965, width: 1.85, height: 1.38}
+
+function defineVehicle(def) {
+ return {
+  ...def,
+  // Top-level convenience mirrors used across UI and scripts.
+  power: def.physics.power,
+  top: def.physics.top,
+  grip: def.physics.grip,
+  redline: def.physics.redline,
+  gears: def.physics.gears
+ }
+}
+
+/** @type {readonly VehicleDefinition[]} */
+export const vehicles = [
+ defineVehicle({
+  id: 'peugeot-208-wrx',
+  legacyIndex: 0,
+  name: 'Peugeot 208 WRX',
+  price: 0,
+  meta: {
+   badge: '4 × 4',
+   drivetrainSpeech: 'štirikolesni pogon.',
+   category: 'rallycross',
+   fictional: false,
+   year: 2018
+  },
+  dimensions: {...rxDimensions},
+  physics: {
+   ...rxPhysicsBase,
+   power: 560,
+   top: 210,
+   grip: 1,
+   ratios: [0, 68, 108, 136, 161, 188, 210]
+  },
+  camera: {...rxCamera},
+  model: {builder: 'rx-hatch', roofHeight: 1.381, rimColor: 0x364052},
+  visual: {defaultColor: 0, legacyColorGroup: 'rxColor'},
+  audio: rxAudio(),
+  specs: [
+   'Različica iz leta 2018. Štirivaljni bencinski turbo motor, 1.998 kubičnih centimetrov.',
+   '560 konjskih moči. Pogon na vsa štiri kolesa. Šeststopenjski sekvenčni menjalnik. Najvišja hitrost 210 kilometrov na uro.',
+   '850 njutonmetrov pri 4.500 vrtljajih. Največja moč pri 6.000. Omejitev 8.000 vrtljajev na minuto. Tovarniški pospešek do sto v dveh sekundah.',
+   'Dolžina 3.965, širina 1.850, višina 1.380 milimetrov. Platišča 17 palcev. Hod vzmetenja 300 milimetrov. Štiribatne zavore.',
+   'Vozni model, poslikava, zvoki in grafika so prilagojeni tej igri.'
+  ]
+ }),
+ defineVehicle({
+  id: 'boreal-rx-4',
+  legacyIndex: 1,
+  name: 'Boreal RX 4',
+  price: 650,
+  meta: {
+   badge: '4 × 4',
+   drivetrainSpeech: 'štirikolesni pogon.',
+   category: 'rallycross',
+   fictional: true
+  },
+  dimensions: {...rxDimensions, height: 1.445},
+  physics: {
+   ...rxPhysicsBase,
+   power: 515,
+   top: 199,
+   grip: 1.09,
+   ratios: [0, 64, 102, 129, 153, 178, 199]
+  },
+  camera: {...rxCamera},
+  model: {builder: 'rx-hatch', roofHeight: 1.445, rimColor: 0x364052},
+  visual: {defaultColor: 0, legacyColorGroup: 'rxColor'},
+  audio: rxAudio(),
+  specs: [
+   'Izmišljen tekmovalni model na skupni osnovi.',
+   '515 konjskih moči. Pogon na vsa štiri kolesa. Šeststopenjski sekvenčni menjalnik. Najvišja hitrost 199 kilometrov na uro.',
+   'Vozni model, poslikava, zvoki in grafika so prilagojeni tej igri.'
+  ]
+ }),
+ defineVehicle({
+  id: 'vihar-rs',
+  legacyIndex: 2,
+  name: 'Vihar RS',
+  price: 1200,
+  meta: {
+   badge: '4 × 4',
+   drivetrainSpeech: 'štirikolesni pogon.',
+   category: 'rallycross',
+   fictional: true
+  },
+  dimensions: {...rxDimensions, height: 1.303},
+  physics: {
+   ...rxPhysicsBase,
+   power: 610,
+   top: 219,
+   grip: .99,
+   ratios: [0, 71, 113, 142, 168, 196, 219]
+  },
+  camera: {...rxCamera},
+  model: {builder: 'rx-hatch', roofHeight: 1.303, rimColor: 0xa38c64},
+  visual: {defaultColor: 0, legacyColorGroup: 'rxColor'},
+  audio: rxAudio(),
+  specs: [
+   'Izmišljen tekmovalni model na skupni osnovi.',
+   '610 konjskih moči. Pogon na vsa štiri kolesa. Šeststopenjski sekvenčni menjalnik. Najvišja hitrost 219 kilometrov na uro.',
+   'Vozni model, poslikava, zvoki in grafika so prilagojeni tej igri.'
+  ]
+ }),
+ defineVehicle({
+  id: 'ferrari-458-italia',
+  legacyIndex: 3,
+  name: 'Ferrari 458 Italia',
+  price: 0,
+  meta: {
+   badge: 'V8 · RWD',
+   drivetrainSpeech: 'zadnji pogon.',
+   category: 'gt',
+   fictional: false,
+   year: 2010
+  },
+  dimensions: {length: 4.527, width: 1.937, height: 1.213},
+  physics: {
+   power: 570,
+   top: 326,
+   grip: 1.027,
+   redline: 9000,
+   idleRpm: 930,
+   garageIdleRpm: 1200,
+   gears: 7,
+   ratios: [0, 79, 113, 153, 194, 242, 293, 326],
+   mass: 1485,
+   wheelbase: 2.65,
+   rwd: true,
+   shiftTime: .055,
+   gravelPenalty: .37,
+   upshiftRatio: .977,
+   downshiftRatio: .76,
+   clutchSlipSpeed: 45,
+   clutchSlipRpm: 3800,
+   rollingDrag: .155,
+   aeroDrag: .000259,
+   brakeAccel: 10.12,
+   brakeHighSpeedDrop: .78,
+   brakeHighSpeedStart: 25,
+   brakeHighSpeedSpan: 15,
+   corneringGrip: 14.8,
+   coachDecel: 8.6,
+   progressive: {cornerInitial: .32, cornerRise: 2.45, straightInitial: .46, straightRise: .85},
+   autoBrake: {gravelSpeedScale: .907, highSpeedThreshold: 34, highSpeedLookahead: .54, highSpeedScale: .932},
+   powertrain: {kind: 'gt-na', peakTorqueNm: 540, efficiency: .91, maxAccelGrip: 8.84}
+  },
+  camera: {
+   cockpitHeight: 1.01,
+   garageSpan: 7.92,
+   garageEngineAngle: 2.32,
+   garageEngineHeightOffset: .83
+  },
+  model: {builder: 'italia-coupe', paletteOverrides: {2: 0xd81012}},
+  visual: {defaultColor: 2, legacyColorGroup: 'gtColor'},
+  audio: {
+   ignition: {key: 'gtIgnition', raceRate: 1, garageRate: 1},
+   shift: {style: 'dct'},
+   lift: {threshold: 4900, style: 'v8'},
+   bands: [1350, 2650, 3950, 6500],
+   layers: [
+    {id: 'italiaIdle', key: 'gtIdle', band: 'low', gain: .92, pan: .04},
+    {id: 'italiaM', key: 'gtMid', band: 'mid', gain: .87, backGain: .95, pan: -.074},
+    {id: 'italiaH', key: 'gtHigh', band: 'high', gain: 1, powerBase: .76, powerScale: .22, pan: .072}
+   ],
+   harmonics: {orders: [2, 4, 6, 8, 12, 16], gains: [.062, .083, .039, .037, .021, .014], powerBase: .46, powerScale: .54, shiftScale: .54},
+   opponentKey: 'gtHigh'
+  },
+  specs: [
+   'Ferrari 458 Italia. Dvosedežni kupe. Sredinsko nameščen atmosferski bencinski motor V8 s kotom 90 stopinj. Prostornina 4.499 kubičnih centimetrov.',
+   '570 konjskih moči pri 9.000 vrtljajih. Navor 540 njutonmetrov pri 6.000. Vrtina 94 in gib bata 81 milimetrov. Kompresijsko razmerje 12,5 proti ena.',
+   'Pogon zadaj, sedemstopenjski menjalnik F1 z dvema sklopkama. Pravi avto ima elektronski diferencial E-Diff 3, nadzor oprijema F1-Trac in sistem ABS.',
+   'Tovarniški podatki. Več kot 325 kilometrov na uro. Do 100 v manj kot 3,4 sekunde, do 200 v 10,4 sekunde. Z mesta 400 metrov v 11,3 sekunde in kilometer v 20,3 sekunde.',
+   'Dolžina 4.527, širina 1.937, višina 1.213 milimetrov. Medosje 2.650, kolotek spredaj 1.672 in zadaj 1.606 milimetrov.',
+   'Suha masa 1.380 kilogramov, masa za vožnjo 1.485 z lahkimi platišči in športnimi sedeži. 42 odstotkov teže na prednji osi in 58 na zadnji. Rezervoar 86, prtljažnik 230 litrov.',
+   'Pnevmatike spredaj 235 skozi 35, zadaj 295 skozi 35. Platišča 20 palcev, širina spredaj 8,5 in zadaj 10,5 palca. Karbonsko keramični koluti premera 398 in 360 milimetrov.',
+   '127 konjskih moči na liter prostornine. Suha masa na konjsko moč je 2,42 kilograma. Tovarniški čas kroga v Fioranu je minuta in 25 sekund.',
+   'Po takratnem evropskem merilnem ciklu je poraba znašala 13,3 litra na 100 kilometrov in izpust 307 gramov ogljikovega dioksida na kilometer.',
+   'Zavorna pot od 100 do mirovanja 32,5 metra, od 200 pa 128 metrov. V igri so fizika, prestavna razmerja, zvok in zunanja podoba približki.'
+  ]
+ }),
+ defineVehicle({
+  id: 'subaru-impreza-wrx-sti-2005',
+  legacyIndex: 4,
+  name: 'Subaru Impreza WRX STi',
+  price: 0,
+  meta: {
+   badge: 'BOXER · AWD',
+   drivetrainSpeech: 'štirikolesni pogon.',
+   category: 'rally-street',
+   fictional: false,
+   year: 2005
+  },
+  dimensions: {length: 4.415, width: 1.74, height: 1.43},
+  physics: {
+   power: 304,
+   top: 250,
+   grip: .97,
+   redline: 7000,
+   idleRpm: 870,
+   garageIdleRpm: 920,
+   gears: 6,
+   ratios: stiSpeeds,
+   mass: 1504,
+   wheelbase: 2.54,
+   boxer: true,
+   shiftTime: .22,
+   gravelPenalty: .27,
+   upshiftRatio: .937,
+   downshiftRatio: .76,
+   clutchSlipSpeed: 28,
+   clutchSlipRpm: 3500,
+   rollingDrag: .16,
+   aeroDrag: .00032,
+   brakeAccel: 10.4,
+   brakeHighSpeedDrop: 0,
+   brakeHighSpeedStart: 0,
+   brakeHighSpeedSpan: 1,
+   corneringGrip: 15.3,
+   coachDecel: 8.6,
+   progressive: {cornerInitial: .43, cornerRise: 1.8, straightInitial: .46, straightRise: .85},
+   autoBrake: {gravelSpeedScale: 1, highSpeedThreshold: 0, highSpeedLookahead: 0, highSpeedScale: 1},
+   powertrain: {kind: 'turbo-boxer', peakTorqueNm: 407, efficiency: .84, maxAccelGrip: 9.5}
+  },
+  camera: {
+   cockpitHeight: 1.16,
+   garageSpan: 7.92,
+   garageEngineAngle: .06,
+   garageEngineHeightOffset: 0
+  },
+  model: {builder: 'impreza-sedan'},
+  visual: {defaultColor: 6, legacyColorGroup: 'stiColor'},
+  audio: {
+   ignition: {key: 'start', raceRate: .95, garageRate: .95},
+   shift: {style: 'rally'},
+   lift: {threshold: 3800, style: 'pop', key: 'stiPop', gain: .31, backGain: .46, rate: 1, pan: .1},
+   bands: [1350, 2700, 3250, 5050],
+   layers: [
+    {id: 'stiLow', key: 'stiIdle', band: 'low', gain: 1.1, pan: -.05},
+    {id: 'stiMiddle', key: 'stiMid', band: 'mid', gain: 1, backGain: .91, pan: .06},
+    {id: 'stiTop', key: 'stiHigh', band: 'high', gain: 1, powerBase: .81, powerScale: .23, pan: -.045}
+   ],
+   smoothLoops: ['stiIdle', 'stiMid', 'stiHigh'],
+   opponentKey: 'stiHigh'
+  },
+  specs: [
+   'Subaru Impreza WRX STi. Štirivratna športna limuzina, kanadska izvedba za leto 2005. Modra karoserija, zlate napere, odprtina na pokrovu motorja in visoko zadnje krilo.',
+   'Spredaj je 2,5-litrski bokserski štirivaljnik s 16 ventili, turbopolnilnikom in hladilnikom polnilnega zraka. Moč 300 ameriških konjskih moči, približno 304 metrične, pri 6.000 vrtljajih. Navor približno 407 njutonmetrov pri 4.000.',
+   'Stalni štirikolesni pogon, nastavljiv sredinski diferencial in šeststopenjski ročni menjalnik. Končno prestavno razmerje 3,9. V igri lahko vključiš samodejno prestavljanje.',
+   'Dolžina 4.415, širina brez ogledal 1.740, višina 1.430 in medosje 2.540 milimetrov. Masa 1.504 kilograme. Rezervoar 60 litrov.',
+   'Pnevmatike 225 skozi 45 na 17-palčnih kovanih platiščih. Zavore Brembo, spredaj 323 in zadaj 313 milimetrov. Obračalni krog 11,4 metra.',
+   'Fizika in videz sta približka. Igra omeji hitrost na 250 kilometrov na uro. Posnetek motorja WRX STI je prirejen, letnik posnetega vozila ni potrjen.'
+  ]
+ })
+]
+
+export const defaultVehicleId = vehicles[0].id
+
+/** @type {ReadonlyMap<VehicleId, VehicleDefinition>} */
+export const vehicleMap = new Map(vehicles.map(v => [v.id, v]))
+
+/** @type {ReadonlyMap<number, VehicleId>} */
+export const legacyVehicleIds = new Map(
+ vehicles.filter(v => Number.isInteger(v.legacyIndex)).map(v => [v.legacyIndex, v.id])
+)
+
+/** @type {ReadonlySet<string>} */
+export const smoothLoopKeys = new Set(vehicles.flatMap(v => v.audio.smoothLoops || []))
+
+/** @returns {VehicleId[]} */
+export function starterVehicleIds() {
+ return vehicles.filter(v => v.price === 0).map(v => v.id)
+}
+
+/** @param {unknown} ref @returns {VehicleId | null} */
+export function parseVehicleRef(ref) {
+ if (typeof ref === 'string') {
+  if (vehicleMap.has(ref)) return ref
+  if (/^\d+$/.test(ref)) {
+   const n = Number(ref)
+   if (legacyVehicleIds.has(n)) return legacyVehicleIds.get(n)
+  }
+  return null
+ }
+ if (typeof ref === 'number' && Number.isInteger(ref) && legacyVehicleIds.has(ref)) {
+  return legacyVehicleIds.get(ref)
+ }
+ return null
+}
+
+/** @param {unknown} ref @returns {boolean} */
+export function hasVehicle(ref) {
+ return parseVehicleRef(ref) !== null
+}
+
+/** @param {unknown} ref @returns {VehicleId} */
+export function resolveVehicleId(ref) {
+ return parseVehicleRef(ref) ?? defaultVehicleId
+}
+
+/** @param {unknown} ref @returns {VehicleDefinition} */
+export function getVehicle(ref) {
+ return vehicleMap.get(resolveVehicleId(ref))
+}
+
+/** @param {unknown} color @param {number} fallback @returns {number} */
+export function normalizeColor(color, fallback = 0) {
+ if (typeof color === 'number' && Number.isInteger(color) && color >= 0 && color < palettes.length) {
+  return color
+ }
+ return Number.isInteger(fallback) && fallback >= 0 && fallback < palettes.length ? fallback : 0
+}
+
+/**
+ * Validate one vehicle definition and return a list of human-readable errors.
+ * @param {any} v
+ * @returns {string[]}
+ */
+export function validateVehicle(v) {
+ const errors = []
+ const fail = msg => errors.push(`${v?.id || '(unnamed)'}: ${msg}`)
+ const finitePos = x => typeof x === 'number' && Number.isFinite(x) && x > 0
+ const finiteNonNeg = x => typeof x === 'number' && Number.isFinite(x) && x >= 0
+
+ if (!v || typeof v !== 'object') return ['Vehicle entry must be an object']
+ if (typeof v.id !== 'string' || !VEHICLE_ID_PATTERN.test(v.id)) fail('invalid stable id')
+ if (v.legacyIndex !== undefined && (!Number.isInteger(v.legacyIndex) || v.legacyIndex < 0)) fail('invalid legacyIndex')
+ if (typeof v.name !== 'string' || !v.name.trim()) fail('missing name')
+ if (!Number.isInteger(v.price) || v.price < 0) fail('invalid price')
+
+ if (!v.meta || typeof v.meta.badge !== 'string' || !v.meta.badge.trim()) fail('missing meta.badge')
+ if (!v.meta || typeof v.meta.drivetrainSpeech !== 'string' || !v.meta.drivetrainSpeech.trim()) fail('missing meta.drivetrainSpeech')
+ if (!v.meta || !KNOWN_CATEGORIES.has(v.meta.category)) fail('invalid meta.category')
+
+ if (!v.dimensions || !finitePos(v.dimensions.length) || v.dimensions.length < 2 || v.dimensions.length > 8) fail('invalid dimensions.length')
+ if (!v.dimensions || !finitePos(v.dimensions.width) || v.dimensions.width < 1 || v.dimensions.width > 3) fail('invalid dimensions.width')
+ if (!v.dimensions || !finitePos(v.dimensions.height) || v.dimensions.height < .8 || v.dimensions.height > 3.5) fail('invalid dimensions.height')
+
+ const ph = v.physics
+ if (!ph || typeof ph !== 'object') {
+  fail('missing physics')
+ } else {
+  if (!finitePos(ph.power)) fail('invalid physics.power')
+  if (!finitePos(ph.top)) fail('invalid physics.top')
+  if (!finitePos(ph.grip)) fail('invalid physics.grip')
+  if (!finitePos(ph.idleRpm) || !finitePos(ph.redline) || ph.idleRpm >= ph.redline) fail('invalid rpm bounds')
+  if (!finitePos(ph.garageIdleRpm) || ph.garageIdleRpm < ph.idleRpm || ph.garageIdleRpm >= ph.redline) fail('invalid physics.garageIdleRpm')
+  if (!Number.isInteger(ph.gears) || ph.gears < 1 || ph.gears > 10) fail('invalid physics.gears')
+  if (!Array.isArray(ph.ratios) || ph.ratios.length !== ph.gears + 1 || ph.ratios[0] !== 0) {
+   fail('physics.ratios length must equal gears + 1 starting with 0')
+  } else {
+   for (let i = 1; i < ph.ratios.length; i++) {
+    if (!finitePos(ph.ratios[i]) || ph.ratios[i] <= ph.ratios[i - 1]) fail(`non-increasing gear ratio at ${i}`)
+   }
+   if (ph.ratios[ph.gears] < ph.top * .95) fail('top gear ratio cannot reach vehicle top speed')
+  }
+  if (!finiteNonNeg(ph.shiftTime) || ph.shiftTime > 1) fail('invalid physics.shiftTime')
+  if (!finiteNonNeg(ph.gravelPenalty) || ph.gravelPenalty >= 1) fail('invalid physics.gravelPenalty')
+  if (!finitePos(ph.downshiftRatio) || !finitePos(ph.upshiftRatio) || ph.downshiftRatio >= ph.upshiftRatio || ph.upshiftRatio > 1) fail('invalid shift ratios')
+  if (!finitePos(ph.clutchSlipSpeed) || !finiteNonNeg(ph.clutchSlipRpm)) fail('invalid clutch slip parameters')
+  if (!finiteNonNeg(ph.rollingDrag) || !finiteNonNeg(ph.aeroDrag)) fail('invalid drag coefficients')
+  if (!finitePos(ph.brakeAccel) || !finitePos(ph.corneringGrip) || !finitePos(ph.coachDecel)) fail('invalid braking or cornering parameters')
+  if (!finiteNonNeg(ph.brakeHighSpeedDrop)) fail('invalid physics.brakeHighSpeedDrop')
+  if (ph.brakeHighSpeedDrop > 0 && (!finiteNonNeg(ph.brakeHighSpeedStart) || !finitePos(ph.brakeHighSpeedSpan))) fail('invalid high-speed brake fade parameters')
+  const pr = ph.progressive
+  if (!pr || !finitePos(pr.cornerInitial) || pr.cornerInitial > 1 || !finitePos(pr.cornerRise) || !finitePos(pr.straightInitial) || pr.straightInitial > 1 || !finitePos(pr.straightRise)) {
+   fail('invalid physics.progressive')
+  }
+  const ab = ph.autoBrake
+  if (!ab || !finitePos(ab.gravelSpeedScale) || ab.gravelSpeedScale > 1 || !finiteNonNeg(ab.highSpeedThreshold) || !finiteNonNeg(ab.highSpeedLookahead) || !finitePos(ab.highSpeedScale) || ab.highSpeedScale > 1) {
+   fail('invalid physics.autoBrake')
+  }
+  if (!ph.powertrain || !KNOWN_POWERTRAINS.has(ph.powertrain.kind)) {
+   fail('unknown powertrain.kind')
+  } else {
+   if (!finitePos(ph.powertrain.maxAccelGrip)) fail('invalid powertrain.maxAccelGrip')
+   if (ph.powertrain.kind !== 'rallycross') {
+    if (!finitePos(ph.mass)) fail('non-rallycross powertrain requires physics.mass')
+    if (!finitePos(ph.powertrain.peakTorqueNm)) fail('non-rallycross powertrain requires peakTorqueNm')
+    if (!finitePos(ph.powertrain.efficiency) || ph.powertrain.efficiency > 1) fail('invalid powertrain.efficiency')
+   }
+  }
+ }
+
+ const cam = v.camera
+ if (!cam || !finitePos(cam.cockpitHeight) || !finitePos(cam.garageSpan) || !Number.isFinite(cam.garageEngineAngle) || !Number.isFinite(cam.garageEngineHeightOffset)) {
+  fail('invalid camera parameters')
+ }
+
+ if (!v.model || !KNOWN_BUILDERS.has(v.model.builder)) fail('unknown model.builder')
+ if (v.model?.roofHeight !== undefined && !finitePos(v.model.roofHeight)) fail('invalid model.roofHeight')
+ if (v.model?.rimColor !== undefined && (!Number.isInteger(v.model.rimColor) || v.model.rimColor < 0 || v.model.rimColor > 0xffffff)) fail('invalid model.rimColor')
+ if (v.model?.paletteOverrides !== undefined) {
+  if (!v.model.paletteOverrides || typeof v.model.paletteOverrides !== 'object' || Array.isArray(v.model.paletteOverrides)) {
+   fail('invalid model.paletteOverrides')
+  } else {
+   for (const [k, val] of Object.entries(v.model.paletteOverrides)) {
+    const idx = Number(k)
+    const validHex = typeof val === 'string' && /^#[0-9a-f]{6}$/i.test(val)
+    const validInt = Number.isInteger(val) && val >= 0 && val <= 0xffffff
+    if (!Number.isInteger(idx) || idx < 0 || idx >= palettes.length || (!validHex && !validInt)) {
+     fail(`invalid model.paletteOverrides entry ${k}`)
+    }
+   }
+  }
+ }
+
+ if (!v.visual || !Number.isInteger(v.visual.defaultColor) || v.visual.defaultColor < 0 || v.visual.defaultColor >= palettes.length) {
+  fail('invalid visual.defaultColor')
+ }
+ if (!v.visual || !KNOWN_LEGACY_GROUPS.has(v.visual.legacyColorGroup)) {
+  fail('invalid visual.legacyColorGroup')
+ }
+
+ const au = v.audio
+ if (!au || typeof au !== 'object') {
+  fail('missing audio')
+ } else {
+  if (!au.ignition || !KNOWN_EFFECT_KEYS.has(au.ignition.key) || !finitePos(au.ignition.raceRate) || !finitePos(au.ignition.garageRate)) fail('invalid audio.ignition')
+  if (!au.shift || !['rally', 'dct'].includes(au.shift.style)) fail('invalid audio.shift')
+  if (!au.lift || !['turbo', 'pop', 'v8'].includes(au.lift.style) || !finitePos(au.lift.threshold) || (ph && au.lift.threshold >= ph.redline)) fail('invalid audio.lift')
+  if (au.lift?.key && !KNOWN_EFFECT_KEYS.has(au.lift.key)) fail(`unknown audio.lift.key ${au.lift.key}`)
+  if (au.lift?.gain !== undefined && !finiteNonNeg(au.lift.gain)) fail('invalid audio.lift.gain')
+  if (au.lift?.backGain !== undefined && !finiteNonNeg(au.lift.backGain)) fail('invalid audio.lift.backGain')
+  if (au.lift?.rate !== undefined && !finitePos(au.lift.rate)) fail('invalid audio.lift.rate')
+  if (au.lift?.pan !== undefined && (!Number.isFinite(au.lift.pan) || au.lift.pan < -1 || au.lift.pan > 1)) fail('invalid audio.lift.pan')
+  if (!Array.isArray(au.bands) || au.bands.length !== 4 || !au.bands.every(finitePos)) {
+   fail('audio.bands must contain 4 positive numbers')
+  } else {
+   const [ls, le, hs, he] = au.bands
+   if (!(ls < le && le <= hs && hs < he)) fail('audio.bands transitions must be ordered and non-overlapping')
+  }
+  if (!Array.isArray(au.layers) || au.layers.length === 0) {
+   fail('audio.layers must be non-empty')
+  } else {
+   const seenLayerIds = new Set()
+   for (const layer of au.layers) {
+    if (!layer || typeof layer !== 'object') { fail('audio layer must be an object'); continue }
+    if (!layer.id || seenLayerIds.has(layer.id)) fail(`duplicate or missing audio layer id ${layer.id}`)
+    seenLayerIds.add(layer.id)
+    if (!KNOWN_ENGINE_LOOPS.has(layer.key)) fail(`unknown engine loop sample ${layer.key}`)
+    if (!['low', 'mid', 'high', 'midHigh'].includes(layer.band)) fail(`invalid audio layer band ${layer.band}`)
+    if (!finiteNonNeg(layer.gain) || !Number.isFinite(layer.pan) || layer.pan < -1 || layer.pan > 1) fail(`invalid audio layer gain/pan for ${layer.id}`)
+    if (layer.backGain !== undefined && !finiteNonNeg(layer.backGain)) fail(`invalid audio layer backGain for ${layer.id}`)
+    if (layer.cabinGain !== undefined && !finiteNonNeg(layer.cabinGain)) fail(`invalid audio layer cabinGain for ${layer.id}`)
+    const hasBase = layer.powerBase !== undefined, hasScale = layer.powerScale !== undefined
+    if (hasBase !== hasScale || (hasBase && (!finiteNonNeg(layer.powerBase) || !Number.isFinite(layer.powerScale)))) {
+     fail(`invalid audio layer powerBase/powerScale for ${layer.id}`)
+    }
+    if (layer.band === 'midHigh' && (!finiteNonNeg(layer.midWeight) || !finiteNonNeg(layer.highWeight) || layer.midWeight + layer.highWeight <= 0)) {
+     fail(`invalid midHigh weights for ${layer.id}`)
+    }
+   }
+  }
+  if (!KNOWN_ENGINE_LOOPS.has(au.opponentKey)) fail(`unknown audio.opponentKey ${au.opponentKey}`)
+  if (au.opponentAltKey && !KNOWN_ENGINE_LOOPS.has(au.opponentAltKey)) fail(`unknown audio.opponentAltKey ${au.opponentAltKey}`)
+  if (au.harmonics) {
+   const {orders, gains, powerBase, powerScale, shiftScale} = au.harmonics
+   if (!Array.isArray(orders) || !Array.isArray(gains) || !orders.length || orders.length !== gains.length || !orders.every(finitePos) || !gains.every(finiteNonNeg) || !finiteNonNeg(powerBase) || !Number.isFinite(powerScale) || !finiteNonNeg(shiftScale)) {
+    fail('invalid audio.harmonics')
+   }
+  }
+  if (au.whine !== undefined) {
+   const w = au.whine
+   if (!w || !finitePos(w.baseFreq) || !finiteNonNeg(w.rpmSpan) || !finiteNonNeg(w.speedFactor) || !finiteNonNeg(w.gain)) {
+    fail('invalid audio.whine')
+   }
+  }
+  if (au.smoothLoops !== undefined) {
+   if (!Array.isArray(au.smoothLoops)) {
+    fail('audio.smoothLoops must be an array')
+   } else {
+    for (const key of au.smoothLoops) {
+     if (!KNOWN_ENGINE_LOOPS.has(key)) fail(`unknown smoothLoop key ${key}`)
+    }
+   }
+  }
+ }
+
+ if (!Array.isArray(v.specs) || !v.specs.length || !v.specs.every(s => typeof s === 'string' && s.trim().length > 0)) {
+  fail('specs must be a non-empty array of strings')
+ }
+ return errors
+}
+
+/**
+ * Validate a complete vehicle registry (uniqueness + schema).
+ * @param {readonly VehicleDefinition[]} list
+ * @returns {string[]}
+ */
+export function validateVehicles(list = vehicles) {
+ const errors = []
+ if (!Array.isArray(list) || !list.length) return ['Vehicle registry must be non-empty']
+ const ids = new Set()
+ const legacy = new Set()
+ let freeCount = 0
+ for (const v of list) {
+  errors.push(...validateVehicle(v))
+  if (v?.id) {
+   if (ids.has(v.id)) errors.push(`Duplicate vehicle id: ${v.id}`)
+   ids.add(v.id)
+  }
+  if (Number.isInteger(v?.legacyIndex)) {
+   if (legacy.has(v.legacyIndex)) errors.push(`Duplicate legacyIndex: ${v.legacyIndex}`)
+   legacy.add(v.legacyIndex)
+  }
+  if (v?.price === 0) freeCount++
+ }
+ if (!freeCount) errors.push('Vehicle registry must include at least one free starter vehicle')
+ return errors
+}
+
+const bootErrors = validateVehicles(vehicles)
+if (bootErrors.length) {
+ throw new Error('Invalid vehicle registry:\n' + bootErrors.join('\n'))
+}

@@ -2,6 +2,15 @@ import * as T from './three.module.min.js'
 import {rgb,lit,draw,mesh,box,panel,quad,batch,buildCar,decal,textMap} from './car.mjs'
 import {L,wrap,clamp,mix,road,half,height,line,gravel,limit,next,corners,circuit,bounds,barrier,stands} from './track.mjs'
 import {buildFans} from './fans.mjs'
+import {getVehicle,normalizeColor} from './vehicles.mjs'
+export function disposeCar(car){
+ car.g.traverse(o=>{
+  if(!o.isMesh&&!o.isLineSegments)return
+  if(o.geometry&&!o.geometry.userData?.shared)o.geometry.dispose()
+  const mats=Array.isArray(o.material)?o.material:[o.material]
+  for(const m of mats){if(m){if(m.map)m.map.dispose();m.dispose()}}
+ })
+}
 const pi=Math.PI,vec=(...a)=>new T.Vector3(...a)
 let seed=33452
 function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
@@ -276,13 +285,14 @@ export class Renderer{
   this.worlds[circuit]={circuit:scene,sun,sky:skyDome,track:tr,dust,enemy}
  }
  setPlayer(c){
-  const k=[c.car,c.name,c.color,c.num].join()
+  const vehicle=getVehicle(c.car),color=normalizeColor(c.color,vehicle.visual.defaultColor)
+  const k=[vehicle.id,c.name,color,c.num].join()
   if(k===this.key)return
   if(this.player){
    this.player.g.removeFromParent()
-   this.player.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material.map)o.material.map.dispose();o.material.dispose()}})
+   disposeCar(this.player)
   }
-  this.key=k;this.player=buildCar(this.garage,c)
+  this.key=k;this.player=buildCar(this.garage,{...c,car:vehicle.id,color})
  }
  menu(c,settings,tm){
   this.size(c);this.setPlayer(c)
@@ -294,13 +304,13 @@ export class Renderer{
   this.jack.visible=servicing&&lift>.01
   this.jack.scale.y=.35+.65*lift
   car.g.position.y=.29*lift
-  const wide=cam.aspect>1.3,span=wide?1:1.26
+  const wide=cam.aspect>1.3,span=wide?1:1.26,camCfg=getVehicle(c.car).camera
   let a=.87+(c.still?0:Math.sin(tm*.16)*.36)
-  if(settings.demo)a=settings.view===2?2.85:settings.view===1?(c.car===3?2.32:.06):1.24
+  if(settings.demo)a=settings.view===2?2.85:settings.view===1?camCfg.garageEngineAngle:1.24
   if(servicing)a=(settings.side||1)*2.12
-  const spanAtCar=(c.car>=3?7.92:7.37)*span*Math.max(1,1.74/cam.aspect),rad=6.84
+  const spanAtCar=camCfg.garageSpan*span*Math.max(1,1.74/cam.aspect),rad=6.84
   cam.fov=360/pi*Math.atan(Math.tan(pi/10)*spanAtCar/rad)
-  cam.position.set(Math.sin(a)*rad,1.85+Math.cos(a)*.12+(c.car===3&&settings.demo&&settings.view===1?.83:0),-Math.cos(a)*rad)
+  cam.position.set(Math.sin(a)*rad,1.85+Math.cos(a)*.12+(settings.demo&&settings.view===1?camCfg.garageEngineHeightOffset:0),-Math.cos(a)*rad)
   cam.lookAt(0,.66,0);cam.setViewOffset(this.w,this.h,servicing?0:-this.w*(wide?.205:.215),0,this.w,this.h)
   car.doors.forEach((o,j)=>o.rotation.y=(settings.open?1:0)*(j?1:-1)*1.01)
   car.body.rotation.set(0,0,0);car.wheels.forEach(w=>w.rotation.set(0,0,0))
@@ -336,7 +346,7 @@ export class Renderer{
   const facing=road(p.s,p.d),reverse=p.rev,inside=c.cam===1
   tr.animate(tm,facing,c)
   const a=facing.h+p.yaw+(reverse?pi:0)
-  const d=inside?.31:c.cam===2?-10:-6.15,ht=inside?(c.car===3?1.01:1.16):c.cam===2?4.85:2.25
+  const d=inside?.31:c.cam===2?-10:-6.15,ht=inside?getVehicle(c.car).camera.cockpitHeight:c.cam===2?4.85:2.25
   const shake=c.shake?(p.tyres[0]&&Math.abs(p.v)>2?.017*Math.sin(tm*64):0)+p.impact*.14*Math.cos(tm*49):0
   const fx=Math.sin(a),fz=-Math.cos(a)
   cam.fov=c.fov+clamp(Math.abs(p.v)/54)*4;cam.updateProjectionMatrix()
@@ -360,13 +370,24 @@ export class Renderer{
    a.halo.visible=!!c.outline&&a!==car
   }
   pose(car,p);car.g.visible=!inside
-  const guests=this.worlds[circuit].guests??={}
-  if(ai[0]?.car>=3){
-   const id=ai[0].car
-   guests[id]??=buildCar(this.circuit,{name:'RX',num:58,car:id,color:id===4?6:2},true)
+  const world=this.worlds[circuit]
+  if(game.duel){
+   this.enemy.forEach(e=>{e.g.visible=false})
+   const opp=ai[0],oppVehicle=getVehicle(opp?.car),oppColor=normalizeColor(opp?.color,oppVehicle.visual.defaultColor)
+   const gKey=oppVehicle.id+':'+oppColor
+   if(world.guestKey!==gKey){
+    if(world.guest){
+     world.guest.g.removeFromParent()
+     disposeCar(world.guest)
+    }
+    world.guestKey=gKey
+    world.guest=buildCar(this.circuit,{name:'RX',num:58,car:oppVehicle.id,color:oppColor},true)
+   }
+   pose(world.guest,opp)
+  }else{
+   if(world.guest)world.guest.g.visible=false
+   this.enemy.forEach((e,i)=>pose(e,ai[i]))
   }
-  for(const [id,guest] of Object.entries(guests))pose(guest,Number(id)===ai[0]?.car?ai[0]:null)
-  this.enemy.forEach((e,i)=>pose(e,ai[i]?.car>=3?null:ai[i]))
   const dust=this.dust
   if(!game.go)this.particles.length=0
   if(dt>0&&Math.abs(p.v)>6&&(p.tyres[0]||rain>.3||p.slip>.39)&&rand()<(c.less?.16:.86)){

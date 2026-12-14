@@ -1,12 +1,12 @@
 import {AudioMix,songNames,post} from './audio.mjs'
 import {Renderer} from './view.mjs'
-import {paints} from './car.mjs'
-import {vehicles} from './sim.mjs'
+import {paints,vehicles,defaultVehicleId,getVehicle,starterVehicleIds} from './vehicles.mjs'
+import {STORAGE_KEY,defaultCarColors,loadStoredProfile,selectVehicle,setVehicleColor,buyOrSelectVehicle} from './profile.mjs'
 import {corners,L,clamp,courses,circuit,setCircuit} from './track.mjs'
 import {Race,dashboard,fmt,seconds,tracks,modes,camNames,stageNames} from './race.mjs'
 import {Link} from './peer.mjs'
 const $=s=>document.getElementById(s)
-const key='apex23-01'
+const key=STORAGE_KEY
 const names=['Slepi','Slabovidni','Videči']
 const presets=[
  {speak:true,navigator:true,coach:true,traffic:true,exitCue:0,sayGround:true,guide:true,edge:true,size:100,hud:100,theme:0,edges:false,line:false,outline:false,dim:false,still:false,glare:true,shake:true,less:false,solid:false,bold:false,stroke:2},
@@ -21,28 +21,14 @@ const binds=[
  ['quieter','Stišaj glasbo','Comma'],['louder','Pojačaj glasbo','Period'],['mute','Glasba','KeyM'],['song','Naslednja skladba','KeyN'],['house','House glasba','KeyH'],['note','Naslednji ovinek','KeyO'],['read','Celotno stanje','KeyI']
 ]
 const basic=Object.fromEntries(binds.map(([id,n,k])=>[id,k]))
-const blank={...presets[0],profile:-1,circuit:0,keyAssist:true,progressive:true,stiColor:6,uiVol:65,fansVol:65,sceneMusic:true,gtColor:2,custom:[],color:0,num:'23',name:'Miha',car:0,owned:[0],level:0,wins:0,balance:0,reader:'auto',
+const blank={...presets[0],profile:-1,circuit:0,keyAssist:true,progressive:true,uiVol:65,fansVol:65,sceneMusic:true,custom:[],color:0,carColors:defaultCarColors(),num:'23',name:'Miha',car:defaultVehicleId,owned:starterVehicleIds(),level:0,wins:0,balance:0,reader:'auto',
  engine:74,turnPan:60,tyre:67,groundVol:70,edgeVol:90,exitVol:78,enemies:46,voice:96,copilot:100,amb:64,effects:72,music:45,lastMusic:45,song:0,beacon:74,rate:115,
  interval:0,automatic:true,autoBrake:true,autoSteer:true,difficulty:0,laps:3,weather:0,damage:true,cam:0,fov:57,eco:false,opacity:95,
  edgeColor:'#f6ff19',ink:'#ffffff',paper:'#132236',history:[],bindings:{...basic},lesson:0,vibration:true,wheel:false,turnAxis:0,gasAxis:2,brakeAxis:3,invert:true}
-let c=structuredClone(blank)
-try{
- const stored=JSON.parse(localStorage.getItem(key)||'{}')
- Object.assign(c,stored)
- if(stored.profile===2){c.traffic=stored.traffic??false;c.coach=stored.coach??false}
- if(stored.tyre!=null&&stored.groundVol==null)c.groundVol=stored.tyre
- if(stored.beacon!=null&&stored.edgeVol==null&&stored.beacon!==74)c.edgeVol=stored.beacon
- if(stored.profile>=0&&stored.sayGround==null)c.sayGround=stored.profile!==2
-}catch{}
-c.owned=[0,3,4,...c.owned.filter(i=>i===1||i===2)]
+let storage=null
+try{storage=localStorage}catch{}
+let c=loadStoredProfile(storage,blank,binds,basic)
 setCircuit(c.circuit);c.circuit=circuit
-// Preserve assigned controls when adding shortcuts in later builds.
-const previousBindings=c.bindings;c.bindings={...basic,...previousBindings}
-for(const [id,,k] of binds){
- if(!Object.hasOwn(previousBindings,id)&&Object.values(previousBindings).includes(k)){
-  c.bindings[id]=Array.from('QWERTYUIOPASDFGHJKLZXCVBNM',x=>'Key'+x).find(v=>!Object.values(c.bindings).includes(v))||k
- }
-}
 const prefKeys=Object.keys(presets[0])
 const save=()=>{
  if(c.profile>=0)c.custom[c.profile]=Object.fromEntries(prefKeys.map(k=>[k,c[k]]))
@@ -108,7 +94,8 @@ function paint(){
  div.classList.toggle('cue-list',current==='cues');div.replaceChildren()
  $('title').textContent=title;$('section').textContent=current==='welcome'?'Prvi zagon':paused?'Premor':current==='home'?courses[circuit].label+'  /  '+courses[circuit].country:'APEX 23   /   '+(names[c.profile]||'Rallycross')
  $('detail').textContent=detail;$('detail').scrollTop=0
- $('carlabel').innerHTML='<strong>'+vehicles[c.car].name+'</strong><span>#'+esc(c.num)+' &nbsp; / &nbsp; '+vehicles[c.car].power+' KM &nbsp; / &nbsp; '+(c.car===3?'V8 · RWD':c.car===4?'BOXER · AWD':'4 × 4')+'</span>'
+ const activeVehicle=getVehicle(c.car)
+ $('carlabel').innerHTML='<strong>'+esc(activeVehicle.name)+'</strong><span>#'+esc(c.num)+' &nbsp; / &nbsp; '+activeVehicle.power+' KM &nbsp; / &nbsp; '+esc(activeVehicle.meta.badge)+'</span>'
  $('carlabel').hidden=paused||current==='results'
  rows.forEach((r,i)=>{
   const o=document.createElement('button');o.type='button';o.role='menuitem';o.tabIndex=-1;o.className='row'+(r.info?' info':'')
@@ -182,14 +169,8 @@ function paintEdit(label,k){
 }
 const quick=(m)=>{mode=m;go('setup')}
 function createMenu(){
- let v=vehicles[c.car],prior=c.car,track=courses[circuit];detail=''
- const changeCar=()=>{
-  const group=i=>i===3?'gtColor':i===4?'stiColor':'rxColor'
-  if(group(prior)!==group(c.car)){
-   c[group(prior)]=c.color
-   c.color=c[group(c.car)]??0
-  }
- }
+ let v=getVehicle(c.car),prior=c.car,track=courses[circuit];detail=''
+ const changeCar=()=>{selectVehicle(c,c.car,prior)}
  const selection=sub('Proga in avto','selection',track.name+'. '+v.name+'. Bližnjica F10.')
  switch(current){
  case 'welcome':
@@ -216,7 +197,7 @@ function createMenu(){
  case 'selection':
   title='Proga in avto';detail='Levo ali desno spremeni izbiro. Escape jo shrani in te vrne.'
   rows=[option('Proga','circuit',courses.map(t=>t.name+' · '+t.desc),'Izbiraj s puščicama levo in desno.',null,()=>{setCircuit(c.circuit);c.lesson=0}),
-    option('Avto','car',c.owned.map(i=>vehicles[i].name),'Vsa vozila iz tvoje garaže. Levo in desno za menjavo.',c.owned,changeCar),
+    option('Avto','car',c.owned.map(id=>getVehicle(id).name),'Vsa vozila iz tvoje garaže. Levo in desno za menjavo.',c.owned,changeCar),
     sub('Opis proge','track'),sub('Tehnični podatki','specs'),sub('Garaža','garage'),act('Nazaj',back)];break
  case 'track':
   title=track.name;rows=[...(circuit===2?[
@@ -239,49 +220,26 @@ function createMenu(){
  case 'garage':
   title='Garaža';detail=v.name+' · '+paints[c.color]+' barva, dirkalna poslikava. Številka '+c.num+'. Na steklu '+c.name+' in slovenska zastava.'
   rows=[act(garage.on?'Ugasni motor':'Zaženi motor',()=>{
-   garage.on=!garage.on;if(garage.on)audio.play(c.car===3?'gtIgnition':'start','motor',.77,c.car===3?1:c.car===4?.95:1.15);refresh();toast(garage.on?'Motor teče. Drži puščico desno za plin.':'Motor ugasnjen.')
+   garage.on=!garage.on;if(garage.on)audio.ignition(c.car,'garage');refresh();toast(garage.on?'Motor teče. Drži puščico desno za plin.':'Motor ugasnjen.')
   },'Na tej postavki drži puščico desno za plin. Spusti za prosti tek.'),
   act(garage.open?'Zapri vrata':'Odpri vrata',()=>{garage.open=!garage.open;audio.play(garage.open?'open':'close','sfx',.86,1,-.28);refresh();toast(garage.open?'Vrata odprta.':'Vrata zaprta.')}),
   null,
-  option('Barva','color',paints),act('Številka',()=>setText('Številka','num',2,/^[0-9]{1,2}$/),'Številka na vratih.',c.num),
+  option('Barva','color',paints,'',null,()=>{setVehicleColor(c,c.color)}),act('Številka',()=>setText('Številka','num',2,/^[0-9]{1,2}$/),'Številka na vratih.',c.num),
   act('Ime voznika',()=>setText('Ime voznika','name',14,/^[\p{L}\p{M} .'-]{1,14}$/u),'Napis na stranskem steklu.',c.name),sub('Tehnični podatki','specs'),sub('Izbira vozila','shop'),act('Nazaj',back)]
   rows[2]=act('Poslušaj',()=>listen(1),'Puščici za menjavo položaja in zvoka.',['V kabini','Pri motorju','Pri izpuhu'][garage.view],listen);break
  case 'specs':
-  title=v.name;rows=c.car===4?[
-   note('Subaru Impreza WRX STi. Štirivratna športna limuzina, kanadska izvedba za leto 2005. Modra karoserija, zlate napere, odprtina na pokrovu motorja in visoko zadnje krilo.'),
-   note('Spredaj je 2,5-litrski bokserski štirivaljnik s 16 ventili, turbopolnilnikom in hladilnikom polnilnega zraka. Moč 300 ameriških konjskih moči, približno 304 metrične, pri 6.000 vrtljajih. Navor približno 407 njutonmetrov pri 4.000.'),
-   note('Stalni štirikolesni pogon, nastavljiv sredinski diferencial in šeststopenjski ročni menjalnik. Končno prestavno razmerje 3,9. V igri lahko vključiš samodejno prestavljanje.'),
-   note('Dolžina 4.415, širina brez ogledal 1.740, višina 1.430 in medosje 2.540 milimetrov. Masa 1.504 kilograme. Rezervoar 60 litrov.'),
-   note('Pnevmatike 225 skozi 45 na 17-palčnih kovanih platiščih. Zavore Brembo, spredaj 323 in zadaj 313 milimetrov. Obračalni krog 11,4 metra.'),
-   note('Fizika in videz sta približka. Igra omeji hitrost na 250 kilometrov na uro. Posnetek motorja WRX STI je prirejen, letnik posnetega vozila ni potrjen.'),act('Nazaj',back)]:c.car===3?[
-   note('Ferrari 458 Italia. Dvosedežni kupe. Sredinsko nameščen atmosferski bencinski motor V8 s kotom 90 stopinj. Prostornina 4.499 kubičnih centimetrov.'),
-   note('570 konjskih moči pri 9.000 vrtljajih. Navor 540 njutonmetrov pri 6.000. Vrtina 94 in gib bata 81 milimetrov. Kompresijsko razmerje 12,5 proti ena.'),
-   note('Pogon zadaj, sedemstopenjski menjalnik F1 z dvema sklopkama. Pravi avto ima elektronski diferencial E-Diff 3, nadzor oprijema F1-Trac in sistem ABS.'),
-   note('Tovarniški podatki. Več kot 325 kilometrov na uro. Do 100 v manj kot 3,4 sekunde, do 200 v 10,4 sekunde. Z mesta 400 metrov v 11,3 sekunde in kilometer v 20,3 sekunde.'),
-   note('Dolžina 4.527, širina 1.937, višina 1.213 milimetrov. Medosje 2.650, kolotek spredaj 1.672 in zadaj 1.606 milimetrov.'),
-   note('Suha masa 1.380 kilogramov, masa za vožnjo 1.485 z lahkimi platišči in športnimi sedeži. 42 odstotkov teže na prednji osi in 58 na zadnji. Rezervoar 86, prtljažnik 230 litrov.'),
-   note('Pnevmatike spredaj 235 skozi 35, zadaj 295 skozi 35. Platišča 20 palcev, širina spredaj 8,5 in zadaj 10,5 palca. Karbonsko keramični koluti premera 398 in 360 milimetrov.'),
-   note('127 konjskih moči na liter prostornine. Suha masa na konjsko moč je 2,42 kilograma. Tovarniški čas kroga v Fioranu je minuta in 25 sekund.'),
-   note('Po takratnem evropskem merilnem ciklu je poraba znašala 13,3 litra na 100 kilometrov in izpust 307 gramov ogljikovega dioksida na kilometer.'),
-   note('Zavorna pot od 100 do mirovanja 32,5 metra, od 200 pa 128 metrov. V igri so fizika, prestavna razmerja, zvok in zunanja podoba približki.'),act('Nazaj',back)]:[
-   note(c.car?'Izmišljen tekmovalni model na skupni osnovi.':'Različica iz leta 2018. Štirivaljni bencinski turbo motor, 1.998 kubičnih centimetrov.'),
-   note(v.power+' konjskih moči. Pogon na vsa štiri kolesa. Šeststopenjski sekvenčni menjalnik. Najvišja hitrost '+v.top+' kilometrov na uro.'),
-   ...(!c.car?[note('850 njutonmetrov pri 4.500 vrtljajih. Največja moč pri 6.000. Omejitev 8.000 vrtljajev na minuto. Tovarniški pospešek do sto v dveh sekundah.'),
-   note('Dolžina 3.965, širina 1.850, višina 1.380 milimetrov. Platišča 17 palcev. Hod vzmetenja 300 milimetrov. Štiribatne zavore.')]:[]),
-   note('Vozni model, poslikava, zvoki in grafika so prilagojeni tej igri.'),act('Nazaj',back)];break
+  title=v.name;rows=[...v.specs.map(note),act('Nazaj',back)];break
  case 'career':
   title='Kariera';detail='Dobroimetje '+c.balance+' točk. Zmage '+c.wins+'.'
   rows=[act(stageNames[c.level],()=>launch('career'),'Za napredovanje se uvrsti med prva dva. Zmaga prinese 500 točk, drugo mesto 300, ostala 100.',(c.level+1)+' / 3'),
    note(['En krog, suha steza.','Dva kroga v dežju.','Trije krogi v spremenljivem vremenu.'][c.level]),selection,sub('Nakup vozil','shop'),sub('Pomoč pri vožnji','driver',driverState()),act('Nazaj',back)];break
  case 'shop':
   title='Vozila';detail='Dobroimetje '+c.balance+' točk. Peugeot, Ferrari in Subaru so brezplačni. Boreal in Vihar sta izmišljena.'
-  rows=vehicles.map((v,i)=>act(v.name,()=>{
-   if(!c.owned.includes(i)){
-    if(c.balance<v.price)return toast('Premalo točk. Zberi še '+(v.price-c.balance)+'.')
-    c.balance-=v.price;c.owned.push(i)
-   }
-   c.car=i;changeCar();save();refresh();toast('Izbrano vozilo '+v.name+'. Stanje '+c.balance+' točk.')
-  },v.power+' konjskih moči. '+v.top+' kilometrov na uro. '+(c.owned.includes(i)?'Enter izbere vozilo.':'Enter kupi vozilo s točkami iz kariere.'),c.car===i?'Izbran':c.owned.includes(i)?'V garaži':v.price+' točk'))
+  rows=vehicles.map(item=>act(item.name,()=>{
+   const outcome=buyOrSelectVehicle(c,item.id)
+   if(!outcome.ok)return toast('Premalo točk. Zberi še '+outcome.needed+'.')
+   save();refresh();toast('Izbrano vozilo '+item.name+'. Stanje '+c.balance+' točk.')
+  },item.power+' konjskih moči. '+item.top+' kilometrov na uro. '+(c.owned.includes(item.id)?'Enter izbere vozilo.':'Enter kupi vozilo s točkami iz kariere.'),c.car===item.id?'Izbran':c.owned.includes(item.id)?'V garaži':item.price+' točk'))
   rows.push(act('Nazaj',back));break
  case 'settings':
   title='Nastavitve';rows=[sub('Pomoč pri vožnji','driver',driverState()),sub('Zvok in glasba','audio'),sub('Grafika in pogled','video'),sub('Upravljanje','keys'),sub('Igralni plošček in volan','controller'),sub('Prenos v živo','stream'),sub('Dostopnost','access'),act('Nazaj',back)];break
@@ -390,7 +348,7 @@ function createMenu(){
   title='Dvoboj';detail=duelStatus||'Dva voznika, dva kroga po suhem. Gostitelj izračuna trke.'
   rows=networkMenu();break
  case 'about':
-  title='APEX 23';detail='Rallycross  ·  Windows  ·  Demo 0.6.0'
+  title='APEX 23';detail='Rallycross  ·  Windows  ·  Demo 0.7.0'
   rows=[note('Izvirna igra za Miho. Prostorski zvok, slovenski sovoznik in prikaz v treh razsežnostih.'),
    note('Zunanja podoba je lastna interpretacija. Med predlogami so Peugeot 208 WRX, Ferrari 458 Italia, Subaru Impreza WRX STi, Lydden Hill in Red Bull Ring. Kraški krog je izmišljen. Igra ni uradni izdelek proizvajalca ali dirkališča.'),
    note('Glasba MintoDog, cynicmusic, sdacfn in Of Far Different Nature. Učinki s Freesound so pod licenco CC0. Prirejen posnetek Ferrarija iz Goodwooda, avtor Edvvc, licenca CC BY-SA 3.0. Zvok Subaruja je priredba posnetka Hungarian Supercar Spotters, CC BY 3.0. Celoten seznam je v datoteki Posnetki v mapi igre.'),note('Pogon prikaza Three.js in Microsoft WebView2. Podatki o vožnjah se shranjujejo na tem računalniku.'),act('Nazaj',back)];break
@@ -410,7 +368,7 @@ audio.streamState=ok=>{if(!ok)feed=-1;refresh();toast(ok?'Drugi izhod vključen.
 function netMsg(text){duelStatus=text;if(current==='net'||current==='results'){refresh();audio.say(text)}}
 function networkMenu(){
  if(link.active)return [
-  act(link.me?'Čakam tekmeca':'Pripravljen',()=>{link.me=true;link.send('ready|'+circuit+'|'+c.car);startBoth()},'Gostitelj določi progo. Oba voznika potrdita pripravljenost.'),
+  act(link.me?'Čakam tekmeca':'Pripravljen',()=>{link.ready(circuit,c.car,c.color);startBoth()},'Gostitelj določi progo. Oba voznika potrdita pripravljenost.'),
   act('Prekini povezavo',home)]
  const newCode=async data=>{
   if(peerBusy)return;peerBusy=true
@@ -490,8 +448,9 @@ function finish(){
  lines.push('Trki: '+g.hits+'. Poškodbe: '+Math.round(g.p.damage)+' odstotkov. Časovni pribitek: '+g.penalty+' sekund.')
  if(g.serviceTime)lines.push('Na servisu '+g.serviceTime+' '+(g.serviceTime===4?'sekunde':'sekund')+'. Čas je že vštet v rezultat.')
  lines.push(g.lost>.13?'V ovinku '+g.worst+' si bil '+seconds(g.lost)+' nad priporočeno hitrostjo. Naslednjič zaviraj prej.':g.hits?'Za čistejšo vožnjo spremljaj nizki zvok roba in popravi smer stran od njega.':'V ovinkih si dobro prilagodil hitrost. Poskusi še z manj pomoči.')
- lines.push(vehicles[c.car].name+'. '+tracks[g.weather]+'. '+driverState())
- result={head,lines}
+ const v=getVehicle(c.car)
+ lines.push(v.name+'. '+tracks[g.weather]+'. '+driverState())
+ result={head,lines,vehicleId:v.id}
  c.history.unshift(result);c.history=c.history.slice(0,20);save();go('results',true)
 }
 function duelResult(){
@@ -499,7 +458,8 @@ function duelResult(){
 }
 function all(){
  if(active())return race.status
- return ['Apeks 23. Rallycross. '+courses[circuit].name+'.',title,detail,vehicles[c.car].name+' številka '+c.num+', '+vehicles[c.car].power+' konjskih moči, '+(c.car===3?'zadnji pogon.':'štirikolesni pogon.'),...rows.map((r,i)=>(i===cursor?'Izbrano. ':'')+describe(i)), 'Puščici za izbiro. Enter potrdi. Escape nazaj. F1 pomoč. F2 govor.'].join(' ')
+ const v=getVehicle(c.car)
+ return ['Apeks 23. Rallycross. '+courses[circuit].name+'.',title,detail,v.name+' številka '+c.num+', '+v.power+' konjskih moči, '+v.meta.drivetrainSpeech,...rows.map((r,i)=>(i===cursor?'Izbrano. ':'')+describe(i)), 'Puščici za izbiro. Enter potrdi. Escape nazaj. F1 pomoč. F2 govor.'].join(' ')
 }
 function special(k){
  if(k==='F1'){
@@ -656,10 +616,11 @@ function frame(t){
   }
  }else{
   if(race?.duel&&race.done&&link.other.time&&duelStatus!==duelResult()&&current==='results')netMsg(duelResult())
+  const ph=getVehicle(c.car).physics
   if(garage.on){
    garage.gas=(current==='garage'&&cursor===0&&pressed.has('ArrowRight'))||down('gas')?1:0
-   garage.rpm=clamp(garage.rpm+dt*(garage.gas?7330:-4610),c.car===4?920:1200,(vehicles[c.car].redline||8000)-5)
-  }else{garage.rpm=c.car===4?920:1200;garage.gas=0}
+   garage.rpm=clamp(garage.rpm+dt*(garage.gas?7330:-4610),ph.garageIdleRpm,ph.redline-5)
+  }else{garage.rpm=ph.garageIdleRpm;garage.gas=0}
   if(graphics&&(renderRequired||(!c.still&&t-menuAt>50&&!document.hidden))){
    try{renderer.menu(c,garage,tm);menuAt=t;renderRequired=false}catch(e){fallback(e)}
   }

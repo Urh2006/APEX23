@@ -1,6 +1,7 @@
 import {Spotter,describeCars,nearby} from './traffic.mjs'
 import {L,bounds,cornerSpeed,clamp,wrap,road,half,limit,gravel,next,corners,surfaces,recommendation,guide} from './track.mjs'
-import {newCar,change,drive,recover,vehicles,bot,contact,damageCar} from './sim.mjs'
+import {newCar,change,drive,recover,bot,contact,damageCar} from './sim.mjs'
+import {getVehicle,normalizeColor,resolveVehicleId} from './vehicles.mjs'
 const $=s=>document.getElementById(s)
 export const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+String(Math.floor(t*1000)%1000).padStart(3,'0')
 export const seconds=t=>(t.toFixed(2).replace('.',',')+' sekunde')
@@ -21,12 +22,16 @@ export class Race{
   this.serviceTime=0;this.lastImpact=-1;this.lost=0;this.worst=0;this.damage=0;this.penalty=0
   this.say='';this.sayUntil=-1;this.sendT=0;this.auto=6;this.tracked=-1
   this.resetCues()
-  this.p=newCar(0,this.comp?-2.65:this.duel?(link.host?-2.5:2.5):0);this.p.car=c.car
+  const vehicle=getVehicle(c.car)
+  this.p=newCar(0,this.comp?-2.65:this.duel?(link.host?-2.5:2.5):0,vehicle.id)
   this.ai=this.comp?[newCar(0,2.77),newCar(-8,-2.77),newCar(-8,2.77)]:this.duel?[link.other]:[]
-  if(this.duel)Object.assign(link.other,newCar(0,link.host?2.5:-2.5),{time:0,car:link.remoteCar||0})
+  if(this.duel){
+   const opp=getVehicle(link.remoteCar)
+   Object.assign(link.other,newCar(0,link.host?2.5:-2.5,opp.id),{time:0,color:normalizeColor(link.remoteColor,opp.visual.defaultColor)})
+  }
   this.split=0;this.rewind=[];this.lastSnapshot=-1
   if(this.school)this.lesson(c.lesson)
-  this.audio.play(c.car===3?'gtIgnition':'start','motor',.76,c.car===3?1:c.car===4?.95:1.22)
+  this.audio.ignition(vehicle.id,'race')
   if(this.ai.length&&c.traffic&&c.navigator){
    const grid=nearby(this.p,this.ai,this.duel)[0]
    this.alert(tracks[this.weather]+'. '+grid.name+' '+grid.text+'.',3.9)
@@ -61,7 +66,7 @@ export class Race{
  get place(){const p=this.p;return (this.ai.length?'Mesto '+this.rank+' od '+(this.ai.length+1)+'. ':'')+'Krog '+this.lap+(isFinite(this.laps)?' od '+this.laps:'')+'. '+Math.floor(wrap(p.s))+' metrov. '+(Math.abs(p.d)<.65?'Sredina':Math.abs(p.d).toFixed(1).replace('.',',')+' metra '+(p.d>0?'desno':'levo')+' od sredine')+'. '+this.surface+'.'}
  get surface(){return this.p.tyres[0]===this.p.tyres[1]?surfaces[this.p.tyres[0]]:'levo '+surfaces[this.p.tyres[0]]+', desno '+surfaces[this.p.tyres[1]]}
  get gears(){return (this.p.rev?'Vzvratno':'Prestava '+this.p.gear)+'. '+Math.round(this.p.rpm)+' vrtljajev.'}
- get nav(){if(this.time<this.exitUntil)return 'Konec ovinka. Ravno.';let n=next(this.p.s);return (n.delta>0?'Čez '+Math.round(n.delta)+' metrov. ':'V ovinku. ')+n.hint+' Priporočeno '+recommendation(this.p.s,this.rain,vehicles[this.c.car].top)+' kilometrov na uro.'}
+ get nav(){if(this.time<this.exitUntil)return 'Konec ovinka. Ravno.';let n=next(this.p.s);return (n.delta>0?'Čez '+Math.round(n.delta)+' metrov. ':'V ovinku. ')+n.hint+' Priporočeno '+recommendation(this.p.s,this.rain,getVehicle(this.c.car).physics.top)+' kilometrov na uro.'}
  get status(){if(this.p.service)return 'Do konca servisa '+(['','ena','dve'][Math.ceil(this.p.service)]||Math.ceil(this.p.service))+' '+unitSeconds(Math.ceil(this.p.service))+'.';return modes[this.mode]+'. '+camNames[this.c.cam]+'. '+(this.c.automatic?'Samodejno':'Ročno')+' prestavljanje. '+this.speed+' kilometrov na uro. '+this.gears+' '+this.place+' '+this.nav+' Čas '+seconds(this.elapsed)+'. '+(isFinite(this.best)?'Najboljši krog '+seconds(this.best)+'. ':'')+Math.round(this.rain*100)+' odstotkov dežja. Poškodbe '+Math.floor(this.p.damage)+' odstotkov.'+(this.p.puncture?' '+this.flatMessage:'')+(this.ai.length?' '+this.traffic:'')+(this.say&&this.say!==this.flatMessage?' '+this.say:'')}
  instruction(){return corners[this.c.lesson].hint+(this.c.autoBrake?' Drži plin.':' Prilagodi hitrost.')+' S tipko B ponoviš ovinek.'}
  resetCues(){
@@ -70,7 +75,7 @@ export class Race{
  }
  lesson(k){
   this.resetCues()
-  this.c.lesson=k;this.start=Math.max(corners[k].a-84,k?corners[k-1].b+2:0);this.end=Math.min(corners[k].b+26,corners[k+1]?.a-3||Infinity);this.p=newCar(this.start);this.p.car=this.c.car
+  this.c.lesson=k;this.start=Math.max(corners[k].a-84,k?corners[k-1].b+2:0);this.end=Math.min(corners[k].b+26,corners[k+1]?.a-3||Infinity);this.p=newCar(this.start,0,resolveVehicleId(this.c.car))
   this.elapsed=0;this.time=0;this.max=0;this.sayUntil=-1;this.tracked=-1;this.bad=0;this.serviceTime=0;this.lastImpact=-1;this.lost=0;this.hits=0;this.say='';this.rewind=[]
  }
  alert(s,sec=1.6,kind='pilot'){
@@ -113,7 +118,7 @@ export class Race{
   if(phase<3){this.audio.effect('mechanic',p.puncture);return}
   const changed=!!p.puncture
   p.damage=p.puncture=p.impactZone=p.service=0
-  p.rpm=this.c.car===4?920:1200;p.ghost=1.6;p.tyres=gravel(p.s)?[1,1]:[0,0]
+  p.rpm=getVehicle(this.c.car).physics.garageIdleRpm;p.ghost=1.6;p.tyres=gravel(p.s)?[1,1]:[0,0]
   this.tracked=-1;this.resetCues()
   this.alert(changed?'Guma zamenjana. Nadaljuj.':'Popravljeno. Nadaljuj.',1.8,this.c.speak?'menu':'pilot')
  }
@@ -152,15 +157,16 @@ export class Race{
   let nextCall='',dur=1.15
   const say=(key,text,t)=>{if(!flags[key]){flags[key]=true;nextCall=text;dur=t||1.15}}
   const approaching=this.school?n.a===corners[this.c.lesson].a:p.s<L*this.laps&&(this.lap<this.laps||s<=corners.at(-1).b)
-  const target=cornerSpeed(n,this.rain,vehicles[c.car].top)
-  const decel=(c.car===3||c.car===4?8.6:12.4)*(1-.29*this.rain)*(gravel(s)?.68:1)
+  const ph=getVehicle(c.car).physics
+  const target=cornerSpeed(n,this.rain,ph.top)
+  const decel=ph.coachDecel*(1-.29*this.rain)*(gravel(s)?.68:1)
   const fast=v>target/3.6+1
   const stopDist=Math.max(0,v*v-(target/3.6)**2)/(2*decel)
   const coaching=c.coach&&!c.autoBrake&&!p.puncture
   // Allow for spoken instructions and reaction before the latest braking point.
   const brakeNow=coaching&&fast&&to>v*.75&&to<stopDist+v*1.52
   if(approaching&&!brakeNow&&to<Math.max(30,v*5.4+clamp(p.acc,0,9)*2.65,stopDist+v*2.55)&&to>Math.max(21,v*1.62)&&this.time>this.sayUntil&&this.time>this.exitUntil-.22&&this.time>.68){
-   say('info',n.word+' '+recommendation(s,this.rain,vehicles[c.car].top),1.69)
+   say('info',n.word+' '+recommendation(s,this.rain,ph.top),1.69)
   }
   if(approaching&&!nextCall&&(brakeNow||to>v*1.06&&to<Math.max(v*1.82,stopDist+v*.85)&&fast&&this.time>this.sayUntil)){
    flags.info=true
@@ -193,7 +199,7 @@ export class Race{
    const after=next(n.b+1),gap=after.a-n.b
    if(gap>0&&gap<110&&s>n.a+9&&n.b-s>=v*2.39&&n.b-s<=v*3.79){
     flags.linked=after.a
-    say('chain','Sledi '+(after.dir===1?'desni ':'levi ')+recommendation(n.b+1,this.rain,vehicles[c.car].top)+'.',1.47)
+    say('chain','Sledi '+(after.dir===1?'desni ':'levi ')+recommendation(n.b+1,this.rain,ph.top)+'.',1.47)
    }
   }
   if(this.time>this.reportUntil&&inside&&!flags.linked&&room>Math.max(40,v*2.3)&&s>n.a+40&&!nextCall&&available){
@@ -299,9 +305,10 @@ export function dashboard(g,c,tm){
  if(oldLength!==L||g.time-lastMap>.08||g.time<lastMap||!g.go&&lastMap!==g.time){minimap(g,c);lastMap=g.time;oldLength=L}
  ui('time','<small>ČAS KROGA</small>'+fmt(g.elapsed)+(isFinite(g.best)?'<small>REKORD &nbsp; '+fmt(g.best)+'</small>':''))
  ui('position','<small>'+modes[g.mode].toUpperCase()+'</small>'+(g.ai.length?'<b>'+g.rank+'</b> / '+(g.ai.length+1)+' &nbsp; ':'')+(g.school?'OVINEK '+(g.c.lesson+1):'KROG '+g.lap+(isFinite(g.laps)?' / '+g.laps:'')))
- ui('speed','<b>'+(p.rev?'R':p.gear)+'</b><strong>'+g.speed+'</strong> km/h<i style="width:'+Math.round(p.rpm*100/(vehicles[c.car].redline||8000))+'%;'+(p.rpm>(vehicles[c.car].redline||8000)-560?'background:#ff5433':'')+'"></i><small>'+Math.round(p.rpm/50)*50+' vrt/min &nbsp; '+(c.automatic?'AUTO':'ROČNO')+'</small>')
+ const ph=getVehicle(c.car).physics
+ ui('speed','<b>'+(p.rev?'R':p.gear)+'</b><strong>'+g.speed+'</strong> km/h<i style="width:'+Math.round(p.rpm*100/ph.redline)+'%;'+(p.rpm>ph.redline-560?'background:#ff5433':'')+'"></i><small>'+Math.round(p.rpm/50)*50+' vrt/min &nbsp; '+(c.automatic?'AUTO':'ROČNO')+'</small>')
  ui('surface',p.service?'SERVIS · '+Math.ceil(p.service)+' s':(p.rev?'VZVRATNO':g.surface.toUpperCase())+(p.damage?' · '+Math.floor(p.damage)+' % ŠKODE':'')+(p.puncture?' · SERVIS '+(g.repairKey||'P'):''))
- ui('turn',p.rev?'<b>↓</b> Vzvratno':g.time<g.exitUntil?'<b>↑</b> RAVNO':'<b>'+(n.dir>0?'↱':'↰')+'</b><div><small>'+n.word+' '+(n.delta>0?Math.ceil(n.delta/5)*5+' m':'')+'</small>'+recommendation(p.s,g.rain,vehicles[c.car].top)+' km/h</div>')
+ ui('turn',p.rev?'<b>↓</b> Vzvratno':g.time<g.exitUntil?'<b>↑</b> RAVNO':'<b>'+(n.dir>0?'↱':'↰')+'</b><div><small>'+n.word+' '+(n.delta>0?Math.ceil(n.delta/5)*5+' m':'')+'</small>'+recommendation(p.s,g.rain,ph.top)+' km/h</div>')
  if(p.service)ui('turn','<b>⚙</b> Servis · '+Math.ceil(p.service)+' s')
  $('call').textContent=p.service?(p.puncture?'Menjava gume':'Popravilo vozila'):g.go&&g.time<.72?'':g.say
  $('start').textContent=g.go?(g.time<.68?'START':''):g.pre>3?'':Math.max(1,Math.ceil(g.pre))

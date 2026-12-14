@@ -2,9 +2,10 @@ import {bands,Lift,opponentSound,perspective,sampleRpm} from './engine-sound.mjs
 import {relative} from './traffic.mjs'
 import {smoothLoop} from './loop.mjs'
 import {clamp,mix,wrap,L,guide,surface,edgeWarning,stands,road} from './track.mjs'
+import {EFFECT_KEYS,defaultVehicleId,getVehicle,smoothLoopKeys} from './vehicles.mjs'
 export const songNames=['Pure Raceway','Hella Bumps','Funky House','Arbitrary','Still','Fever Stadium','Hot Roadway','Cool Highway','Neon Sign Circuit','Liquid Flame','Bouncer']
 const songs=['pure-raceway.ogg','hella-bumps-menu-music.mp3','funky-house.mp3','arbitrary.mp3','still.mp3','fever-stadium.ogg','hot-roadway.ogg','cool-highway-remake.ogg','neon-sign-circuit.ogg','liquid.mp3','bouncer.mp3']
-const effects='stiIdle stiMid stiHigh stiPop idle idle2 mid roar high start gravel stones grass road wet pebbles grit tyre skid shift gear turbo rain wiper crowd fans open close bang wind gtIdle gtMid gtHigh gtIgnition clap cheer roarFans stadium'.split(' ')
+const effects=EFFECT_KEYS
 const host=window.chrome?.webview
 export const post=s=>host?.postMessage(s)
 // Lado reads a numeral before a unit as an ordinal in some short phrases.
@@ -40,7 +41,7 @@ export class AudioMix{
    try{
     const sound=await a.decodeAudioData(await (await fetch('data/'+k+'.ogg')).arrayBuffer())
     this.buffers[k]=sound
-    if(sound.numberOfChannels===1&&['stiIdle','stiMid','stiHigh'].includes(k)){
+    if(sound.numberOfChannels===1&&smoothLoopKeys.has(k)){
      const samples=sound.getChannelData(0),smooth=smoothLoop(samples,sound.sampleRate)
      if(smooth!==samples){
       const buffer=a.createBuffer(1,smooth.length,sound.sampleRate)
@@ -125,7 +126,12 @@ export class AudioMix{
  }
  loop(id,key,channel,vol,rate=1,pan=0){
   let o=this.loops[id]
-  if(!o&&vol>.0004&&this.buffers[key])o=this.loops[id]=this.play(key,channel,0,rate,pan,true)
+  if(o&&o.key!==key){
+   try{o.s.stop()}catch{}
+   o.p.disconnect();o.space?.disconnect()
+   delete this.loops[id];o=null
+  }
+  if(!o&&vol>.0004&&this.buffers[key]){o=this.loops[id]=this.play(key,channel,0,rate,pan,true);if(o)o.key=key}
   if(o){
    o.active=true
    this.set(o.g.gain,clamp(vol,0,2),.052);this.set(o.s.playbackRate,clamp(rate,.25,3),.038);this.set(o.p.pan,clamp(pan,-1,1))
@@ -212,7 +218,7 @@ export class AudioMix{
    if(x>3.1)this.stopPreview()
   }else if(d.id==='traffic'){
    const along=(x-2)*12
-   this.opponent('previewCar',{rpm:4750,car:0},0,{along,across:-3.5,range:Math.hypot(along,3.5),closing:-12*Math.sign(along)},1)
+   this.opponent('previewCar',{rpm:4750,car:defaultVehicleId},0,{along,across:-3.5,range:Math.hypot(along,3.5),closing:-12*Math.sign(along)},1)
    if(x>4)this.stopPreview()
   }else if(d.id==='guide'){
    if(x>=(d.at||0)){
@@ -291,37 +297,61 @@ export class AudioMix{
    if(p.big)this.loop('far'+i,'crowd','spectator',level*.43,.97+i*.004,pan*.57)
   }
  }
- ferrari(rpm,power,volume,back,shifting){
-  const [low,mid,high]=bands(rpm,1350,2650,3950,6500)
-  this.loop('italiaIdle','gtIdle','motor',volume*low*.92,rpm/sampleRpm.gtIdle,.04)
-  this.loop('italiaM','gtMid','motor',volume*mid*(back?.95:.87),rpm/sampleRpm.gtMid,-.074)
-  this.loop('italiaH','gtHigh','motor',volume*high*(.76+power*.22),rpm/sampleRpm.gtHigh,.072)
-  // 4 ignition events per crank revolution, with intake growl and exhaust harmonics.
-  if(!this.v8){
-   this.v8=[2,4,6,8,12,16].map(order=>{
-    const osc=this.ctx.createOscillator(),gain=this.ctx.createGain()
-    gain.gain.value=0;osc.connect(gain).connect(this.motor);osc.start()
-    return {osc,gain,order}
-   })
-  }
-  const pitch=rpm/60
-  for(const [i,v] of this.v8.entries()){
-   this.set(v.osc.frequency,v.order*pitch,.023)
-   this.set(v.gain.gain,volume*[.062,.083,.039,.037,.021,.014][i]*(.46+power*.54)*(shifting?.54:1),.027)
-  }
+ ignition(car,mode='race'){
+  const ig=getVehicle(car).audio.ignition
+  this.play(ig.key,'motor',mode==='garage'?.77:.76,mode==='garage'?ig.garageRate:ig.raceRate)
  }
- boxer(rpm,power,volume,back){
-  const [low,mid,high]=bands(rpm,1350,2700,3250,5050)
-  this.loop('stiLow','stiIdle','motor',volume*low*1.1,rpm/sampleRpm.stiIdle,-.05)
-  this.loop('stiMiddle','stiMid','motor',volume*mid*(back?.91:1),rpm/sampleRpm.stiMid,.06)
-  this.loop('stiTop','stiHigh','motor',volume*high*(.81+power*.23),rpm/sampleRpm.stiHigh,-.045)
+ silenceHarmonics(){
+  if(this.harmonics)for(const v of this.harmonics)this.set(v.gain.gain,0)
+ }
+ engine(vehicle,rpm,power,amount,cabin,back,shifting,v,du){
+  const au=vehicle.audio
+  const [low,mid,high]=bands(rpm,...au.bands)
+  for(const layer of au.layers){
+   const weight=layer.band==='low'?low:layer.band==='mid'?mid:layer.band==='high'?high:mid*(layer.midWeight||0)+high*(layer.highWeight||0)
+   const viewGain=back&&layer.backGain!=null?layer.backGain:cabin&&layer.cabinGain!=null?layer.cabinGain:layer.gain
+   const loadGain=layer.powerBase!=null?layer.powerBase+power*layer.powerScale:1
+   this.loop(layer.id,layer.key,'motor',amount*weight*viewGain*loadGain,rpm/sampleRpm[layer.key],layer.pan)
+  }
+  if(au.harmonics){
+   const {orders,gains,powerBase,powerScale,shiftScale}=au.harmonics
+   if(!this.harmonics||this.harmonics.length<orders.length){
+    const prev=this.harmonics||[]
+    this.harmonics=orders.map((_,i)=>{
+     if(prev[i])return prev[i]
+     const osc=this.ctx.createOscillator(),gain=this.ctx.createGain()
+     gain.gain.value=0;osc.connect(gain).connect(this.motor);osc.start()
+     return {osc,gain}
+    })
+   }
+   const pitch=rpm/60
+   for(let i=0;i<this.harmonics.length;i++){
+    const h=this.harmonics[i]
+    if(i<orders.length){
+     this.set(h.osc.frequency,orders[i]*pitch,.023)
+     this.set(h.gain.gain,amount*gains[i]*(powerBase+power*powerScale)*(shifting?shiftScale:1),.027)
+    }else this.set(h.gain.gain,0)
+   }
+  }else this.silenceHarmonics()
+  if(au.whine){
+   if(!this.whine){
+    const o=this.whine=this.ctx.createOscillator();this.wg=this.ctx.createGain();o.connect(this.wg).connect(this.motor);this.wg.gain.value=0;o.start()
+   }
+   const f=rpm/vehicle.physics.redline
+   this.set(this.whine.frequency,au.whine.baseFreq+f*au.whine.rpmSpan+v*au.whine.speedFactor)
+   this.set(this.wg.gain,au.whine.gain*f*power*du)
+  }else if(this.wg)this.set(this.wg.gain,0)
  }
  liftSound(car,back,duck){
-  if(car===3){
+  const lift=getVehicle(car).audio.lift
+  if(lift.style==='v8'){
    this.tone(139,.128,.15*duck,.12,'motor',62)
    this.play('shift','motor',.21*duck,1.55,-.15)
-  }else if(car===4)this.play('stiPop','motor',(back?.46:.31)*duck,1,.1)
-  else this.play('turbo','motor',.32*duck,1.14,.31)
+  }else if(lift.style==='pop'){
+   this.play(lift.key||'stiPop','motor',(back?(lift.backGain??.46):(lift.gain??.31))*duck,lift.rate??1,lift.pan??.1)
+  }else{
+   this.play(lift.key||'turbo','motor',(lift.gain??.32)*duck,lift.rate??1.14,lift.pan??.31)
+  }
  }
  tyreLoad(load,steer,roll,squeal){
   // Rising scrub before saturation, still audible on loose surfaces.
@@ -353,7 +383,10 @@ export class AudioMix{
    this.play('shift','sfx',.45,1.45,n*.62)
    for(let j=0;j<9;j++)this.tone(358,.072,.14,n*.48,'sfx',158,j*.038)
   }
-  if(k==='shift'||k==='reverse'||k==='forward'){if(this.c.car===3){this.play('shift','sfx',.47,1.85,this.motorPan.pan.value*.6);this.tone(169,.096,.112,0,'motor',66)}else{this.play('shift','sfx',.76,n?.97+n*.038:.86,this.motorPan.pan.value*.72);this.play('turbo','motor',.25,1.64,.18)}}
+  if(k==='shift'||k==='reverse'||k==='forward'){
+   if(getVehicle(this.c.car).audio.shift.style==='dct'){this.play('shift','sfx',.47,1.85,this.motorPan.pan.value*.6);this.tone(169,.096,.112,0,'motor',66)}
+   else{this.play('shift','sfx',.76,n?.97+n*.038:.86,this.motorPan.pan.value*.72);this.play('turbo','motor',.25,1.64,.18)}
+  }
   if(k==='over')this.tone(196,.23,.17,0,'assist',131)
   if(k==='hit'||k==='bump'){this.play('bang','sfx',k==='hit'?1:.61,k==='hit'?.58:.81,n*.75);this.play('close','sfx',.84,.77,n*.55)}
  }
@@ -370,11 +403,12 @@ export class AudioMix{
   const rotation=run?clamp(g.spin*1.93,-1,1)*clamp(Math.abs(g.v)/3):0
   this.set(this.motorPan.pan,rotation*c.turnPan*.0068,.105)
   this.set(this.echo.gain,run?.028+.14*clamp((Math.abs(g.d)-1.5)/7):.11)
+  const vehicle=getVehicle(c.car)
   const pilot=isLow&&this.pilotNow
   const du=pilot?.39:isLow?.47:focus?.77:1
-  if(this.v8&&(!eng||c.car!==3))for(const v of this.v8)this.set(v.gain.gain,0)
-  if(!eng||this.lastEngine!==c.car||this.wasRacing!==run)this.lift.reset()
-  this.lastEngine=c.car;this.wasRacing=run
+  if(!eng||!vehicle.audio.harmonics)this.silenceHarmonics()
+  if(!eng||this.lastEngine!==vehicle.id||this.wasRacing!==run)this.lift.reset()
+  this.lastEngine=vehicle.id;this.wasRacing=run
   if(!eng){
    this.set(this.filter.frequency,16500)
    this.set(this.bass.gain,0)
@@ -387,28 +421,9 @@ export class AudioMix{
    this.set(this.filter.frequency,tone.cutoff,.048)
    this.set(this.bass.gain,tone.bass,.075)
    this.set(this.body.gain,tone.body,.06)
-   const f=rpm/(c.car===3?9000:c.car===4?7000:8000),amount=(.54+power*.33)*(shifting?.55:1)*du*(f>=.997?.78+.21*Math.sin(t*95):1)
-   const threshold=c.car===3?4900:c.car===4?3800:3200
-   if(this.lift.update(power,rpm,threshold,shifting,t))this.liftSound(c.car,back,du)
-   if(c.car===4){
-    this.boxer(rpm,power,amount,back)
-    if(this.wg)this.set(this.wg.gain,0)
-   }else if(c.car===3){
-    this.ferrari(rpm,power,amount,back,shifting)
-    if(this.wg)this.set(this.wg.gain,0)
-   }else{
-   const [low,mid,high]=bands(rpm,1500,3000,3800,5900)
-   this.loop('idle','idle','motor',amount*low*(back?.32:.65),rpm/sampleRpm.idle,-.12)
-   this.loop('idle2','idle2','motor',amount*low*(back?.82:.55),rpm/sampleRpm.idle2,.12)
-   this.loop('mid','mid','motor',amount*mid*(cabin?.73:.66),rpm/sampleRpm.mid,-.12)
-   this.loop('roar','roar','motor',amount*(mid*.47+high*.31)*(back?1.26:1),rpm/sampleRpm.roar,.12)
-   this.loop('high','high','motor',amount*high*(cabin?.67:.76),rpm/sampleRpm.high,-.06)
-   if(!this.whine){
-    const o=this.whine=this.ctx.createOscillator();this.wg=this.ctx.createGain();o.connect(this.wg).connect(this.motor);this.wg.gain.value=0;o.start()
-   }
-   this.set(this.whine.frequency,552+f*1650+v*5)
-   this.set(this.wg.gain,.013*f*power*du)
-   }
+   const f=rpm/vehicle.physics.redline,amount=(.54+power*.33)*(shifting?.55:1)*du*(f>=.997?.78+.21*Math.sin(t*95):1)
+   if(this.lift.update(power,rpm,vehicle.audio.lift.threshold,shifting,t))this.liftSound(vehicle.id,back,du)
+   this.engine(vehicle,rpm,power,amount,cabin,back,shifting,v,du)
   }else if(this.wg)this.set(this.wg.gain,0)
   if(run){
    const v=Math.abs(g.v),wind=clamp(v/48),roll=clamp(v/12),r=game.rain,here=wrap(g.s)

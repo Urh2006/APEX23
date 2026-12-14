@@ -1,5 +1,9 @@
 APEX 23 — RALLYCROSS
-Igralni demo za Windows x64, različica 0.6.0
+Igralni demo za Windows x64, različica 0.7.0
+
+NOVO V RAZLIČICI 0.7.0
+
+Vozila uporabljajo trajne identifikatorje in enoten register lastnosti, 3D-modelov, kamer in zvočnih slojev. Stare številke vozil iz različic 0.4–0.6 se ob nadgradnji samodejno prenesejo skupaj z lastništvom, točkami, zgodovino voženj in bližnjicami. Vsako vozilo si zdaj zapomni svojo barvo karoserije posebej. Za dvoboj morata oba igralca uporabljati različico 0.7.0 ali novejšo, kjer se uskladita trajni identifikator vozila in izbrana barva. Prejšnji shranjeni profil (apex23-01) ostane zamrznjen za primer ročnega povratka na prejšnjo različico; napredek po ročnem povratku se ob ponovni nadgradnji ne združi samodejno.
 
 NOVO V RAZLIČICI 0.6.0
 
@@ -13,7 +17,7 @@ Popravljeno je preverjanje posodobitev v sistemu Windows. Če uporabljaš preizk
 
 POSODOBITVE OD RAZLIČICE 0.5.1
 
-Razširi celoten paket APEX23-Windows-0.6.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
+Razširi celoten paket APEX23-Windows-0.7.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
 
 Datoteke igre so v mapi Game. V njej in v mapi Previous ne spreminjaj datotek in vanju ne shranjuj svojih posnetkov. Po posodobitvi lahko prejšnjo različico ročno zaženeš iz mape Previous z Apex23.exe. Pred tem zapri igro. Za posodobitev samega zunanjega zaganjalnika ali prehod z 0.4 prenesi nov celoten ZIP na https://github.com/Urh2006/APEX23/releases/latest.
 

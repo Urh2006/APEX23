@@ -4,6 +4,10 @@ Dostopna dirkaška igra za Windows x64. Igro lahko voziš po zvoku, z grafičnim
 
 **[Prenesi različico za Windows](https://github.com/Urh2006/APEX23/releases/latest)** in med prilogami izberi ZIP, ki se začne z APEX23-Windows. Razširi ga v prazno mapo s pravico pisanja. Zaženi **Apex23.exe** v glavni mapi. Potrebuješ .NET Framework 4.8 in Microsoft Edge WebView2 Runtime. Za sistemski govor v slovenščini priporočamo glas Microsoft Lado.
 
+## Podatki vozil v 0.7.0
+
+Vseh pet vozil ima trajne identifikatorje (`peugeot-208-wrx`, `boreal-rx-4`, `vihar-rs`, `ferrari-458-italia`, `subaru-impreza-wrx-sti-2005`) in enoten preverjen register v `src/vehicles.mjs` za fiziko, mere, kamero, 3D-gradnik, zvočne sloje in tehnične podatke. Shranjeni profil iz 0.4–0.6 (`apex23-01`) se samodejno preseli v nov zapis (`apex23-02`), pri čemer se ohranijo lastništvo, barve, zgodovina, točke in tipke, stari zapis pa ostane zamrznjen za ročni povratek na prejšnjo različico. Vsako vozilo ima svojo barvo. Dvoboj zahteva različico 0.7.0 ali novejšo pri obeh igralcih, pri čemer se uskladita trajni identifikator in barva tekmeca.
+
 ## Zvok vozil v 0.6.0
 
 V garaži pri delujočem motorju izberi Poslušaj in s puščicama primerjaj kabino, motor in izpuh. V dirki se zvok odziva na vrtljaje, plin in prestavljanje. Med napovedjo sovoznika se začasno stišajo motor, tekmeci in vreme. Vsi posnetki so iz obstoječega paketa.
@@ -24,14 +28,15 @@ Repozitorij vsebuje vseh 76 datotek izvirne distribucije pod oznako v0.4. Izvorn
 
 Za gradnjo v Windows PowerShell potrebuješ prevajalnik C# iz .NET Framework 4.8, Git in Python 3.10 ali novejši. Za preizkuse uporabi še Node.js 22 ali novejši.
 
-- `./build.ps1 -Test` preveri zaganjalnik in simulira kroge brez tekmecev.
+- `./build.ps1 -Test` preveri zaganjalnik, register vozil, migracijo profilov, dvoboj, zvočne sloje in simulira kroge brez tekmecev.
+- `node vehicles-test.mjs` preveri trajne identifikatorje, preverjanje registra, migracijo profilov iz 0.4–0.6, lastništvo, ločene barve, zgodovino, povratek iz servisa, menjavo zvočne zanke in dvoboj med usklajenima odjemalcema.
 - `./build.ps1 -Test -Archive` preizkusi omrežno povezavo s prenosom starega paketa 0.5.0 brez namestitve.
 - `node mix-test.mjs --recordings` z nameščenim FFmpeg preveri 11 motornih zank in tri vremenske posnetke ter oceni spremembo ravni motorjev in vremena med govorom. Ocena uporablja ciljne glasnosti pred filtri, prostorsko obdelavo in kompresijo. Razumljivost govora preveri še s slušalkami v dežju s tremi tekmeci.
 - `node loop-test.mjs --recordings` z nameščenim FFmpeg preveri stike zank motorja Subaru in spremembo povprečne ravni zvoka.
 - `./build.ps1` pripravi prenosni ZIP iz sledene vsebine in novega zaganjalnika v Launcher.cs. Pred izdajo uskladi VERSION, meni O igri, nogo in navodila. Nove datoteke najprej dodaj v Git.
-- Objavi stabilno oznako oblike v0.6.0 s priponko APEX23-Windows-0.6.0.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
+- Objavi stabilno oznako oblike v0.7.0 s priponko APEX23-Windows-0.7.0.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
 - `./build.ps1 -Test -Live` po objavi dodatno preveri prenos z GitHuba in kontrolno vsoto.
 
-[Navodila](Navodila.txt) · [Avtorji in licence posnetkov](Posnetki.txt) · [Razvojni načrt](ROADMAP.md)
+[Navodila](Navodila.txt) · [Avtorji in licence posnetkov](Posnetki.txt) · [Razvojni načrt](ROADMAP.md) · [Preglednica funkcij](FEATURES.md)
 
 Knjižnice Three.js, NVDA Controller Client in WebView2 imajo priložene licence. Imena vozil in dirkališč so reference. Igra ni uradni izdelek njihovih proizvajalcev ali upravljavcev.

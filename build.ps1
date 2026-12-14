@@ -12,6 +12,8 @@ if ($Test) {
         if ($LASTEXITCODE) { throw 'Test build failed' }
         if ($Live) { & .\Check.exe --live } elseif ($Archive) { & .\Check.exe --archive } else { & .\Check.exe }
         if ($LASTEXITCODE) { throw 'Launcher checks failed' }
+        node .\vehicles-test.mjs
+        if ($LASTEXITCODE) { throw 'Vehicle registry and profile checks failed' }
         node .\drive-test.mjs
         if ($LASTEXITCODE) { throw 'Driving checks failed' }
         node .\loop-test.mjs
