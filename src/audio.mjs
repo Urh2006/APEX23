@@ -212,7 +212,7 @@ export class AudioMix{
    if(x>3.1)this.stopPreview()
   }else if(d.id==='traffic'){
    const along=(x-2)*12
-   this.opponent('previewCar',{rpm:4750,car:0},0,{along,across:-3.5,range:Math.hypot(along,3.5),closing:-12},1)
+   this.opponent('previewCar',{rpm:4750,car:0},0,{along,across:-3.5,range:Math.hypot(along,3.5),closing:-12*Math.sign(along)},1)
    if(x>4)this.stopPreview()
   }else if(d.id==='guide'){
    if(x>=(d.at||0)){
@@ -375,6 +375,11 @@ export class AudioMix{
   if(this.v8&&(!eng||c.car!==3))for(const v of this.v8)this.set(v.gain.gain,0)
   if(!eng||this.lastEngine!==c.car||this.wasRacing!==run)this.lift.reset()
   this.lastEngine=c.car;this.wasRacing=run
+  if(!eng){
+   this.set(this.filter.frequency,16500)
+   this.set(this.bass.gain,0)
+   this.set(this.body.gain,0)
+  }
   if(eng){
    const rpm=run?g.rpm:garage.rpm,v=run?Math.abs(g.v):0,power=run?g.gas:garage.gas
    const shifting=run&&g.shift>0

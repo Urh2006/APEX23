@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {smoothLoop} from './src/loop.mjs'
 import {bands,Lift,opponentSound,perspective,sampleRpm} from './src/engine-sound.mjs'
+import {half} from './src/track.mjs'
+import {relative} from './src/traffic.mjs'
 import {newCar} from './src/sim.mjs'
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
@@ -29,7 +31,7 @@ for(const hz of [20,30,60,120,240]){
 }
 for(const id of [0,1,2,3,4]){
  function pass(along) {
-  return opponentSound(id,0,4900,{along,range:Math.hypot(along,3),closing:Math.sign(along)*30})
+  return opponentSound(id,0,4900,relative({s:10,d:0,v:60},{s:10+along,d:3,v:30}))
  }
  assert.ok(pass(50).rate>pass(0).rate && pass(0).rate>pass(-50).rate)
  close(pass(0).rate,4900/sampleRpm[pass(0).key])
@@ -89,6 +91,28 @@ for(const car of [0,1,2,3,4]){
  audio.stopSpeech();step()
  ids.forEach((id,i)=>close(gain(id),before[i]))
 }
+
+// F9 uses a scripted pass from rear to front, not the normal race state.
+audio.preview('traffic')
+const previewRates=[1,2,3].map(x=>{
+ audio.previewFrame(audio.demo.start+x)
+ return audio.loops.previewCarroar.s.playbackRate.value
+})
+assert.ok(previewRates[0]>previewRates[1] && previewRates[1]>previewRates[2])
+audio.stopPreview()
+
+const calls=[]
+audio.tone=(freq,duration,volume,pan,bus)=>calls.push({bus,pan,volume})
+config.guide=true;config.edge=true
+game.p.d=half(game.p.s+1)-1
+audio.say('Desni ovinek.', 'pilot')
+step()
+assert.ok(calls.some(t=>t.bus==='assist' && t.volume>0))
+assert.ok(calls.some(t=>t.bus==='edgeBus' && t.pan>0 && t.volume>0))
+assert.ok(audio.off>audio.ctx.currentTime)
+audio.stopSpeech()
+config.guide=false;config.edge=false;game.p.d=0
+
 console.log('Audio mix passed: 5 cars, full wet grid, speech, shifts, lift and Doppler')
 
 // Optional signal checks use the shipped recordings. This sums independent

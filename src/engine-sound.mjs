@@ -19,7 +19,7 @@ export function perspective(cabin, exhaust, gas, shifting) {
  const load=shifting?0:clamp(gas)
  // Keep RPM independent of throttle. At the same road speed, closing the
  // throttle removes intake brightness while leaving the overrun audible.
- if(cabin)return {cutoff:1700+1450*load,bass:1.5,body:-3+2*load}
+ if(cabin)return {cutoff:2400+950*load,bass:1.5,body:-3+2*load}
  if(exhaust)return {cutoff:4300+3500*load,bass:3,body:-2+load}
  return {cutoff:7000+9500*load,bass:-1,body:-1+3*load}
 }
