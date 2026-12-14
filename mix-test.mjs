@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {smoothLoop} from './src/loop.mjs'
+import {bands,Lift,opponentSound,perspective,sampleRpm} from './src/engine-sound.mjs'
+import {newCar} from './src/sim.mjs'
+
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
+for(const points of [[1500,3000,3800,5900],[1350,2650,3950,6500],[1350,2700,3250,5050]]){
+ for(let rpm=850;rpm<=9100;rpm+=5){
+  const weights=bands(rpm,...points)
+  close(weights.reduce((a,w)=>a+w*w,0),1)
+ }
+}
+for(const hz of [20,30,60,120,240]){
+ const lift=new Lift()
+ let pops=0
+ for(let i=0;i<2*hz;i++){
+  const t=i/hz
+  const gas=t<.5?1:Math.exp(-(t-.5)/.049)
+  if(lift.update(gas,5500,3800,false,t))pops++
+ }
+ assert.equal(pops,1)
+ lift.update(1,5600,3800,false,3)
+ assert.equal(lift.update(0,5100,3800,true,3.01),false)
+ assert.equal(lift.update(0,4600,3800,false,3.2),false)
+ lift.update(1,5300,3800,false,4)
+ lift.reset()
+ assert.equal(lift.update(0,5000,3800,false,4.1),false)
+}
+for(const id of [0,1,2,3,4]){
+ function pass(along) {
+  return opponentSound(id,0,4900,{along,range:Math.hypot(along,3),closing:Math.sign(along)*30})
+ }
+ assert.ok(pass(50).rate>pass(0).rate && pass(0).rate>pass(-50).rate)
+ close(pass(0).rate,4900/sampleRpm[pass(0).key])
+ assert.ok(pass(.001).rate-pass(-.001).rate<.001)
+}
+assert.ok(perspective(true,false,1,false).cutoff<perspective(false,false,1,false).cutoff)
+assert.ok(perspective(false,true,1,false).bass>perspective(false,false,1,false).bass)
+
+// Run the actual mixer against a silent Web Audio graph. Check target gains,
+// filter settings and routing without opening a device or changing a profile.
+globalThis.window={}
+const {AudioMix}=await import('./src/audio.mjs')
+const param=()=>({value:0,setTargetAtTime(v){assert.ok(Number.isFinite(v));this.value=v}})
+const node=()=>({gain:param(),pan:param(),threshold:param(),ratio:param(),attack:param(),release:param(),
+ frequency:param(),Q:param(),delayTime:param(),playbackRate:param(),positionX:param(),positionZ:param(),
+ connect(x){return x},disconnect(){},start(){},stop(){}})
+globalThis.AudioContext=class {
+ currentTime=1
+ createGain=node; createWaveShaper=node;createDynamicsCompressor=node; createStereoPanner=node
+ createBiquadFilter=node;createDelay=node;createBufferSource=node;createPanner=node;createOscillator=node
+ async decodeAudioData(){return {duration:1,numberOfChannels:2}}
+}
+globalThis.fetch=async()=>({arrayBuffer:async()=>new ArrayBuffer(0)})
+const config={music:0,turnPan:60,cam:1,navigator:true,engine:74,enemies:46,groundVol:70,amb:64,beacon:74,edgeVol:90}
+const audio=new AudioMix(config)
+await audio.ready
+const garage={on:false,view:0}
+const game={p:{...newCar(),rpm:5100,v:42,gas:1},rain:1,go:true,
+ ai:[0,1,2].map((car,i)=>({...newCar(3*i-2,3),car,rpm:5200,v:40}))}
+function step(){
+ audio.ctx.currentTime+=.02
+ audio.update(true,game,garage,false,false)
+}
+const gain=id=>audio.loops[id].g.gain.value
+for(const car of [0,1,2,3,4]){
+ config.car=car
+ const engine=['high','high','high','italiaH','stiTop'][car]
+ game.p.gas=1; game.p.shift=0
+ step()
+ const bright=audio.filter.frequency.value,full=gain(engine)
+ assert.ok(full>0)
+ game.p.shift=.1;step()
+ assert.ok(gain(engine)<full && audio.filter.frequency.value<bright)
+ game.p.shift=0;game.p.gas=0;step()
+ assert.ok(audio.filter.frequency.value<bright)
+ game.p.gas=1;step()
+ const ids=['wind','rain','wiper','bot0roar','bot1high','bot2roar',engine]
+ const before=ids.map(gain)
+ if(car===4)assert.ok(gain('stiTop')>0)
+ const road=gain('road0'),edge=audio.edgeBus.gain.value,guide=audio.assist.gain.value
+ audio.say('Desni ovinek. Priporočeno sto.', 'pilot')
+ step()
+ ids.forEach((id,i)=>assert.ok(before[i]>0 && gain(id)<before[i]*.5,id))
+ close(gain('road0'),road)
+ close(audio.edgeBus.gain.value,edge)
+ close(audio.assist.gain.value,guide)
+ audio.stopSpeech();step()
+ ids.forEach((id,i)=>close(gain(id),before[i]))
+}
+console.log('Audio mix passed: 5 cars, full wet grid, speech, shifts, lift and Doppler')
+
+// Optional signal checks use the shipped recordings. This sums independent
+// loop energies before spatialisation, EQ, speech and master compression.
+// It is a regression check, not an intelligibility score.
+if(process.argv.includes('--recordings')){
+ const rms=new Map()
+ for(const key of [...Object.keys(sampleRpm),'rain','wind','wiper']){
+  const raw=execFileSync('ffmpeg',['-v','error','-i','src/data/'+key+'.ogg','-ar','48000','-ac','1','-f','f32le','-'],
+   {maxBuffer:16*1024*1024})
+  let data=new Float32Array(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength))
+  if(key.startsWith('sti'))data=smoothLoop(data,48000)
+  let peak=0,power=0,diff=0
+  for(let i=0;i<data.length;i++){
+   peak=Math.max(peak,Math.abs(data[i]))
+   power+=data[i]**2
+   if(i)diff+=(data[i]-data[i-1])**2
+  }
+  const jump=Math.abs(data.at(-1)-data[0])/Math.sqrt(diff/(data.length-1))
+  const level=Math.sqrt(power/data.length)
+  assert.ok(level>.01 && peak<1.1,key)
+  if(key in sampleRpm)assert.ok(jump<4,key)
+  rms.set(key,level)
+  console.log(key,'peak',peak.toFixed(3),'RMS',level.toFixed(3),'seam',jump.toFixed(2))
+ }
+ const buses={motor:.74,other:.46,crowd:.64}
+ let power=0
+ const realLoop=audio.loop.bind(audio)
+ audio.loop=(id,key,bus,gain,...rest)=>{
+  if(rms.has(key) && buses[bus])power+=(gain*rms.get(key)*buses[bus])**2
+  return realLoop(id,key,bus,gain,...rest)
+ }
+ for(const car of [0,1,2,3,4]){
+  config.car=car
+  power=0;step()
+  const normal=power
+  audio.say('Desni ovinek.', 'pilot')
+  power=0;step()
+  const change=10*Math.log10(power/normal)
+  assert.ok(change < -7, 'background too loud during speech')
+  console.log('Car',car,'wet race: engine, rivals and weather under speech',change.toFixed(2),'dB')
+  audio.stopSpeech()
+ }
+}

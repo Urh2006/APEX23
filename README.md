@@ -4,6 +4,10 @@ Dostopna dirkaška igra za Windows x64. Igro lahko voziš po zvoku, z grafičnim
 
 **[Prenesi različico za Windows](https://github.com/Urh2006/APEX23/releases/latest)** in med prilogami izberi ZIP, ki se začne z APEX23-Windows. Razširi ga v prazno mapo s pravico pisanja. Zaženi **Apex23.exe** v glavni mapi. Potrebuješ .NET Framework 4.8 in Microsoft Edge WebView2 Runtime. Za sistemski govor v slovenščini priporočamo glas Microsoft Lado.
 
+## Zvok vozil v 0.6.0
+
+V garaži pri delujočem motorju izberi Poslušaj in s puščicama primerjaj kabino, motor in izpuh. V dirki se zvok odziva na vrtljaje, plin in prestavljanje. Med napovedjo sovoznika se začasno stišajo motor, tekmeci in vreme. Vsi posnetki so iz obstoječega paketa.
+
 ## Posodobitve
 
 **Z različic 0.4 in 0.5.0 ročno prenesi celoten paket 0.5.1 ali novejši.** Preizkusna 0.5.0 ima napako pri povezovanju z GitHubom.
@@ -22,9 +26,10 @@ Za gradnjo v Windows PowerShell potrebuješ prevajalnik C# iz .NET Framework 4.8
 
 - `./build.ps1 -Test` preveri zaganjalnik in simulira kroge brez tekmecev.
 - `./build.ps1 -Test -Archive` preizkusi omrežno povezavo s prenosom starega paketa 0.5.0 brez namestitve.
+- `node mix-test.mjs --recordings` z nameščenim FFmpeg preveri 11 motornih zank in tri vremenske posnetke ter oceni spremembo ravni motorjev in vremena med govorom. Ocena uporablja ciljne glasnosti pred filtri, prostorsko obdelavo in kompresijo. Razumljivost govora preveri še s slušalkami v dežju s tremi tekmeci.
 - `node loop-test.mjs --recordings` z nameščenim FFmpeg preveri stike zank motorja Subaru in spremembo povprečne ravni zvoka.
 - `./build.ps1` pripravi prenosni ZIP iz sledene vsebine in novega zaganjalnika v Launcher.cs. Pred izdajo uskladi VERSION, meni O igri, nogo in navodila. Nove datoteke najprej dodaj v Git.
-- Objavi stabilno oznako oblike v0.5.1 s priponko APEX23-Windows-0.5.1.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
+- Objavi stabilno oznako oblike v0.6.0 s priponko APEX23-Windows-0.6.0.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
 - `./build.ps1 -Test -Live` po objavi dodatno preveri prenos z GitHuba in kontrolno vsoto.
 
 [Navodila](Navodila.txt) · [Avtorji in licence posnetkov](Posnetki.txt) · [Razvojni načrt](ROADMAP.md)

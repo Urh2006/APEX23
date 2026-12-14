@@ -390,7 +390,7 @@ function createMenu(){
   title='Dvoboj';detail=duelStatus||'Dva voznika, dva kroga po suhem. Gostitelj izračuna trke.'
   rows=networkMenu();break
  case 'about':
-  title='APEX 23';detail='Rallycross  ·  Windows  ·  Demo 0.5.1'
+  title='APEX 23';detail='Rallycross  ·  Windows  ·  Demo 0.6.0'
   rows=[note('Izvirna igra za Miho. Prostorski zvok, slovenski sovoznik in prikaz v treh razsežnostih.'),
    note('Zunanja podoba je lastna interpretacija. Med predlogami so Peugeot 208 WRX, Ferrari 458 Italia, Subaru Impreza WRX STi, Lydden Hill in Red Bull Ring. Kraški krog je izmišljen. Igra ni uradni izdelek proizvajalca ali dirkališča.'),
    note('Glasba MintoDog, cynicmusic, sdacfn in Of Far Different Nature. Učinki s Freesound so pod licenco CC0. Prirejen posnetek Ferrarija iz Goodwooda, avtor Edvvc, licenca CC BY-SA 3.0. Zvok Subaruja je priredba posnetka Hungarian Supercar Spotters, CC BY 3.0. Celoten seznam je v datoteki Posnetki v mapi igre.'),note('Pogon prikaza Three.js in Microsoft WebView2. Podatki o vožnjah se shranjujejo na tem računalniku.'),act('Nazaj',back)];break

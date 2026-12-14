@@ -16,6 +16,8 @@ if ($Test) {
         if ($LASTEXITCODE) { throw 'Driving checks failed' }
         node .\loop-test.mjs
         if ($LASTEXITCODE) { throw 'Audio loop checks failed' }
+        node .\mix-test.mjs
+        if ($LASTEXITCODE) { throw 'Engine and speech checks failed' }
     } finally { Remove-Item -LiteralPath Check.exe -ErrorAction SilentlyContinue }
     return
 }

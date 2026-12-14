@@ -1,5 +1,11 @@
 APEX 23 — RALLYCROSS
-Igralni demo za Windows x64, različica 0.5.1
+Igralni demo za Windows x64, različica 0.6.0
+
+NOVO V RAZLIČICI 0.6.0
+
+V garaži zaženi motor in na vrstici Poslušaj s puščicama levo in desno primerjaj kabino, motor in izpuh. Zadržuj plin, nato ga pri visokih vrtljajih spusti. Pri motorju se sliši več visokih tonov, pri izpuhu več nizkih, v kabini pa so visoki toni pridušeni. Zvočni odziv na spust plina se razlikuje med vozili. Prestavljanje ga samo po sebi ne sproži.
+
+Med vožnjo pritisk na plin in prestavljanje spreminjata barvo zvoka. Višina tona tekmeca se med prehitevanjem spreminja zvezno. Med napovedjo sovoznika se začasno stišajo tudi dež, veter in brisalci. Jakosti podlage in zvočnega vodenja ostaneta enaki. Z običajno tipko C primerjaj pogleda iz kabine in za vozilom. F4 preklopi sovoznika.
 
 NOVO V RAZLIČICI 0.5.1
 
@@ -7,7 +13,7 @@ Popravljeno je preverjanje posodobitev v sistemu Windows. Če uporabljaš preizk
 
 POSODOBITVE OD RAZLIČICE 0.5.1
 
-Razširi celoten paket APEX23-Windows-0.5.1.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
+Razširi celoten paket APEX23-Windows-0.6.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
 
 Datoteke igre so v mapi Game. V njej in v mapi Previous ne spreminjaj datotek in vanju ne shranjuj svojih posnetkov. Po posodobitvi lahko prejšnjo različico ročno zaženeš iz mape Previous z Apex23.exe. Pred tem zapri igro. Za posodobitev samega zunanjega zaganjalnika ali prehod z 0.4 prenesi nov celoten ZIP na https://github.com/Urh2006/APEX23/releases/latest.
 
