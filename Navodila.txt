@@ -1,5 +1,11 @@
 APEX 23 — RALLYCROSS
-Igralni demo za Windows x64, različica 0.4
+Igralni demo za Windows x64, različica 0.5.0
+
+POSODOBITVE OD RAZLIČICE 0.5.0
+
+Razširi celoten paket APEX23-Windows-0.5.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
+
+Datoteke igre so v mapi Game. V njej in v mapi Previous ne spreminjaj datotek in vanju ne shranjuj svojih posnetkov. Po posodobitvi lahko prejšnjo različico ročno zaženeš iz mape Previous z Apex23.exe. Pred tem zapri igro. Za posodobitev samega zunanjega zaganjalnika ali prehod z 0.4 prenesi nov celoten ZIP na https://github.com/Urh2006/APEX23/releases/latest.
 
 HITRI ZAČETEK
 
@@ -139,7 +145,7 @@ Hitra dirka ima tri računalniške nasprotnike. Prosti trening traja, dokler ga 
 
 DVOBOJ IN PRENOS
 
-Dvoboj je preizkus neposredne povezave dveh računalnikov. Oba igralca naj uporabita različico 0.4. Gostitelj izbere progo pred povezovanjem. Oba igralca v meniju Dvoboj izbereta enako omrežje. Prvi ustvari povabilo, kopira izbrano kodo s Control C in jo zasebno posreduje prijatelju. Drugi jo s Control V vnese v Sprejmi povabilo in vrne odgovor. Prvi ga prilepi v Vnesi odgovor. Ko oba potrdita pripravljenost, sledita dva kroga po suhem. Trke ugotavlja gostitelj. Za enake učinke naj imata oba vključene Poškodbe vozila.
+Dvoboj je preizkus neposredne povezave dveh računalnikov. Oba igralca naj uporabita enako različico igre. Gostitelj izbere progo pred povezovanjem. Oba igralca v meniju Dvoboj izbereta enako omrežje. Prvi ustvari povabilo, kopira izbrano kodo s Control C in jo zasebno posreduje prijatelju. Drugi jo s Control V vnese v Sprejmi povabilo in vrne odgovor. Prvi ga prilepi v Vnesi odgovor. Ko oba potrdita pripravljenost, sledita dva kroga po suhem. Trke ugotavlja gostitelj. Za enake učinke naj imata oba vključene Poškodbe vozila.
 
 Kode izmenjaj samo z osebo, ki ji zaupaš. Neposredna povezava lahko drugemu igralcu razkrije naslov IP. Internetni način za vzpostavitev uporabi Googlov strežnik STUN. Pri nekaterih usmerjevalnikih ali požarnih zidovih neposredna povezava ne uspe. Vgrajenega posrednika ali javnega seznama igralcev ni.
 

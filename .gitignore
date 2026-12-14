@@ -1,0 +1,9 @@
+/APEX23-Windows-*.zip
+/Launcher.exe
+/Check.exe
+/.apex-test-*
+*.pdb
+*.log
+*.tmp
+Thumbs.db
+Desktop.ini

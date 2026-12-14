@@ -1,0 +1,339 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+
+internal sealed class Asset {
+    public string name { get; set; }
+    public string digest { get; set; }
+    public long size { get; set; }
+}
+internal sealed class Release {
+    public string tag_name { get; set; }
+    public bool draft { get; set; }
+    public bool prerelease { get; set; }
+    public Asset[] assets { get; set; }
+}
+
+internal static class Launcher {
+    const string Title = "APEX 23";
+    const string Repo = "Urh2006/APEX23";
+    const long MaxBytes = 512L * 1024 * 1024;
+    internal static readonly string[] Required = {
+        "Apex23.exe", "VERSION", "src/index.html", "Microsoft.Web.WebView2.Core.dll",
+        "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll", "nvdaControllerClient.dll"
+    };
+
+    internal static string Hash(Stream stream) {
+        using (var h = SHA256.Create())
+            return BitConverter.ToString(h.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+    }
+
+    static Version Parse(string value) {
+        if (value == null || !Regex.IsMatch(value, @"\A(0|[1-9][0-9]{0,5})(\.(0|[1-9][0-9]{0,5})){2}\z"))
+            throw new InvalidDataException("Neveljavna različica.");
+        return new Version(value);
+    }
+
+    internal static Version Local(string dir) {
+        foreach (var name in Required)
+            if (!File.Exists(Path.Combine(dir, name))) throw new InvalidDataException("Manjka " + name);
+        return Parse(File.ReadAllText(Path.Combine(dir, "VERSION")).Trim());
+    }
+
+    internal static Asset Select(Release release, Version current) {
+        if (release == null || release.draft || release.prerelease || release.tag_name == null ||
+            !release.tag_name.StartsWith("v", StringComparison.Ordinal)) return null;
+        if (release.tag_name == "v0.4") return null; // Legacy release without launcher.
+        var next = Parse(release.tag_name.Substring(1));
+        if (next <= current) return null;
+        var expected = "APEX23-Windows-" + next + ".zip";
+        var matches = (release.assets ?? new Asset[0]).Where(a => a != null && a.name == expected).ToArray();
+        if (matches.Length != 1) return null;
+        var file = matches[0];
+        if (file.size < 1 || file.size > MaxBytes ||
+            !Regex.IsMatch(file.digest ?? "", @"\Asha256:[0-9a-f]{64}\z"))
+            throw new InvalidDataException("Neveljaven paket.");
+        return file;
+    }
+
+    static HttpWebResponse Get(string url, int timeout, bool asset, CancellationToken cancel = default(CancellationToken)) {
+        // Never send credentials. Only allow the GitHub release CDN redirect.
+        for (int i = 0; i < 2; i++) {
+            var req = (HttpWebRequest)WebRequest.Create(url);
+            req.UserAgent = "APEX23-Windows";
+            req.AllowAutoRedirect = false;
+            req.Timeout = req.ReadWriteTimeout = timeout;
+            cancel.ThrowIfCancellationRequested();
+            HttpWebResponse res;
+            using (cancel.Register(req.Abort)) res = (HttpWebResponse)req.GetResponse();
+            if (res.StatusCode == HttpStatusCode.OK) return res;
+            using (res) {
+                Uri dest;
+                if (!asset || res.StatusCode != HttpStatusCode.Found ||
+                    !Uri.TryCreate(res.Headers["Location"], UriKind.Absolute, out dest) ||
+                    dest.Scheme != "https" || !dest.IsDefaultPort || dest.UserInfo.Length != 0 ||
+                    (dest.Host != "release-assets.githubusercontent.com" && dest.Host != "objects.githubusercontent.com")) break;
+                url = dest.AbsoluteUri;
+            }
+        }
+        throw new InvalidDataException("Nedovoljena preusmeritev.");
+    }
+
+    internal static Release Latest() {
+        using (var response = Get("https://api.github.com/repos/" + Repo + "/releases/latest", 3500, false))
+        using (var reader = new StreamReader(response.GetResponseStream())) {
+            char[] json = new char[262144];
+            int n = reader.ReadBlock(json, 0, json.Length);
+            if (n == json.Length) throw new InvalidDataException();
+            return new JavaScriptSerializer().Deserialize<Release>(new string(json, 0, n));
+        }
+    }
+
+    internal static void Download(Version next, Asset asset, string zip, CancellationToken cancel, Action<int> progress) {
+        string url = "https://github.com/" + Repo + "/releases/download/v" + next + "/" + asset.name;
+        using (var response = Get(url, 15000, true, cancel))
+        using (cancel.Register(response.Close))
+        using (var source = response.GetResponseStream())
+        using (var output = new FileStream(zip, FileMode.CreateNew, FileAccess.Write)) {
+            var buffer = new byte[65536];
+            int last = -1;
+            var clock = Stopwatch.StartNew();
+            int n;
+            while ((n = source.Read(buffer, 0, buffer.Length)) > 0) {
+                cancel.ThrowIfCancellationRequested();
+                if (clock.Elapsed.TotalMinutes > 10 || output.Length + n > asset.size)
+                    throw new InvalidDataException("Prenos je presegel omejitev.");
+                output.Write(buffer, 0, n);
+                int percent = (int)(100 * output.Length / asset.size);
+                if (last != percent) progress(last = percent);
+            }
+        }
+    }
+
+    static string SafeName(string name) {
+        foreach (var part in name.Split('/')) {
+            if (!Regex.IsMatch(part, @"\A[A-Za-z0-9_-][A-Za-z0-9_.-]*\z") || part.EndsWith(".") ||
+                Regex.IsMatch(part, @"\A(con|prn|aux|nul|com\d|lpt\d)(\.|\z)", RegexOptions.IgnoreCase))
+                throw new InvalidDataException("Neveljavna pot.");
+        }
+        return name.Replace('/', Path.DirectorySeparatorChar);
+    }
+
+    static IEnumerable<string> Files(string dir) {
+        if ((File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException();
+        foreach (var f in Directory.GetFiles(dir)) {
+            if ((File.GetAttributes(f) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException();
+            yield return f;
+        }
+        foreach (var child in Directory.GetDirectories(dir))
+            foreach (var f in Files(child)) yield return f;
+    }
+
+    // Reject partial releases, and never prune a backup containing extra or edited files.
+    internal static void Verify(string dir, Version expected, CancellationToken cancel = default(CancellationToken), bool allowExtra = false) {
+        var files = new HashSet<string>(Files(dir), StringComparer.OrdinalIgnoreCase);
+        var manifest = Path.Combine(dir, "files.sha256");
+        if (!files.Remove(manifest) || new FileInfo(manifest).Length > 2097152) throw new InvalidDataException();
+        foreach (var line in File.ReadLines(manifest)) {
+            cancel.ThrowIfCancellationRequested();
+            if (line.Length < 67 || line.Substring(64, 2) != "  ") throw new InvalidDataException();
+            var file = Path.Combine(dir, SafeName(line.Substring(66)));
+            if (!files.Remove(file)) throw new InvalidDataException();
+            using (var s = File.OpenRead(file))
+                if (Hash(s) != line.Substring(0, 64)) throw new InvalidDataException("Vsebina se ne ujema.");
+        }
+        if ((!allowExtra && files.Count != 0) || Local(dir) != expected) throw new InvalidDataException("Napačna vsebina paketa.");
+    }
+
+    internal static void Unpack(string zip, Asset asset, string stage, Version next, CancellationToken cancel = default(CancellationToken)) {
+        cancel.ThrowIfCancellationRequested();
+        using (var stream = File.OpenRead(zip)) {
+            if (stream.Length != asset.size || "sha256:" + Hash(stream) != asset.digest)
+                throw new InvalidDataException("Kontrolna vsota paketa ni pravilna.");
+            stream.Position = 0;
+            using (var archive = new ZipArchive(stream, ZipArchiveMode.Read)) {
+                if (archive.Entries.Count > 8192) throw new InvalidDataException();
+                long total = 0;
+                foreach (var e in archive.Entries) {
+                    cancel.ThrowIfCancellationRequested();
+                    if (e.FullName == "Apex23.exe") continue; // Stable bootstrap stays installed.
+                    if (!e.FullName.StartsWith("Game/", StringComparison.Ordinal) || e.Length > MaxBytes ||
+                        (total += e.Length) > 2 * MaxBytes) throw new InvalidDataException();
+                    string path = Path.Combine(stage, SafeName(e.FullName.Substring(5)));
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    using (var source = e.Open())
+                    using (var dest = new FileStream(path, FileMode.CreateNew, FileAccess.Write)) {
+                        var buffer = new byte[65536];
+                        int n;
+                        while ((n = source.Read(buffer, 0, buffer.Length)) != 0) {
+                            cancel.ThrowIfCancellationRequested();
+                            if (dest.Length + n > e.Length) throw new InvalidDataException();
+                            dest.Write(buffer, 0, n);
+                        }
+                    }
+                }
+            }
+        }
+        Verify(stage, next, cancel);
+    }
+
+    internal static void Recover(string root) {
+        var current = Path.Combine(root, "Game");
+        var old = Path.Combine(root, "Previous");
+        if (!Directory.Exists(current) && Directory.Exists(old)) {
+            Verify(old, Local(old), allowExtra: true);
+            Directory.Move(old, current);
+        }
+    }
+
+    internal static void Install(string root, string stage, Action<string> start) {
+        var current = Path.Combine(root, "Game");
+        var old = Path.Combine(root, "Previous");
+        try {
+            Verify(current, Local(current));
+            if (Directory.Exists(old)) Verify(old, Local(old));
+        } catch (InvalidDataException ex) {
+            throw new InvalidDataException("Datoteke v Game ali Previous so spremenjene. Shrani svoje spremembe in razširi celoten ZIP v prazno mapo.", ex);
+        }
+        if (Directory.Exists(old)) {
+            string retired = Path.Combine(Path.GetDirectoryName(stage), "retired");
+            Directory.Move(old, retired);
+            Directory.Delete(retired, true);
+        }
+        Directory.Move(current, old);
+        try {
+            Directory.Move(stage, current);
+            try { start(current); }
+            catch {
+                // Never remove files added during the first play session.
+                Verify(current, Local(current));
+                for (int attempt = 0; ; attempt++) {
+                    try { Directory.Move(current, stage); break; }
+                    catch (IOException) { if (attempt == 4) throw; }
+                    catch (UnauthorizedAccessException) { if (attempt == 4) throw; }
+                    Thread.Sleep(250);
+                }
+                throw;
+            }
+        } catch { Recover(root); throw; }
+    }
+
+    internal static bool RollBack(int code, bool early, Func<bool> ask) {
+        return code != 0 && (early || ask());
+    }
+
+    static void Play(string dir, bool updated = false) {
+        using (var game = Process.Start(new ProcessStartInfo(Path.Combine(dir, "Apex23.exe")) {
+            WorkingDirectory = dir, UseShellExecute = false
+        })) {
+            bool early = game.WaitForExit(10000);
+            if (!early) game.WaitForExit();
+            if (updated && RollBack(game.ExitCode, early, () => MessageBox.Show(
+                "Igra se je po posodobitvi nepričakovano zaprla. Povrnem prejšnjo različico?", Title,
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes))
+                throw new InvalidDataException("Prejšnja različica je obnovljena.");
+            if (!updated && game.ExitCode != 0)
+                MessageBox.Show("Igra se je nepričakovano zaprla. Če obstaja mapa Previous, lahko v njej zaženeš Apex23.exe.", Title);
+        }
+    }
+
+    static bool Offer(string root, Version current) {
+        var check = Task.Run(() => Latest());
+        if (!check.Wait(4000)) return false;
+        var release = check.Result;
+        Asset asset;
+        try { asset = Select(release, current); }
+        catch (InvalidDataException) { return false; }
+        if (asset == null) return false;
+        var next = Parse(release.tag_name.Substring(1));
+        if (MessageBox.Show("Na voljo je APEX 23 " + next + ". Prenesem in namestim posodobitev z GitHuba (" +
+            Math.Ceiling(asset.size / 1048576.0) + " MB)? Če izbereš Ne, se bo zagnala različica " + current + ".",
+            Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            return false;
+        var temp = Path.Combine(root, ".apex-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        try {
+            var zip = Path.Combine(temp, "update.zip");
+            var stage = Path.Combine(temp, "next");
+            using (var cancel = new CancellationTokenSource())
+            using (var form = new Form { Text = Title, ClientSize = new Size(410, 115), StartPosition = FormStartPosition.CenterScreen }) {
+                var status = new Label { Text = "Prenašam posodobitev …", Dock = DockStyle.Top, Height = 35 };
+                var bar = new ProgressBar { AccessibleName = "Prenos posodobitve", Dock = DockStyle.Top };
+                var stop = new Button { Text = "Prekliči", Dock = DockStyle.Bottom, Height = 35 };
+                form.Controls.AddRange(new Control[]{bar, status, stop});
+                form.CancelButton = stop;
+                bool done = false;
+                Exception error = null;
+                stop.Click += (o, e) => form.Close();
+                form.FormClosing += (o, e) => {
+                    if (!done) { e.Cancel = true; cancel.Cancel(); stop.Enabled = false; status.Text = "Preklicujem …"; }
+                };
+                form.Shown += async (o, e) => {
+                    stop.Focus();
+                    try {
+                        await Task.Run(() => {
+                            Download(next, asset, zip, cancel.Token, percent => form.BeginInvoke(new Action(() => {
+                                bar.Value = percent;
+                                if (!cancel.IsCancellationRequested)
+                                    status.Text = percent == 100 ? "Preverjam datoteke …" : "Preneseno " + percent + " %";
+                            })));
+                            cancel.Token.ThrowIfCancellationRequested();
+                            Unpack(zip, asset, stage, next, cancel.Token);
+                        });
+                    } catch (Exception ex) { error = ex; }
+                    done = true;
+                    form.Close();
+                };
+                form.ShowDialog();
+                if (cancel.IsCancellationRequested) return false;
+                if (error != null) throw error;
+            }
+            File.Delete(zip);
+            Install(root, stage, dir => Play(dir, true));
+            return true;
+        } finally {
+            try { Directory.Delete(temp, true); } catch (IOException) {} catch (UnauthorizedAccessException) {}
+        }
+    }
+
+    [STAThread]
+    static void Main(string[] args) {
+        Application.EnableVisualStyles();
+        ServicePointManager.SecurityProtocol = SecurityProtocolType.SystemDefault;
+        string root = AppDomain.CurrentDomain.BaseDirectory;
+        string game = Path.Combine(root, "Game");
+        using (var gate = new Mutex(false, @"Local\APEX23-Windows-Launcher")) {
+            try {
+                try { if (!gate.WaitOne(0)) { MessageBox.Show("APEX 23 že deluje.", Title); return; } }
+                catch (AbandonedMutexException) {}
+                Recover(root);
+                var version = Local(game);
+                if (!args.Contains("--offline")) {
+                    try { if (Offer(root, version)) return; }
+                    catch (AggregateException) { /* GitHub unavailable. Play offline. */ }
+                    catch (InvalidDataException ex) {
+                        MessageBox.Show(ex.Message + " Zaganjam nameščeno igro.", Title);
+                    }
+                    catch (Exception) {
+                        MessageBox.Show("Posodobitev ni uspela. Preveri povezavo, prostor in dovoljenja za pisanje. Zaganjam nameščeno igro.", Title);
+                    }
+                }
+                Play(game);
+            } catch (Exception ex) {
+                MessageBox.Show("Igre ni mogoče zagnati. Razširi celoten paket ZIP v svojo mapo.\n" + ex.Message, Title);
+            }
+        }
+    }
+}

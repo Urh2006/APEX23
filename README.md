@@ -1,0 +1,28 @@
+# APEX 23
+
+Dostopna dirkaška igra za Windows x64. Igro lahko voziš po zvoku, z grafičnimi pomagali ali s kombinacijo obojega. Začni s profilom za slepe, slabovidne ali videče. F1 odpre pomoč, F2 preklopi govor.
+
+**[Prenesi različico za Windows](https://github.com/Urh2006/APEX23/releases/latest)** in med prilogami izberi ZIP, ki se začne z APEX23-Windows. Razširi ga v prazno mapo s pravico pisanja. Zaženi **Apex23.exe** v glavni mapi. Potrebuješ .NET Framework 4.8 in Microsoft Edge WebView2 Runtime. Za sistemski govor v slovenščini priporočamo glas Microsoft Lado.
+
+## Posodobitve
+
+Od 0.5.0 naprej zunanji zaganjalnik ob zagonu prek HTTPS preveri zadnjo stabilno izdajo v Urh2006/APEX23. Pred prenosom vpraša za dovoljenje. Možnost Ne obdrži trenutno igro. Za zagon brez preverjanja uporabi `Apex23.exe --offline`. Brez povezave ostane igra na voljo.
+
+Po potrditvi preveri velikost in SHA-256 paketa, ki ju sporoči GitHub, ter seznam datotek in različico v ZIP-u. Zaupanje temelji na dostopu do objavljanja izdaj v tem repozitoriju. Ločenega podpisa izdajatelja ni. Posodablja se mapa Game. Če je potreben nov zunanji zaganjalnik, prenesi celoten ZIP. Stara izdaja 0.4 še nima tega zaganjalnika.
+
+Prejšnja igra ostane v Previous. Za ročni povratek zapri igro in zaženi Previous/Apex23.exe. Ne urejaj vsebine Game ali Previous. Posodobitev ob spremenjenih datotekah obstane, da ne izgubiš svojih sprememb. Pred ročnim prenosom jih shrani posebej. Profili in rezultati uporabljajo obstoječi lokalni pomnilnik igre.
+
+## Razvoj
+
+Repozitorij vsebuje vseh 76 datotek izvirne distribucije pod oznako v0.4. Izvorna koda igre je v src. Priloženi gostitelj WebView2 in knjižnice so prevedeni. V prvotnem paketu izvorne kode gostitelja ni bilo. Za neposredno preizkušanje kode zaženi Apex23.exe v korenu repozitorija. Ta zažene igro brez posodabljanja razvojne mape.
+
+Za gradnjo v Windows PowerShell potrebuješ prevajalnik C# iz .NET Framework 4.8, Git in Python 3.10 ali novejši. Za preizkuse uporabi še Node.js 22 ali novejši.
+
+- `./build.ps1 -Test` preveri zaganjalnik in simulira kroge brez tekmecev.
+- `./build.ps1` pripravi prenosni ZIP iz sledene vsebine in novega zaganjalnika v Launcher.cs. Pred izdajo uskladi VERSION, meni O igri, nogo in navodila. Nove datoteke najprej dodaj v Git.
+- Objavi stabilno oznako oblike v0.5.0 s priponko APEX23-Windows-0.5.0.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
+- `./build.ps1 -Test -Live` po objavi dodatno preveri prenos z GitHuba in kontrolno vsoto.
+
+[Navodila](Navodila.txt) · [Avtorji in licence posnetkov](Posnetki.txt) · [Razvojni načrt](ROADMAP.md)
+
+Knjižnice Three.js, NVDA Controller Client in WebView2 imajo priložene licence. Imena vozil in dirkališč so reference. Igra ni uradni izdelek njihovih proizvajalcev ali upravljavcev.
