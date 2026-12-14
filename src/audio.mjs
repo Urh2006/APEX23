@@ -3,6 +3,7 @@ import {relative} from './traffic.mjs'
 import {smoothLoop} from './loop.mjs'
 import {clamp,mix,wrap,L,guide,surface,edgeWarning,stands,road} from './track.mjs'
 import {EFFECT_KEYS,defaultVehicleId,getVehicle,smoothLoopKeys} from './vehicles.mjs'
+import {getLanguage,languageInfo,SOURCE_LANGUAGE} from './i18n.mjs'
 export const songNames=['Pure Raceway','Hella Bumps','Funky House','Arbitrary','Still','Fever Stadium','Hot Roadway','Cool Highway','Neon Sign Circuit','Liquid Flame','Bouncer']
 const songs=['pure-raceway.ogg','hella-bumps-menu-music.mp3','funky-house.mp3','arbitrary.mp3','still.mp3','fever-stadium.ogg','hot-roadway.ogg','cool-highway-remake.ogg','neon-sign-circuit.ogg','liquid.mp3','bouncer.mp3']
 const effects=EFFECT_KEYS
@@ -10,7 +11,57 @@ const host=window.chrome?.webview
 export const post=s=>host?.postMessage(s)
 // Lado reads a numeral before a unit as an ordinal in some short phrases.
 const smallNumbers='nič en dva tri štiri pet šest sedem osem devet deset enajst dvanajst trinajst štirinajst petnajst šestnajst sedemnajst osemnajst devetnajst dvajset'.split(' ')
-const spokenUnits=text=>text.replace(/(?<![\d.,])(\d{1,2}) (?=metr|sekund)/g,(m,n)=>smallNumbers[n]?smallNumbers[n]+' ':m)
+const spokenUnits=text=>getLanguage()!=='sl'?text:text.replace(/(?<![\d.,])(\d{1,2}) (?=metr|sekund)/g,(m,n)=>smallNumbers[n]?smallNumbers[n]+' ':m)
+const synth=()=>globalThis.speechSynthesis
+const tag=s=>String(s||'').toLowerCase().replace(/_/g,'-')
+const baseTag=v=>tag(v.lang).split('-')[0]
+/**
+ * Pick the Windows voice for a language. A voice the player chose for this language wins.
+ * Slovenian keeps the host voice. Automatic choice uses only voices installed on the computer,
+ * so speech works offline and nothing is sent to an online service; online voices can only be
+ * chosen by hand. Among local voices the player's Windows region wins, then the language's default region.
+ * Voices that failed in this session (avoid) are skipped.
+ * @param {readonly {name: string, lang: string, localService?: boolean, default?: boolean}[]} list
+ * @param {{lang: string, bcp: string, wanted?: string, region?: string, host: boolean, hostName?: string, source: string, avoid?: ReadonlySet<string>}} o
+ */
+export function pickVoice(list,o){
+ const avoid=o.avoid||new Set()
+ const named=o.wanted&&!avoid.has(o.wanted)&&list.find(v=>v.name===o.wanted)
+ if(named)return {page:named,name:named.name,missing:false}
+ if(o.lang===o.source&&o.host)return {page:null,name:o.hostName||'Windows',missing:false}
+ const region=tag(o.region),bcp=tag(o.bcp),score=v=>(tag(v.lang)===region?2:0)+(tag(v.lang)===bcp?1:0)
+ const matches=list.filter(v=>baseTag(v)===o.lang&&v.localService!==false&&!avoid.has(v.name)).sort((a,b)=>score(b)-score(a))
+ if(matches.length)return {page:matches[0],name:matches[0].name,missing:false}
+ if(o.host)return {page:null,name:o.hostName||'Windows',missing:true}
+ const local=list.filter(v=>v.localService!==false&&!avoid.has(v.name)),d=local.find(v=>v.default)||local[0]||null
+ return {page:d,name:d?.name||'',missing:true}
+}
+/**
+ * What a speech error means. Cancelled speech is ignored. Errors that belong to the voice skip it for the
+ * session. Anything else (a busy audio device, a passing synthesis fault) is retried without blaming the voice.
+ * @param {unknown} error SpeechSynthesisErrorEvent.error
+ * @returns {'ignore' | 'voice' | 'transient'}
+ */
+export function speechFailure(error){
+ const e=String(error||'')
+ if(/^(canceled|cancelled|interrupted)$/.test(e))return 'ignore'
+ if(/^(voice-unavailable|language-unavailable|network|synthesis-unavailable)$/.test(e))return 'voice'
+ return 'transient'
+}
+/**
+ * How a text reaches the player: 'page' for the game's own Windows voice, else the host mode.
+ * Before the host reports which readers run, menus stay with the host so a screen reader is not skipped.
+ * @param {{pilot: boolean, reader: string, host: boolean, ready: boolean, jaws?: boolean, nvda?: boolean, pageVoice: boolean}} o
+ */
+export function speechRoute(o){
+ let mode=o.pilot?'system':o.reader
+ // Without a running screen reader the host falls back to its own Windows voice. When that voice
+ // does not speak the chosen language, use the matching Windows voice here instead. Slovenian keeps the host path.
+ if(mode==='auto'&&o.host&&o.ready&&!o.jaws&&!o.nvda&&o.pageVoice)mode='system'
+ // Screen readers speak in their own voice. The game's Windows voice must match the chosen language.
+ if(mode==='system'&&o.pageVoice)return 'page'
+ return o.host?mode:'page'
+}
 export class AudioMix{
  constructor(c){
   this.c=c;this.ctx=new AudioContext({latencyHint:'interactive',sampleRate:48000})
@@ -53,13 +104,21 @@ export class AudioMix{
   }))
   this.ready.then(()=>this.apply())
   this.device='';this.info={};this.announce=''
+  this.pageVoice=undefined;this.badVoices=new Set();this.hostRetry=-1
+  // Startup waits briefly for the host's reader report and the voice list, so the first words use the right voice.
+  this.hostReady=host?new Promise(r=>this.hostReadyDone=r):Promise.resolve()
+  this.voicesReady=synth()?.getVoices?.().length?Promise.resolve():new Promise(r=>this.voicesReadyDone=r)
+  synth()?.addEventListener?.('voiceschanged',()=>{this.pageVoice=undefined;this.voicesReadyDone?.();this.onVoices?.()})
   host?.addEventListener('message',async e=>{
    let q=e.data
-   if(q.kind==='ready'){this.info=q;this.devices=q.devices||[]}
+   if(q.kind==='ready'){this.info=q;this.devices=q.devices||[];this.pageVoice=undefined;this.hostReadyDone?.();this.onVoices?.()}
    if(q.kind==='stream'){this.device=q.ok?q.name:'';this.streamState?.(q.ok);return}
    if(q.kind!=='read'||q.id!==this.speechId)return
    if(q.ok)return
-   if(!q.wav){this.fallback(this.last);return}
+   // The host could not read the retry either: any local Windows voice is the last resort.
+   if(q.id===this.hostRetry&&!q.wav){this.fallback(this.last,1,true);return}
+   // The reader was not available. The host's own voice only speaks Slovenian, so other languages use the page voice.
+   if(!q.wav||(this.voice_().page&&q.id!==this.hostRetry)){this.fallback(this.last);return}
    try{
     let b=Uint8Array.from(atob(q.wav),c=>c.charCodeAt(0))
     let snd=await a.decodeAudioData(b.buffer)
@@ -67,7 +126,7 @@ export class AudioMix{
     this.voice=a.createBufferSource();this.voice.buffer=snd;this.voice.playbackRate.value=this.speed
     this.voice.connect(this.pilotNow?this.pilot:this.speech);this.voice.start()
     this.off=a.currentTime+snd.duration/this.speed+.16
-   }catch{this.fallback(this.last)}
+   }catch{if(q.id===this.speechId)this.fallback(this.last,q.id===this.hostRetry?1:0,q.id===this.hostRetry)}
   })
   post('ready')
   this.apply()
@@ -94,7 +153,8 @@ export class AudioMix{
  stopSpeech(){
   ++this.speechId
   if(this.voice){try{this.voice.stop()}catch{}this.voice=null}
-  if(window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
+  if(synth()?.speaking||synth()?.pending)synth().cancel()
+  this.utterance=null
   if(host&&this.readerOn)post('read|'+this.speechId+'|'+this.c.reader+'|')
   this.off=0;this.readerOn=false
  }
@@ -107,15 +167,92 @@ export class AudioMix{
   this.last=text;this.pilotNow=co;this.isLevel=kind==='level';this.speed=co?1.27:this.c.rate/100
   this.off=this.ctx.currentTime+clamp(text.length/16/this.speed,.48,18)
   if(!this.isLevel)this.set(this.music.gain,.22*this.c.music/100,.025)
-  const mode=co?'system':this.c.reader
-  if(host){this.readerOn=mode!=='system';post('read|'+this.speechId+'|'+mode+'|'+spokenUnits(text).slice(0,3200))}
-  else this.fallback(text)
+  const mode=speechRoute({pilot:co,reader:this.c.reader,host:!!host,ready:this.info.kind==='ready',jaws:this.info.jaws,nvda:this.info.nvda,pageVoice:!!this.voice_().page})
+  if(mode==='page'){this.fallback(text);return}
+  this.readerOn=mode!=='system';post('read|'+this.speechId+'|'+mode+'|'+spokenUnits(text).slice(0,3200))
  }
- fallback(text){
-  if(!window.speechSynthesis)return
-  let u=new SpeechSynthesisUtterance(text);u.lang='sl-SI';u.rate=this.speed;u.volume=(this.pilotNow?this.c.copilot:this.c.voice)/100
-  speechSynthesis.speak(u)
+ /**
+  * Choose the Windows voice for the active language. The host voice (Microsoft Lado in the
+  * release notes) stays in use for Slovenian unless the player picked another voice for Slovenian.
+  * @returns {{page: SpeechSynthesisVoice | null, name: string, missing: boolean}}
+  */
+ voice_(){
+  const lang=getLanguage(),wanted=this.chosenVoice()
+  if(this.pageVoice!==undefined&&this.pageVoiceLang===lang&&this.pageVoiceName===wanted)return this.pageVoice
+  const list=synth()?.getVoices?.()||[]
+  const choice=pickVoice(list,{lang,bcp:languageInfo(lang).bcp,wanted,region:globalThis.navigator?.language,host:!!host,hostName:this.info.voice,source:SOURCE_LANGUAGE,avoid:this.badVoices})
+  // Chromium fills the voice list later; do not remember a choice made from an empty list.
+  if(list.length||!synth()){this.pageVoice=choice;this.pageVoiceLang=lang;this.pageVoiceName=wanted}
+  return choice
  }
+ /** The voice the player picked for the active language, or '' for automatic. */
+ chosenVoice(){const v=this.c.voiceNames?.[getLanguage()];return typeof v==='string'?v:''}
+ voiceStatus(){const v=this.voice_();return {name:v.name||'Windows',missing:v.missing}}
+ /** Installed Windows voices for the active language first, then all others, marked when they need the internet. */
+ voiceChoices(){
+  const lang=getLanguage(),list=synth()?.getVoices?.()||[],seen=new Set()
+  return [...list.filter(v=>baseTag(v)===lang),...list.filter(v=>baseTag(v)!==lang)]
+   .filter(v=>!this.badVoices.has(v.name)&&!seen.has(v.name)&&seen.add(v.name)).map(v=>({name:v.name,online:v.localService===false}))
+ }
+ languageChanged(){this.pageVoice=undefined;this.stopSpeech()}
+ /**
+  * A local Windows voice for the active language (never an online voice).
+  * With any=true a local voice of another language is accepted when the language has none. skip leaves out one more voice.
+  */
+ localVoice(any=false,skip=''){
+  const lang=getLanguage(),avoid=skip?new Set([...this.badVoices,skip]):this.badVoices
+  const choice=pickVoice(synth()?.getVoices?.()||[],{lang,bcp:languageInfo(lang).bcp,region:globalThis.navigator?.language,host:false,source:'',avoid})
+  return choice.missing&&!any?null:choice.page
+ }
+ /**
+  * Speak with a page voice: the chosen or automatic voice, else a local voice of the language.
+  * Without one the host's Windows voice reads the text; a local voice of another language is the last resort
+  * (last=true when the host already failed). Never picks an online voice by itself.
+  */
+ fallback(text,attempt=0,last=false){
+  const s=synth();if(!s||typeof SpeechSynthesisUtterance==='undefined')return
+  // The last resort does not reuse the voice that already failed twice on this text. Only this text skips it,
+  // so a passing fault keeps the player's voice for the next one.
+  const tries=last&&this.failedVoices?.id===this.speechId?this.failedVoices.count:{}
+  const skip=Object.keys(tries).find(name=>tries[name]>=2)||''
+  let page=this.voice_().page
+  if(page&&page.name===skip)page=null
+  page=page||this.localVoice(false,skip)
+  if(!page&&host&&!last){this.hostSay(text,this.speechId);return}
+  page=page||this.localVoice(true,skip)
+  // Only online voices are known: do not let the browser pick one of them.
+  if(!page&&s.getVoices?.().length)return
+  let u=new SpeechSynthesisUtterance(text);u.lang=page?.lang||languageInfo().bcp;if(page)u.voice=page
+  u.rate=this.speed;u.volume=(this.pilotNow?this.c.copilot:this.c.voice)/100
+  const id=this.speechId
+  // A voice that is gone (removed, an online voice without a connection) is skipped for the rest of the
+  // session and the text is said with the next voice. A passing fault is retried with the same voice.
+  // If the second attempt fails too, the host reads the text.
+  const failed=e=>{
+   if(this.utterance===u)this.utterance=null
+   const kind=speechFailure(e?.error)
+   if(id!==this.speechId||kind==='ignore')return
+   if(kind==='voice'&&page){this.badVoices.add(page.name);this.pageVoice=undefined;this.onVoices?.()}
+   if(page){
+    if(this.failedVoices?.id!==id)this.failedVoices={id,count:{}}
+    this.failedVoices.count[page.name]=(this.failedVoices.count[page.name]||0)+1
+   }
+   if(attempt===0)this.retry(text,id,kind)
+   else if(host&&!last)this.hostSay(text,id)
+  }
+  // Keep a reference: Chromium may collect an utterance before its end event otherwise.
+  u.onend=()=>{if(id===this.speechId)this.off=this.ctx.currentTime;if(this.utterance===u)this.utterance=null}
+  u.onerror=failed
+  this.utterance=u
+  try{s.speak(u)}catch(e){failed(e)}
+ }
+ retry(text,id,kind){
+  if(kind==='transient'){setTimeout(()=>{if(id===this.speechId)this.fallback(text,1)},250);return}
+  // The next voice of the same language, else the host; without a host fallback() finds any local voice.
+  if(this.voice_().page||this.localVoice()||!host)this.fallback(text,1)
+  else this.hostSay(text,id)
+ }
+ hostSay(text,id){this.hostRetry=id;this.readerOn=false;post('read|'+id+'|system|'+text.slice(0,3200))}
  play(key,channel='sfx',vol=1,rate=1,pan=0,loop=false){
   let b=this.buffers[key];if(!b)return
   const a=this.ctx,s=a.createBufferSource(),g=a.createGain(),p=a.createStereoPanner()

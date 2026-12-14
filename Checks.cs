@@ -47,6 +47,9 @@ static class Checks {
         }
         var asset = Describe(zip);
         var release = new Release { tag_name = "v0.5.0", assets = new[]{asset} };
+        Expect(Launcher.IsSlovenian("sl", null) && Launcher.IsSlovenian("en", new long[]{0x04090409, 0x04240424}) &&
+            Launcher.IsSlovenian("de", new long[]{unchecked((long)0xF0A80424)}) && !Launcher.IsSlovenian("en", new long[]{0x04090409, 0x041A041A, 0x20000409}) &&
+            !Launcher.IsSlovenian("hr", null) && !Launcher.IsSlovenian("", new long[0]), "launcher language");
         Expect(Launcher.Select(release, first) == asset, "upgrade");
         release.assets = null;
         Expect(Launcher.Select(release, first) == null, "no assets");

@@ -26,9 +26,23 @@ Sledenje posameznim uporabniškim opravilom iz [vodiča Top Speed](https://githu
 | Forza | Predelave delov, nastavitve podvozja, gum in menjalnika | Načrtovano (Enota 7–8) | Fizikalni parametri so zdaj ločeni v `v.physics` | Podvozje, gume in nakup delov sledijo v Enoti 7 in 8 | — |
 | Top Speed (§16) | Lastni podatkovni paketi vozil in izmenjava med igralci | Načrtovano (Enota 10) | Trajni ID in shema `validateVehicle` sta osnova | Varno nalaganje zunanjih paketov sledi v Enoti 10 | — |
 
+## Enota 4: Jeziki in dostopnost (0.8.0)
+
+Popis vseh besedil, postopek za nove jezike in kontrolni seznam po jeziku so v [JEZIKI.md](JEZIKI.md).
+
+| Vir | Uporabniško opravilo | Stanje v APEX 23 | Lastna izvedba | Razlike | Preizkus |
+|---|---|---|---|---|---|
+| Top Speed, Forza Dostopnost | Izbira jezika menijev, pomoči in sovoznika ob prvem zagonu in kadar koli pozneje | Izvedeno (0.8.0) za slovenščino in angleščino | `src/i18n.mjs`, katalogi `src/lang/*.mjs`, vrstica Jezik / Language v prvem meniju, Nastavitvah, Dostopnosti in Govoru | Prvi zagon sledi jeziku Windows, slovenska tipkovnica izbere slovenščino; stari profili ostanejo slovenski | `i18n-test.mjs`, `vehicles-test.mjs`, preizkus v Edge |
+| Top Speed, Forza Dostopnost | Sovoznik, tekmeci, servis, stanje in povzetki v izbranem jeziku s pravilnimi števili in enotami | Izvedeno (0.8.0) | `t()` z `Intl.NumberFormat` in `Intl.PluralRules`, oblika za decimalna števila, `src/results.mjs` shrani rezultat jezikovno nevtralno | Rezultati pred 0.8.0 ostanejo slovenski | `i18n-test.mjs` (vsi ključi, množina, decimalke, povzetek) |
+| Forza Dostopnost | Izbira glasu za branje brez bralnika in rezervni glas | Izvedeno (0.8.0) | `voice_()` v `src/audio.mjs`, vrstica Glas Windows v meniju Govor, opozorilo ob manjkajočem glasu | Slovenščina ostane na glasu gostitelja; glas Windows za druge jezike ni prostorsko postavljen | Preizkus v Edge (Hazel, Lado) |
+| Forza Dostopnost | Imena tipk po razporeditvi igralčeve tipkovnice | Izvedeno (0.8.0) | `navigator.keyboard.getLayoutMap()` v `src/main.mjs` z rezervo za slovensko QWERTZ | Odvisno od podpore v WebView2 | Preizkus v Edge s simulirano razporeditvijo |
+| Top Speed | Dvojezični zunanji zaganjalnik in posodobitve | Izvedeno (0.8.0) | `Launcher.L` v `Launcher.cs` | Nov zaganjalnik samo s celotnim ZIP-om; sporočilo gostitelja ob neuspelem zagonu ostane slovensko | `Checks.cs` (23 preverjanj) |
+| Forza Dostopnost | Trinajst dodatnih jezikov | Načrtovano (paketi Enote 4) | Postopek in kontrolni seznam v `JEZIKI.md`, preglednica `i18n-inventory.mjs --tsv` | — | — |
+| Forza Dostopnost | Preverjanje z NVDA in JAWS v živo | Odprto | — | V 0.8.0 ni preverjeno | — |
+
 ## Prihajajoče enote (dopolnitev pred izvedbo)
 
-- **Enota 4:** Jeziki in dostopnost (Top Speed §7, §8, §11.2; Forza Dostopnost bralnik in vmesnik)
+- **Enota 4 (nadaljevanje):** nemščina, italijanščina, hrvaščina, srbščina, francoščina, španščina, portugalščina, poljščina, češčina, slovaščina, madžarščina, nizozemščina in romunščina
 - **Enota 5:** Garaža do 100 vozil (3D-modeli, več stopenj podrobnosti, zvok in dinamika)
 - **Enota 6:** Učenje vožnje (Forza Blind Driving Assists & One-Touch Driving; Top Speed §10, §18)
 - **Enota 7:** Fizika in strategija (Top Speed §10.6; Forza pnevmatike, gorivo, nastavitve, boksi)

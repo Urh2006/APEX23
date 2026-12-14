@@ -147,6 +147,7 @@
  * @property {VehicleVisual} visual
  * @property {VehicleAudio} audio
  * @property {readonly string[]} specs
+ * @property {Readonly<Record<string, {specs?: readonly string[], drivetrainSpeech?: string}>>} [text] Translations keyed by language id; specs and meta.drivetrainSpeech are Slovenian.
  */
 
 export const palettes = [
@@ -270,7 +271,19 @@ export const vehicles = [
    '850 njutonmetrov pri 4.500 vrtljajih. Največja moč pri 6.000. Omejitev 8.000 vrtljajev na minuto. Tovarniški pospešek do sto v dveh sekundah.',
    'Dolžina 3.965, širina 1.850, višina 1.380 milimetrov. Platišča 17 palcev. Hod vzmetenja 300 milimetrov. Štiribatne zavore.',
    'Vozni model, poslikava, zvoki in grafika so prilagojeni tej igri.'
-  ]
+  ],
+  text: {
+   en: {
+    drivetrainSpeech: 'all-wheel drive.',
+    specs: [
+     '2018 version. Four-cylinder turbocharged petrol engine, 1,998 cubic centimetres.',
+     '560 horsepower. All-wheel drive. Six-speed sequential gearbox. Top speed 210 kilometres per hour.',
+     '850 newton metres at 4,500 rpm. Peak power at 6,000. Rev limit 8,000 rpm. Factory 0 to 100 in two seconds.',
+     'Length 3,965, width 1,850, height 1,380 millimetres. 17-inch wheels. 300 millimetres of suspension travel. Four-piston brakes.',
+     'Handling model, livery, sounds and graphics are adapted for this game.'
+    ]
+   }
+  }
  }),
  defineVehicle({
   id: 'boreal-rx-4',
@@ -299,7 +312,17 @@ export const vehicles = [
    'Izmišljen tekmovalni model na skupni osnovi.',
    '515 konjskih moči. Pogon na vsa štiri kolesa. Šeststopenjski sekvenčni menjalnik. Najvišja hitrost 199 kilometrov na uro.',
    'Vozni model, poslikava, zvoki in grafika so prilagojeni tej igri.'
-  ]
+  ],
+  text: {
+   en: {
+    drivetrainSpeech: 'all-wheel drive.',
+    specs: [
+     'Fictional competition model on a shared platform.',
+     '515 horsepower. All-wheel drive. Six-speed sequential gearbox. Top speed 199 kilometres per hour.',
+     'Handling model, livery, sounds and graphics are adapted for this game.'
+    ]
+   }
+  }
  }),
  defineVehicle({
   id: 'vihar-rs',
@@ -328,7 +351,17 @@ export const vehicles = [
    'Izmišljen tekmovalni model na skupni osnovi.',
    '610 konjskih moči. Pogon na vsa štiri kolesa. Šeststopenjski sekvenčni menjalnik. Najvišja hitrost 219 kilometrov na uro.',
    'Vozni model, poslikava, zvoki in grafika so prilagojeni tej igri.'
-  ]
+  ],
+  text: {
+   en: {
+    drivetrainSpeech: 'all-wheel drive.',
+    specs: [
+     'Fictional competition model on a shared platform.',
+     '610 horsepower. All-wheel drive. Six-speed sequential gearbox. Top speed 219 kilometres per hour.',
+     'Handling model, livery, sounds and graphics are adapted for this game.'
+    ]
+   }
+  }
  }),
  defineVehicle({
   id: 'ferrari-458-italia',
@@ -405,7 +438,24 @@ export const vehicles = [
    '127 konjskih moči na liter prostornine. Suha masa na konjsko moč je 2,42 kilograma. Tovarniški čas kroga v Fioranu je minuta in 25 sekund.',
    'Po takratnem evropskem merilnem ciklu je poraba znašala 13,3 litra na 100 kilometrov in izpust 307 gramov ogljikovega dioksida na kilometer.',
    'Zavorna pot od 100 do mirovanja 32,5 metra, od 200 pa 128 metrov. V igri so fizika, prestavna razmerja, zvok in zunanja podoba približki.'
-  ]
+  ],
+  text: {
+   en: {
+    drivetrainSpeech: 'rear-wheel drive.',
+    specs: [
+     'Ferrari 458 Italia. Two-seat coupé. Mid-mounted, naturally aspirated 90-degree V8 petrol engine. Displacement 4,499 cubic centimetres.',
+     '570 horsepower at 9,000 rpm. Torque 540 newton metres at 6,000. Bore 94 and stroke 81 millimetres. Compression ratio 12.5 to one.',
+     'Rear-wheel drive, seven-speed F1 dual-clutch gearbox. The real car has the E-Diff 3 electronic differential, F1-Trac traction control and ABS.',
+     'Factory figures. Over 325 kilometres per hour. 0 to 100 in under 3.4 seconds, 0 to 200 in 10.4 seconds. Standing 400 metres in 11.3 seconds and a kilometre in 20.3 seconds.',
+     'Length 4,527, width 1,937, height 1,213 millimetres. Wheelbase 2,650, track 1,672 at the front and 1,606 at the rear, in millimetres.',
+     'Dry weight 1,380 kilograms, 1,485 ready to drive with lightweight wheels and sports seats. 42 percent of the weight on the front axle and 58 on the rear. Fuel tank 86, boot 230 litres.',
+     'Tyres 235/35 at the front and 295/35 at the rear. 20-inch wheels, 8.5 inches wide at the front and 10.5 at the rear. Carbon-ceramic discs of 398 and 360 millimetres.',
+     '127 horsepower per litre. Dry weight per horsepower is 2.42 kilograms. The factory lap time at Fiorano is one minute 25 seconds.',
+     'Under the European test cycle of the time, consumption was 13.3 litres per 100 kilometres and emissions 307 grams of carbon dioxide per kilometre.',
+     'Braking from 100 to a standstill takes 32.5 metres, from 200 it takes 128 metres. Physics, gear ratios, sound and exterior in the game are approximations.'
+    ]
+   }
+  }
  }),
  defineVehicle({
   id: 'subaru-impreza-wrx-sti-2005',
@@ -478,7 +528,20 @@ export const vehicles = [
    'Dolžina 4.415, širina brez ogledal 1.740, višina 1.430 in medosje 2.540 milimetrov. Masa 1.504 kilograme. Rezervoar 60 litrov.',
    'Pnevmatike 225 skozi 45 na 17-palčnih kovanih platiščih. Zavore Brembo, spredaj 323 in zadaj 313 milimetrov. Obračalni krog 11,4 metra.',
    'Fizika in videz sta približka. Igra omeji hitrost na 250 kilometrov na uro. Posnetek motorja WRX STI je prirejen, letnik posnetega vozila ni potrjen.'
-  ]
+  ],
+  text: {
+   en: {
+    drivetrainSpeech: 'all-wheel drive.',
+    specs: [
+     'Subaru Impreza WRX STi. Four-door sports saloon, Canadian version for 2005. Blue body, gold spokes, a bonnet scoop and a tall rear wing.',
+     'At the front is a 2.5-litre boxer four with 16 valves, a turbocharger and an intercooler. 300 US horsepower, about 304 metric, at 6,000 rpm. Torque about 407 newton metres at 4,000.',
+     'Permanent all-wheel drive, adjustable centre differential and a six-speed manual gearbox. Final drive ratio 3.9. In the game you can switch on automatic shifting.',
+     'Length 4,415, width without mirrors 1,740, height 1,430 and wheelbase 2,540 millimetres. Weight 1,504 kilograms. Fuel tank 60 litres.',
+     'Tyres 225/45 on 17-inch forged wheels. Brembo brakes, 323 at the front and 313 at the rear, in millimetres. Turning circle 11.4 metres.',
+     'Physics and looks are approximations. The game limits speed to 250 kilometres per hour. The WRX STI engine recording is adapted; the model year of the recorded car is not confirmed.'
+    ]
+   }
+  }
  })
 ]
 
@@ -529,6 +592,18 @@ export function resolveVehicleId(ref) {
 /** @param {unknown} ref @returns {VehicleDefinition} */
 export function getVehicle(ref) {
  return vehicleMap.get(resolveVehicleId(ref))
+}
+
+/**
+ * Vehicle text in a language, falling back to the Slovenian source fields.
+ * @param {VehicleDefinition} v
+ * @param {'specs' | 'drivetrainSpeech'} field
+ * @param {string} lang
+ */
+export function vehicleText(v, field, lang) {
+ const own = v.text?.[lang]?.[field]
+ if (own !== undefined) return own
+ return field === 'specs' ? v.specs : v.meta.drivetrainSpeech
 }
 
 /** @param {unknown} color @param {number} fallback @returns {number} */
@@ -707,6 +782,15 @@ export function validateVehicle(v) {
 
  if (!Array.isArray(v.specs) || !v.specs.length || !v.specs.every(s => typeof s === 'string' && s.trim().length > 0)) {
   fail('specs must be a non-empty array of strings')
+ }
+ if (v.text !== undefined) {
+  if (!v.text || typeof v.text !== 'object' || Array.isArray(v.text)) fail('text must be an object keyed by language id')
+  else for (const [lang, entry] of Object.entries(v.text)) {
+   if (!/^[a-z]{2,3}$/.test(lang)) fail(`text language ${lang} is not a language id`)
+   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) { fail(`text.${lang} must be an object`); continue }
+   if (entry.specs !== undefined && (!Array.isArray(entry.specs) || entry.specs.length !== v.specs?.length || !entry.specs.every(x => typeof x === 'string' && x.trim()))) fail(`text.${lang}.specs must match specs in length`)
+   if (entry.drivetrainSpeech !== undefined && (typeof entry.drivetrainSpeech !== 'string' || !entry.drivetrainSpeech.trim())) fail(`text.${lang}.drivetrainSpeech must be a non-empty string`)
+  }
  }
  return errors
 }

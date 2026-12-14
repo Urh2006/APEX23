@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -30,6 +31,20 @@ internal static class Launcher {
     const string Title = "APEX 23";
     const string Repo = "Urh2006/APEX23";
     const long MaxBytes = 512L * 1024 * 1024;
+    // The launcher runs before the game: Slovenian when Windows is Slovenian or a Slovenian keyboard is installed, else English.
+    internal static readonly bool Slovenian = DetectSlovenian();
+    // The low word of a keyboard layout handle is its language id; 0x24 is the primary language id of Slovenian.
+    // Reading the handle avoids InputLanguage.Culture, which throws for layouts without a culture.
+    internal static bool IsSlovenian(string uiLanguage, IEnumerable<long> keyboardLayouts) {
+        return uiLanguage == "sl" || (keyboardLayouts ?? Enumerable.Empty<long>()).Any(h => (h & 0x3FF) == 0x24);
+    }
+    static bool DetectSlovenian() {
+        string ui = "";
+        try { ui = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; } catch { }
+        try { return IsSlovenian(ui, InputLanguage.InstalledInputLanguages.Cast<InputLanguage>().Select(l => l.Handle.ToInt64()).ToList()); }
+        catch { return ui == "sl"; }
+    }
+    internal static string L(string sl, string en) { return Slovenian ? sl : en; }
     internal static readonly string[] Required = {
         "Apex23.exe", "VERSION", "src/index.html", "Microsoft.Web.WebView2.Core.dll",
         "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll", "nvdaControllerClient.dll"
@@ -42,13 +57,13 @@ internal static class Launcher {
 
     static Version Parse(string value) {
         if (value == null || !Regex.IsMatch(value, @"\A(0|[1-9][0-9]{0,5})(\.(0|[1-9][0-9]{0,5})){2}\z"))
-            throw new InvalidDataException("Neveljavna različica.");
+            throw new InvalidDataException(L("Neveljavna različica.", "Invalid version."));
         return new Version(value);
     }
 
     internal static Version Local(string dir) {
         foreach (var name in Required)
-            if (!File.Exists(Path.Combine(dir, name))) throw new InvalidDataException("Manjka " + name);
+            if (!File.Exists(Path.Combine(dir, name))) throw new InvalidDataException(L("Manjka ", "Missing ") + name);
         return Parse(File.ReadAllText(Path.Combine(dir, "VERSION")).Trim());
     }
 
@@ -64,7 +79,7 @@ internal static class Launcher {
         var file = matches[0];
         if (file.size < 1 || file.size > MaxBytes ||
             !Regex.IsMatch(file.digest ?? "", @"\Asha256:[0-9a-f]{64}\z"))
-            throw new InvalidDataException("Neveljaven paket.");
+            throw new InvalidDataException(L("Neveljaven paket.", "Invalid package."));
         return file;
     }
 
@@ -90,7 +105,7 @@ internal static class Launcher {
                 url = dest.AbsoluteUri;
             }
         }
-        throw new InvalidDataException("Nedovoljena preusmeritev.");
+        throw new InvalidDataException(L("Nedovoljena preusmeritev.", "Redirect not allowed."));
     }
 
     internal static Release Latest(bool testArchive = false) {
@@ -117,7 +132,7 @@ internal static class Launcher {
             while ((n = source.Read(buffer, 0, buffer.Length)) > 0) {
                 cancel.ThrowIfCancellationRequested();
                 if (clock.Elapsed.TotalMinutes > 10 || output.Length + n > asset.size)
-                    throw new InvalidDataException("Prenos je presegel omejitev.");
+                    throw new InvalidDataException(L("Prenos je presegel omejitev.", "The download took too long or was larger than expected."));
                 output.Write(buffer, 0, n);
                 int percent = (int)(100 * output.Length / asset.size);
                 if (last != percent) progress(last = percent);
@@ -129,7 +144,7 @@ internal static class Launcher {
         foreach (var part in name.Split('/')) {
             if (!Regex.IsMatch(part, @"\A[A-Za-z0-9_-][A-Za-z0-9_.-]*\z") || part.EndsWith(".") ||
                 Regex.IsMatch(part, @"\A(con|prn|aux|nul|com\d|lpt\d)(\.|\z)", RegexOptions.IgnoreCase))
-                throw new InvalidDataException("Neveljavna pot.");
+                throw new InvalidDataException(L("Neveljavna pot.", "Invalid path."));
         }
         return name.Replace('/', Path.DirectorySeparatorChar);
     }
@@ -155,16 +170,16 @@ internal static class Launcher {
             var file = Path.Combine(dir, SafeName(line.Substring(66)));
             if (!files.Remove(file)) throw new InvalidDataException();
             using (var s = File.OpenRead(file))
-                if (Hash(s) != line.Substring(0, 64)) throw new InvalidDataException("Vsebina se ne ujema.");
+                if (Hash(s) != line.Substring(0, 64)) throw new InvalidDataException(L("Vsebina se ne ujema.", "Contents do not match."));
         }
-        if ((!allowExtra && files.Count != 0) || Local(dir) != expected) throw new InvalidDataException("Napačna vsebina paketa.");
+        if ((!allowExtra && files.Count != 0) || Local(dir) != expected) throw new InvalidDataException(L("Napačna vsebina paketa.", "Wrong package contents."));
     }
 
     internal static void Unpack(string zip, Asset asset, string stage, Version next, CancellationToken cancel = default(CancellationToken)) {
         cancel.ThrowIfCancellationRequested();
         using (var stream = File.OpenRead(zip)) {
             if (stream.Length != asset.size || "sha256:" + Hash(stream) != asset.digest)
-                throw new InvalidDataException("Kontrolna vsota paketa ni pravilna.");
+                throw new InvalidDataException(L("Kontrolna vsota paketa ni pravilna.", "The package checksum is wrong."));
             stream.Position = 0;
             using (var archive = new ZipArchive(stream, ZipArchiveMode.Read)) {
                 if (archive.Entries.Count > 8192) throw new InvalidDataException();
@@ -208,7 +223,7 @@ internal static class Launcher {
             Verify(current, Local(current));
             if (Directory.Exists(old)) Verify(old, Local(old));
         } catch (InvalidDataException ex) {
-            throw new InvalidDataException("Datoteke v Game ali Previous so spremenjene. Shrani svoje spremembe in razširi celoten ZIP v prazno mapo.", ex);
+            throw new InvalidDataException(L("Datoteke v Game ali Previous so spremenjene. Shrani svoje spremembe in razširi celoten ZIP v prazno mapo.", "Files in Game or Previous were changed. Save your changes and extract the complete ZIP into an empty folder."), ex);
         }
         if (Directory.Exists(old)) {
             string retired = Path.Combine(Path.GetDirectoryName(stage), "retired");
@@ -244,11 +259,11 @@ internal static class Launcher {
             bool early = game.WaitForExit(10000);
             if (!early) game.WaitForExit();
             if (updated && RollBack(game.ExitCode, early, () => MessageBox.Show(
-                "Igra se je po posodobitvi nepričakovano zaprla. Povrnem prejšnjo različico?", Title,
+                L("Igra se je po posodobitvi nepričakovano zaprla. Povrnem prejšnjo različico?", "The game closed unexpectedly after the update. Restore the previous version?"), Title,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes))
-                throw new InvalidDataException("Prejšnja različica je obnovljena.");
+                throw new InvalidDataException(L("Prejšnja različica je obnovljena.", "The previous version was restored."));
             if (!updated && game.ExitCode != 0)
-                MessageBox.Show("Igra se je nepričakovano zaprla. Če obstaja mapa Previous, lahko v njej zaženeš Apex23.exe.", Title);
+                MessageBox.Show(L("Igra se je nepričakovano zaprla. Če obstaja mapa Previous, lahko v njej zaženeš Apex23.exe.", "The game closed unexpectedly. If there is a Previous folder, you can run Apex23.exe from it."), Title);
         }
     }
 
@@ -261,8 +276,9 @@ internal static class Launcher {
         catch (InvalidDataException) { return false; }
         if (asset == null) return false;
         var next = Parse(release.tag_name.Substring(1));
-        if (MessageBox.Show("Na voljo je APEX 23 " + next + ". Prenesem in namestim posodobitev z GitHuba (" +
-            Math.Ceiling(asset.size / 1048576.0) + " MB)? Če izbereš Ne, se bo zagnala različica " + current + ".",
+        if (MessageBox.Show(string.Format(L("Na voljo je APEX 23 {0}. Prenesem in namestim posodobitev z GitHuba ({1} MB)? Če izbereš Ne, se bo zagnala različica {2}.",
+            "APEX 23 {0} is available. Download and install the update from GitHub ({1} MB)? If you choose No, version {2} will start."),
+            next, Math.Ceiling(asset.size / 1048576.0), current),
             Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
             return false;
         var temp = Path.Combine(root, ".apex-" + Guid.NewGuid().ToString("N"));
@@ -272,16 +288,16 @@ internal static class Launcher {
             var stage = Path.Combine(temp, "next");
             using (var cancel = new CancellationTokenSource())
             using (var form = new Form { Text = Title, ClientSize = new Size(410, 115), StartPosition = FormStartPosition.CenterScreen }) {
-                var status = new Label { Text = "Prenašam posodobitev …", Dock = DockStyle.Top, Height = 35 };
-                var bar = new ProgressBar { AccessibleName = "Prenos posodobitve", Dock = DockStyle.Top };
-                var stop = new Button { Text = "Prekliči", Dock = DockStyle.Bottom, Height = 35 };
+                var status = new Label { Text = L("Prenašam posodobitev …", "Downloading update …"), Dock = DockStyle.Top, Height = 35 };
+                var bar = new ProgressBar { AccessibleName = L("Prenos posodobitve", "Update download"), Dock = DockStyle.Top };
+                var stop = new Button { Text = L("Prekliči", "Cancel"), Dock = DockStyle.Bottom, Height = 35 };
                 form.Controls.AddRange(new Control[]{bar, status, stop});
                 form.CancelButton = stop;
                 bool done = false;
                 Exception error = null;
                 stop.Click += (o, e) => form.Close();
                 form.FormClosing += (o, e) => {
-                    if (!done) { e.Cancel = true; cancel.Cancel(); stop.Enabled = false; status.Text = "Preklicujem …"; }
+                    if (!done) { e.Cancel = true; cancel.Cancel(); stop.Enabled = false; status.Text = L("Preklicujem …", "Cancelling …"); }
                 };
                 form.Shown += async (o, e) => {
                     stop.Focus();
@@ -290,7 +306,7 @@ internal static class Launcher {
                             Download(next, asset, zip, cancel.Token, percent => form.BeginInvoke(new Action(() => {
                                 bar.Value = percent;
                                 if (!cancel.IsCancellationRequested)
-                                    status.Text = percent == 100 ? "Preverjam datoteke …" : "Preneseno " + percent + " %";
+                                    status.Text = percent == 100 ? L("Preverjam datoteke …", "Checking files …") : L("Preneseno ", "Downloaded ") + percent + " %";
                             })));
                             cancel.Token.ThrowIfCancellationRequested();
                             Unpack(zip, asset, stage, next, cancel.Token);
@@ -318,7 +334,7 @@ internal static class Launcher {
         string game = Path.Combine(root, "Game");
         using (var gate = new Mutex(false, @"Local\APEX23-Windows-Launcher")) {
             try {
-                try { if (!gate.WaitOne(0)) { MessageBox.Show("APEX 23 že deluje.", Title); return; } }
+                try { if (!gate.WaitOne(0)) { MessageBox.Show(L("APEX 23 že deluje.", "APEX 23 is already running."), Title); return; } }
                 catch (AbandonedMutexException) {}
                 Recover(root);
                 var version = Local(game);
@@ -326,15 +342,15 @@ internal static class Launcher {
                     try { if (Offer(root, version)) return; }
                     catch (AggregateException) { /* GitHub unavailable. Play offline. */ }
                     catch (InvalidDataException ex) {
-                        MessageBox.Show(ex.Message + " Zaganjam nameščeno igro.", Title);
+                        MessageBox.Show(ex.Message + L(" Zaganjam nameščeno igro.", " Starting the installed game."), Title);
                     }
                     catch (Exception) {
-                        MessageBox.Show("Posodobitev ni uspela. Preveri povezavo, prostor in dovoljenja za pisanje. Zaganjam nameščeno igro.", Title);
+                        MessageBox.Show(L("Posodobitev ni uspela. Preveri povezavo, prostor in dovoljenja za pisanje. Zaganjam nameščeno igro.", "The update failed. Check the connection, free space and write permissions. Starting the installed game."), Title);
                     }
                 }
                 Play(game);
             } catch (Exception ex) {
-                MessageBox.Show("Igre ni mogoče zagnati. Razširi celoten paket ZIP v svojo mapo.\n" + ex.Message, Title);
+                MessageBox.Show(L("Igre ni mogoče zagnati. Razširi celoten paket ZIP v svojo mapo.\n", "The game cannot start. Extract the complete ZIP package into its own folder.\n") + ex.Message, Title);
             }
         }
     }

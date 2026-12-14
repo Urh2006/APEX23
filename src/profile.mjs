@@ -11,6 +11,7 @@ import {
  getVehicle,
  normalizeColor
 } from './vehicles.mjs'
+import {isLanguage, SOURCE_LANGUAGE} from './i18n.mjs'
 
 export const STORAGE_KEY = 'apex23-02'
 export const LEGACY_STORAGE_KEY = 'apex23-01'
@@ -76,7 +77,7 @@ function migrateOwned(rawOwned) {
 /**
  * Preserve saved race results while normalizing optional vehicleId fields.
  * @param {unknown} rawHistory
- * @returns {Array<{head: string, lines: string[], vehicleId?: string}>}
+ * @returns {Array<{head: string, lines: string[], vehicleId?: string, data?: object}>}
  */
 function migrateHistory(rawHistory) {
  if (!Array.isArray(rawHistory)) return []
@@ -85,6 +86,8 @@ function migrateHistory(rawHistory) {
   .slice(0, 20)
   .map(item => {
    const entry = {head: item.head, lines: item.lines.map(String)}
+   // 0.8.0+ keeps language-neutral data so the summary follows the chosen language.
+   if (item.data && typeof item.data === 'object' && !Array.isArray(item.data) && item.data.v === 1) entry.data = item.data
    if (item.vehicleId !== undefined) {
     const id = parseVehicleRef(item.vehicleId)
     if (id) entry.vehicleId = id
@@ -133,6 +136,12 @@ export function migrateProfile(stored, blank, binds, basicBindings) {
  delete c.stiColor
 
  c.history = migrateHistory(data.history)
+ // Profiles saved before 0.8.0 were Slovenian only; keep them Slovenian instead of following Windows.
+ if (!isLanguage(data.lang)) c.lang = Object.keys(data).length ? SOURCE_LANGUAGE : (isLanguage(blank.lang) ? blank.lang : SOURCE_LANGUAGE)
+ // Windows voice chosen per language; '' or a missing entry means automatic.
+ const voices = data.voiceNames && typeof data.voiceNames === 'object' && !Array.isArray(data.voiceNames) ? data.voiceNames : {}
+ c.voiceNames = Object.fromEntries(Object.entries(voices).filter(([id, name]) => isLanguage(id) && typeof name === 'string'))
+ delete c.voiceName
  c.custom = Array.isArray(data.custom) ? data.custom.map(entry => (entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : {})) : []
  c.schemaVersion = SCHEMA_VERSION
 

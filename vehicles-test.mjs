@@ -77,6 +77,14 @@ assert.equal(EFFECT_KEYS.length, 38)
  assert.ok(validateVehicle({...base, physics: {...base.physics, autoBrake: null}}).length > 0)
  assert.ok(validateVehicle({...base, physics: {...base.physics, powertrain: {kind: 'gt-na', maxAccelGrip: 8.8}}}).length > 0)
  assert.ok(validateVehicles([base, {...base}]).some(e => e.includes('Duplicate vehicle id')))
+ // Translated texts are optional, but when present they must match the Slovenian source.
+ assert.deepEqual(validateVehicle({...base, text: {en: {specs: base.specs.map(x => 'x'), drivetrainSpeech: 'all wheel drive'}}}), [])
+ assert.ok(validateVehicle({...base, text: []}).length > 0)
+ assert.ok(validateVehicle({...base, text: {'EN-gb': {}}}).length > 0)
+ assert.ok(validateVehicle({...base, text: {en: 'specs'}}).length > 0)
+ assert.ok(validateVehicle({...base, text: {en: {specs: base.specs.slice(1)}}}).length > 0)
+ assert.ok(validateVehicle({...base, text: {en: {specs: base.specs.map(() => ' ')}}}).length > 0)
+ assert.ok(validateVehicle({...base, text: {en: {drivetrainSpeech: ''}}}).length > 0)
 }
 
 // 2. Profile migration (0.4-0.6 numeric -> 0.7 stable IDs, ownership, colors, history, rollback safety)
@@ -86,6 +94,24 @@ const blank = {
  profile: -1, circuit: 0, color: 0, carColors: defaultCarColors(), car: defaultVehicleId,
  owned: starterVehicleIds(), balance: 0, wins: 0, level: 0, history: [], bindings: {...basic},
  tyre: 67, beacon: 74, traffic: true, coach: true
+}
+
+// Language: profiles from before 0.8.0 stay Slovenian, new ones follow the detected language.
+{
+ assert.equal(migrateProfile({}, {...blank, lang: 'en'}, binds, basic).lang, 'en')
+ assert.equal(migrateProfile({}, {...blank, lang: 'xx'}, binds, basic).lang, 'sl')
+ assert.equal(migrateProfile({profile: 0, car: 3}, {...blank, lang: 'en'}, binds, basic).lang, 'sl')
+ assert.equal(migrateProfile({profile: 0, lang: 'en'}, {...blank, lang: 'sl'}, binds, basic).lang, 'en')
+ assert.equal(migrateProfile({profile: 0, lang: 'klingon'}, {...blank, lang: 'en'}, binds, basic).lang, 'sl')
+ // Windows voices are chosen per language; unknown languages and non-text names are dropped.
+ const voiced = migrateProfile({profile: 0, voiceName: 'Old', voiceNames: {en: 'Microsoft Hazel', sl: 7, xx: 'Zira'}}, blank, binds, basic)
+ assert.deepEqual(voiced.voiceNames, {en: 'Microsoft Hazel'})
+ assert.equal('voiceName' in voiced, false)
+ assert.deepEqual(migrateProfile({profile: 0, voiceNames: ['x']}, blank, binds, basic).voiceNames, {})
+ const data = {v: 1, mode: 1, track: 0}
+ const kept = migrateProfile({profile: 0, history: [{head: 'A', lines: ['B'], data}, {head: 'C', lines: [], data: {v: 9}}]}, blank, binds, basic)
+ assert.deepEqual(kept.history[0].data, data)
+ assert.equal(kept.history[1].data, undefined)
 }
 
 // Fresh install

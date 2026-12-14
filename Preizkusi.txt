@@ -1,3 +1,15 @@
+APEX 23 — preizkusi različice 0.8.0 za Windows, 14. december 2026
+
+Jeziki
+
+Samodejni preizkus jezikov preveri 678 ključev v slovenščini in angleščini. Ključi, vrednosti in množinske oblike se ujemajo. Vsak ključ se izpiše brez ostankov. V modulih igre ni ostalo slovensko besedilo zunaj katalogov in podatkov vozil. Preverjeni so števila, decimalke, enote, opisi prog, položaji tekmecev in celoten povzetek vožnje. Poškodovan zapis rezultata pokaže shranjeno besedilo, tudi kadar se način in podatki kariere ne ujemata. Preizkus izbire glasu in poti govora potrjuje, da slovenščina ostane pri gostitelju, angleščina brez bralnika uporabi angleški glas Windows, bralnik zaslona obdrži menije in da igra pred poročilom gostitelja ne preskoči bralnika. Preizkus profilov potrjuje, da stari profili ostanejo slovenski, novi sledijo zaznanemu jeziku, zgodovina pa ohrani jezikovno nevtralne podatke. Preizkusi vožnje (45 krogov), zvočnih zank, zvočne mešanice in vozil so po spremembi uspešni.
+
+Windows, govor in zaganjalnik
+
+Igro sem naložil v Microsoft Edge s simuliranim gostiteljem WebView2. Pri angleškem prvem zagonu z ameriško tipkovnico so bili meniji, sovoznik, branje stanja, premor in konec vožnje v angleščini z glasom Microsoft Hazel. Ob preklopu na slovenščino je govor prevzel gostitelj. Glas Microsoft David, izbran za angleščino, je ostal samo pri angleščini, slovenščina pa je znova šla gostitelju. Ko je simulirani glas Hazel izginil, je igra isto besedilo takoj prebrala z glasom Susan. Ob simulirani zasedeni zvočni napravi je igra besedilo ponovila z glasom Hazel in ga uporabljala naprej. Ko je pri slovenščini ročno izbrani glas Lado javil napako povezave, je besedilo prebral gostitelj in ne angleški glas. Ko gostitelj ni mogel brati in slovenskega glasu ni bilo, je besedilo prebral nameščeni angleški glas. Ko je glas Hazel pri istem besedilu dvakrat odpovedal in tudi gostitelj ni vrnil zvoka, je besedilo prebrala Susan. Naslednje besedilo je spet začela Hazel. Ko je Hazel izginila, Susan enkrat javila zasedeno napravo in gostitelj ni vrnil zvoka, je besedilo prebrala Susan. Brez angleškega glasu je igra ob menjavi jezika povedala, da glas manjka. Pri angleško nastavljenem sistemu s slovensko tipkovnico in pri profilu iz 0.6 je igra ostala slovenska. Napak na strani ni bilo. Zunanji zaganjalnik je prestal 23 preverjanj, vključno s prepoznavanjem slovenske tipkovnice iz oznake razporeditve.
+
+Neposrednega branja z JAWS ali NVDA, pravega gostitelja WebView2 z angleškim profilom in dvoboja med dvema računalnikoma v 0.8.0 nisem preizkusil.
+
 APEX 23 — preizkusi različice 0.4 za Windows, 13. december 2026
 
 Preizkus vožnje

@@ -1,5 +1,13 @@
 APEX 23 — RALLYCROSS
-Igralni demo za Windows x64, različica 0.7.0
+Igralni demo za Windows x64, različica 0.8.0
+
+NOVO V RAZLIČICI 0.8.0
+
+Igra je zdaj v slovenščini in angleščini. Jezik velja za menije, pomoč, sovoznika, opise prog in ovinkov, tekmece, servis, napake in povzetke voženj. Pri prvem zagonu igra izbere jezik po sistemu Windows. Če je takrat izbrana slovenska tipkovnica, začne v slovenščini. Jezik zamenjaš na zadnji vrstici prvega menija ali kadar koli v Nastavitvah, v Dostopnosti in v meniju Govor. Postavi se na vrstico Jezik / Language in pritisni levo ali desno. Obstoječi profili iz prejšnjih različic ostanejo v slovenščini.
+
+Pri slovenščini govor deluje kot doslej: prek bralnika zaslona ali slovenskega glasu Windows. Pri angleščini igra za sovoznika in branje brez bralnika samodejno izbere angleški glas Windows, na primer Microsoft Hazel. V meniju Govor lahko na vrstici Glas Windows izbereš drug nameščen glas. Izbira velja posebej za vsak jezik. Samodejno igra izbere samo glas, nameščen v računalniku, zato govor deluje brez povezave. Spletni glasovi so označeni z »potrebuje internet«. Če glas odpove, igra preklopi na naslednjega. Ob prehodni napaki zvoka besedilo ponovi z istim glasom. Če za izbrani jezik ni nameščenega glasu, igra to pove in uporabi rezervni glas. Glas dodaš v nastavitvah sistema Windows pod Čas in jezik, Govor. NVDA in JAWS bereta z glasom in jezikom, ki ju nastaviš v bralniku.
+
+Zunanji zaganjalnik Apex23.exe je v novem celotnem paketu prav tako dvojezičen. Slovenski je, če je Windows v slovenščini ali je nameščena slovenska tipkovnica. Samodejna posodobitev zamenja samo mapo Game, zato angleški zaganjalnik dobiš le z novim celotnim ZIP-om. Rezultati iz starejših različic ostanejo zapisani v slovenščini. Napisi na progi in sporočilo ob neuspelem zagonu programa za zdaj ostajajo v slovenščini.
 
 NOVO V RAZLIČICI 0.7.0
 
@@ -17,7 +25,7 @@ Popravljeno je preverjanje posodobitev v sistemu Windows. Če uporabljaš preizk
 
 POSODOBITVE OD RAZLIČICE 0.5.1
 
-Razširi celoten paket APEX23-Windows-0.7.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
+Razširi celoten paket APEX23-Windows-0.8.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
 
 Datoteke igre so v mapi Game. V njej in v mapi Previous ne spreminjaj datotek in vanju ne shranjuj svojih posnetkov. Po posodobitvi lahko prejšnjo različico ročno zaženeš iz mape Previous z Apex23.exe. Pred tem zapri igro. Za posodobitev samega zunanjega zaganjalnika ali prehod z 0.4 prenesi nov celoten ZIP na https://github.com/Urh2006/APEX23/releases/latest.
 

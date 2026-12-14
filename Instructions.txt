@@ -1,0 +1,42 @@
+APEX 23 — RALLYCROSS
+Game demo for Windows x64, version 0.8.0
+
+The complete Slovenian manual is in Navodila.txt. This file covers the essentials in English.
+
+LANGUAGE AND SPEECH
+
+The game speaks and shows its menus in English or Slovenian. On the first start it follows the Windows language. If the Slovenian keyboard is active at that moment, it starts in Slovenian. To change the language, choose the last row of the first menu, Language / Jezik, and press left or right. Later you find the same row in Settings, in Accessibility and in the Speech menu. Profiles from earlier versions stay in Slovenian until you change the language.
+
+Menus and information are read by your screen reader when one is running. NVDA and JAWS read with their own voice and language. Without a screen reader, and for the co-driver, the game uses a Windows voice. In English it picks an English voice such as Microsoft Hazel automatically. In the Speech menu the row Windows voice lets you choose another installed voice. The choice is kept separately for each language. Automatic choice uses only voices installed on the computer, so speech works offline. Online voices are marked "needs the internet". If a voice fails, the game switches to the next one. After a passing sound fault it repeats the text with the same voice. If no voice for the language is installed, the game says so and uses a fallback voice. You add voices in Windows Settings under Time and language, Speech.
+
+INSTALLING AND UPDATING
+
+Extract the whole APEX23-Windows-0.8.0.zip into its own empty folder that you can write to. Run Apex23.exe in the main folder. The game needs Microsoft Edge WebView2 Runtime and .NET Framework 4.8. On start the launcher checks GitHub for a newer stable release. If there is one, use Tab and Enter to choose Yes to download, verify and install it, or No to play the current version. Escape cancels a download. Without a connection the game starts locally. Use the --offline parameter to skip the check.
+
+The game files are in the Game folder. Do not change files in Game or Previous, and do not keep your own files there. After an update you can run the previous version from the Previous folder. Automatic updates replace only the Game folder. A new outer launcher comes only with a new complete ZIP from https://github.com/Urh2006/APEX23/releases/latest.
+
+QUICK START
+
+Stereo headphones are recommended. On the first start a welcome message plays. The first profile is Blind. Press Enter to choose it. In the main menu the first row is Quick race. For a first drive without opponents press down once to Free practice, press Enter, and Enter again on To the start.
+
+After three short tones a higher start tone sounds. Hold the up arrow. All three driving assists are on at first, so holding the throttle is enough to learn the track and its sound. Left and right move you across the width of the track. In Settings, Driving assists, you can switch off each assist on its own and keep all audio guidance.
+
+If you switch to another window the drive pauses. Return to APEX 23 and press Enter on Continue.
+
+KEYS
+
+The keys below are the default positions on a US keyboard. The game names the key that is printed on your own keyboard. You can change every key in Settings, Controls.
+
+Up arrow throttle. Down arrow brake. Left and right arrows steer. A shift up. Z shift down. V reverse. Space handbrake. T opponent positions. S speed. D gear and revs. F track position. C view. R back on track. P service and tyre change. B repeat section. G gearbox type. O next corner. I full status. Comma and full stop music volume, M music on and off, N next song, H house music.
+
+F1 help. F2 speech. F3 direction. F4 co-driver. F5 contrast. F6 profile. F7 repeat. F8 read screen. F9 audio cues. F10 track and car. F11 full screen. Escape pauses while driving.
+
+AUDIO GUIDANCE
+
+A high tone shows the driving direction. A low buzz marks a dangerous edge. A high tone on the left means turn left. A low tone on the left means correct to the right. With F9 you can listen to every audio cue.
+
+The co-driver calls each corner with its direction, length and recommended speed, for example "Long right 70". At "Now right" hold the announced direction until "Straighten". "Still right" means you are still turning. "Lift" refers only to the throttle. At "Too fast. Brake!" use the brake. T reads where the opponents are, from the nearest to the farthest. "Behind left, 5 metres" means a car is behind you and to your left.
+
+KNOWN LIMITS
+
+Results from versions before 0.8.0 stay in Slovenian. Track signs and the message shown when the program cannot start are still in Slovenian. Speech from a Windows voice is not panned like the game sounds.

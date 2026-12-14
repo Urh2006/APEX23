@@ -1,37 +1,40 @@
 export let L=1170,circuit=-1,corners=[],stands=[],bounds
-export const courses=[{name:'Lydden Hill RX',country:'Velika Britanija',length:1170,desc:'1.170 m',label:'Lydden Hill'},{name:'Red Bull Ring',country:'Avstrija',length:4326,desc:'4.326 m',label:'Spielberg'}]
+import {t} from './i18n.mjs'
+// Text comes from the language catalog under track.<index>.*; lengths stay here.
+const course=(id,length)=>({id,length,get name(){return t('track.'+id+'.name')},get country(){return t('track.'+id+'.country')},get desc(){return t('track.'+id+'.desc')},get label(){return t('track.'+id+'.label')}})
+export const courses=[course(0,1170),course(1,4326)]
 export const wrap=s=>((s%L)+L)%L,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b)),mix=(a,b,t)=>a+(b-a)*t,turn=x=>Math.atan2(Math.sin(x),Math.cos(x))
 export const smooth=(x,a,b)=>{const f=clamp((x-a)/(b-a));return f*f*(3-2*f)}
 const rx=[[0,0],[-60,0],[-100,-4],[-132,-23],[-152,-63],[-146,-103],[-117,-125],[-78,-125],[-15,-98],[35,-77],[57,-76],[81,-92],[115,-149],[141,-181],[170,-186],[195,-169],[201,-137],[189,-91],[163,-42],[129,-12],[80,0]]
 // Independent spline landmarks for the clockwise GP layout. Rotate to start straight.
 const gp=[[0,0],[-180,48],[-233,62],[-254,66],[-270,63],[-284,45],[-308,9],[-353,-55],[-390,-111],[-426,-184],[-448,-234],[-467,-264],[-499,-301],[-546,-348],[-565,-370],[-568,-384],[-556,-397],[-526,-402],[-461,-405],[-402,-399],[-284,-376],[-208,-367],[-135,-364],[-105,-360],[-94,-346],[-101,-323],[-124,-299],[-161,-278],[-198,-271],[-266,-279],[-310,-286],[-335,-286],[-357,-272],[-368,-249],[-366,-224],[-345,-183],[-320,-142],[-302,-124],[-277,-117],[-254,-125],[-222,-158],[-194,-176],[-161,-186],[-86,-189],[104,-193],[132,-190],[150,-172],[161,-138],[174,-90],[175,-70],[161,-54],[123,-35],[83,-22]].map(([x,z])=>[(x-.266*z)/1.0348,(.266*x+z)/1.0348])
 const rxNotes=[
- [100,383,280,1,'Chesson’s Drift','Dolg desni','Dolg desni, na sredini se zapre.'],
- [514,587,542,-1,'Devil’s Elbow','Oster levi','Oster levi, nato navkreber.'],
- [691,841,762,1,'North Bend','Desna lasnica','Desna lasnica čez vrh.'],
- [935,1070,1003,1,'Paddock Bend','Hiter desni','Hiter desni proti cilju.']
+ [100,383,280,1],
+ [514,587,542,-1],
+ [691,841,762,1],
+ [935,1070,1003,1]
 ]
 const gpNotes=[
- [422,503,464,1,'Niki Lauda','Desni','Desni v klanec, nato dolg vzpon.'],
- [1010,1232,1070,-1,'Münzer','Rahel levi','Rahel levi med vzponom.'],
- [1334,1448,1383,1,'Vrh','Ostra desna','Tesna desna lasnica na vrhu.'],
- [2150,2260,2201,1,'Rauch','Oster desni','Oster desni po dolgem spustu.'],
- [2328,2485,2422,1,'Travnik','Dolg desni','Dolg desni proti notranjosti dirkališča.'],
- [2644,2836,2681,-1,'Breg','Dolg levi','Dolg levi, izhod se odpre navzdol.'],
- [2965,3121,3062,-1,'Graz','Levi','Levi skozi dolino in nazaj na vzpon.'],
- [3160,3325,3194,1,'Greben','Hiter desni','Hiter desni na ravnino pod grebenom.'],
- [3743,3856,3781,1,'Jochen Rindt','Desni','Desni čez slep prevoj, sledi še desni.'],
- [3970,4070,4003,1,'Ciljni ovinek','Oster desni','Desni na ciljno ravnino.']
+ [422,503,464,1],
+ [1010,1232,1070,-1],
+ [1334,1448,1383,1],
+ [2150,2260,2201,1],
+ [2328,2485,2422,1],
+ [2644,2836,2681,-1],
+ [2965,3121,3062,-1],
+ [3160,3325,3194,1],
+ [3743,3856,3781,1],
+ [3970,4070,4003,1]
 ]
 // Original training circuit, wide approaches and a change of direction over the ridge.
-courses.push({name:'Kraški krog',country:'Slovenija',length:2400,desc:'2.400 m',label:'Kraški krog'})
+courses.push(course(2,2400))
 const kras=[[0,0],[-100,0],[-190,0],[-249,-16],[-292,-59],[-308,-118],[-292,-177],[-249,-220],[-190,-236],[-104,-236],[-58,-248],[-24,-282],[0,-324],[34,-358],[80,-370],[155,-370],[220,-353],[268,-305],[285,-240],[285,-130],[268,-65],[220,-17],[155,0],[80,0]]
 const krasNotes=[
- [220,867,736,1,'Borovci','Dolg desni','Širok desni zavoj v polkrogu.'],
- [925,1110,1018,-1,'Burja','Levi','Levo navzgor, nato zamenjaj smer.'],
- [1140,1330,1231,1,'Sedlo','Desni','Desno čez sedlo, sledi ravnina.'],
- [1400,1740,1504,1,'Kamnolom','Desni','Desno mimo kamnoloma.'],
- [1865,2220,2080,1,'Vas','Desni','Desno ob vasi na ciljno ravnino.']
+ [220,867,736,1],
+ [925,1110,1018,-1],
+ [1140,1330,1231,1],
+ [1400,1740,1504,1],
+ [1865,2220,2080,1]
 ]
 const path=[],limits=[],at=s=>path[wrap(s)]
 export function height(x,z){
@@ -51,7 +54,7 @@ export const gravel=s=>{if(circuit)return false;let t=wrap(s);return (t>=122&&t<
 export const half=s=>at(Math.floor(s)).width
 export const barrier=s=>half(s)+(circuit?8.2:5.7)
 export const surface=(s,d)=>Math.abs(d)>half(s)?2:gravel(s)?1:0
-export const surfaces=['asfalt','makadam','trava']
+export const surfaces={get 0(){return t('surface.0')},get 1(){return t('surface.1')},get 2(){return t('surface.2')}}
 export function edgeWarning(p){
  const side=Math.sign(p.d),gap=half(p.s+1)-Math.abs(p.d)-.84
  const outward=side*p.v*Math.sin(p.yaw-p.drift),ahead=2.05+clamp(outward*.3,0,2.1)
@@ -116,7 +119,10 @@ export function setCircuit(id=0){
   const a=at(i-3),b=at(i+3),p=at(i)
   p.h=Math.atan2(b.x-a.x,a.z-b.z);p.grade=(b.y-a.y)/6
  }
- corners=[rxNotes,gpNotes,krasNotes][id].map(([a,b,ap,dir,name,word,hint])=>({a,b,ap,dir,name,word,hint}))
+ corners=[rxNotes,gpNotes,krasNotes][id].map(([a,b,ap,dir],i)=>{
+  const k='track.'+id+'.corner.'+i+'.'
+  return {a,b,ap,dir,get name(){return t(k+'name')},get word(){return t(k+'word')},get hint(){return t(k+'hint')}}
+ })
  for(let i=0;i<L;i++){
   const p=at(i);p.k=turn(at(i+7).h-at(i-7).h)/14
   const shoulder=corners.reduce((r,c)=>Math.max(r,smooth(i,c.a-45,c.a+14)*(1-smooth(i,c.b-8,c.b+44))),0)
