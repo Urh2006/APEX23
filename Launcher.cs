@@ -69,6 +69,8 @@ internal static class Launcher {
     }
 
     static HttpWebResponse Get(string url, int timeout, bool asset, CancellationToken cancel = default(CancellationToken)) {
+        // The Framework compiler can use legacy defaults that reject SystemDefault.
+        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         // Never send credentials. Only allow the GitHub release CDN redirect.
         for (int i = 0; i < 2; i++) {
             var req = (HttpWebRequest)WebRequest.Create(url);
@@ -91,8 +93,9 @@ internal static class Launcher {
         throw new InvalidDataException("Nedovoljena preusmeritev.");
     }
 
-    internal static Release Latest() {
-        using (var response = Get("https://api.github.com/repos/" + Repo + "/releases/latest", 3500, false))
+    internal static Release Latest(bool testArchive = false) {
+        string path = testArchive ? "tags/v0.5.0" : "latest";
+        using (var response = Get("https://api.github.com/repos/" + Repo + "/releases/" + path, 3500, false))
         using (var reader = new StreamReader(response.GetResponseStream())) {
             char[] json = new char[262144];
             int n = reader.ReadBlock(json, 0, json.Length);
@@ -311,7 +314,6 @@ internal static class Launcher {
     [STAThread]
     static void Main(string[] args) {
         Application.EnableVisualStyles();
-        ServicePointManager.SecurityProtocol = SecurityProtocolType.SystemDefault;
         string root = AppDomain.CurrentDomain.BaseDirectory;
         string game = Path.Combine(root, "Game");
         using (var gate = new Mutex(false, @"Local\APEX23-Windows-Launcher")) {

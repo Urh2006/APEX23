@@ -1,5 +1,7 @@
-param([switch]$Test, [switch]$Live)
+param([switch]$Test, [switch]$Live, [switch]$Archive)
 $ErrorActionPreference = 'Stop'
+if ($Live -and $Archive) { throw 'Choose either -Live or -Archive.' }
+if (($Live -or $Archive) -and !$Test) { throw 'Use -Test with -Live or -Archive.' }
 Set-Location -LiteralPath $PSScriptRoot
 $compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $flags = @('/nologo','/optimize+','/platform:x64','/codepage:65001','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll')
@@ -8,10 +10,12 @@ if ($Test) {
     try {
         & $compiler @flags /target:exe /main:Checks /out:Check.exe Launcher.cs Checks.cs
         if ($LASTEXITCODE) { throw 'Test build failed' }
-        if ($Live) { & .\Check.exe --live } else { & .\Check.exe }
+        if ($Live) { & .\Check.exe --live } elseif ($Archive) { & .\Check.exe --archive } else { & .\Check.exe }
         if ($LASTEXITCODE) { throw 'Launcher checks failed' }
         node .\drive-test.mjs
         if ($LASTEXITCODE) { throw 'Driving checks failed' }
+        node .\loop-test.mjs
+        if ($LASTEXITCODE) { throw 'Audio loop checks failed' }
     } finally { Remove-Item -LiteralPath Check.exe -ErrorAction SilentlyContinue }
     return
 }

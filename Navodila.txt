@@ -1,9 +1,13 @@
 APEX 23 — RALLYCROSS
-Igralni demo za Windows x64, različica 0.5.0
+Igralni demo za Windows x64, različica 0.5.1
 
-POSODOBITVE OD RAZLIČICE 0.5.0
+NOVO V RAZLIČICI 0.5.1
 
-Razširi celoten paket APEX23-Windows-0.5.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
+Popravljeno je preverjanje posodobitev v sistemu Windows. Če uporabljaš preizkusno različico 0.5.0, prenesi 0.5.1 ročno. Pri Subaruju igra ob nalaganju preveri stik zvočnih zank motorja in po potrebi zgladi prehod. Posnetki in višina tona ostanejo izvirni.
+
+POSODOBITVE OD RAZLIČICE 0.5.1
+
+Razširi celoten paket APEX23-Windows-0.5.1.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
 
 Datoteke igre so v mapi Game. V njej in v mapi Previous ne spreminjaj datotek in vanju ne shranjuj svojih posnetkov. Po posodobitvi lahko prejšnjo različico ročno zaženeš iz mape Previous z Apex23.exe. Pred tem zapri igro. Za posodobitev samega zunanjega zaganjalnika ali prehod z 0.4 prenesi nov celoten ZIP na https://github.com/Urh2006/APEX23/releases/latest.
 

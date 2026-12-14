@@ -6,7 +6,9 @@ Dostopna dirkaška igra za Windows x64. Igro lahko voziš po zvoku, z grafičnim
 
 ## Posodobitve
 
-Od 0.5.0 naprej zunanji zaganjalnik ob zagonu prek HTTPS preveri zadnjo stabilno izdajo v Urh2006/APEX23. Pred prenosom vpraša za dovoljenje. Možnost Ne obdrži trenutno igro. Za zagon brez preverjanja uporabi `Apex23.exe --offline`. Brez povezave ostane igra na voljo.
+**Z različic 0.4 in 0.5.0 ročno prenesi celoten paket 0.5.1 ali novejši.** Preizkusna 0.5.0 ima napako pri povezovanju z GitHubom.
+
+Od 0.5.1 naprej zunanji zaganjalnik ob zagonu prek HTTPS preveri zadnjo stabilno izdajo v Urh2006/APEX23. Pred prenosom vpraša za dovoljenje. Možnost Ne obdrži trenutno igro. Za zagon brez preverjanja uporabi `Apex23.exe --offline`. Brez povezave ostane igra na voljo.
 
 Po potrditvi preveri velikost in SHA-256 paketa, ki ju sporoči GitHub, ter seznam datotek in različico v ZIP-u. Zaupanje temelji na dostopu do objavljanja izdaj v tem repozitoriju. Ločenega podpisa izdajatelja ni. Posodablja se mapa Game. Če je potreben nov zunanji zaganjalnik, prenesi celoten ZIP. Stara izdaja 0.4 še nima tega zaganjalnika.
 
@@ -19,8 +21,10 @@ Repozitorij vsebuje vseh 76 datotek izvirne distribucije pod oznako v0.4. Izvorn
 Za gradnjo v Windows PowerShell potrebuješ prevajalnik C# iz .NET Framework 4.8, Git in Python 3.10 ali novejši. Za preizkuse uporabi še Node.js 22 ali novejši.
 
 - `./build.ps1 -Test` preveri zaganjalnik in simulira kroge brez tekmecev.
+- `./build.ps1 -Test -Archive` preizkusi omrežno povezavo s prenosom starega paketa 0.5.0 brez namestitve.
+- `node loop-test.mjs --recordings` z nameščenim FFmpeg preveri stike zank motorja Subaru in spremembo povprečne ravni zvoka.
 - `./build.ps1` pripravi prenosni ZIP iz sledene vsebine in novega zaganjalnika v Launcher.cs. Pred izdajo uskladi VERSION, meni O igri, nogo in navodila. Nove datoteke najprej dodaj v Git.
-- Objavi stabilno oznako oblike v0.5.0 s priponko APEX23-Windows-0.5.0.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
+- Objavi stabilno oznako oblike v0.5.1 s priponko APEX23-Windows-0.5.1.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
 - `./build.ps1 -Test -Live` po objavi dodatno preveri prenos z GitHuba in kontrolno vsoto.
 
 [Navodila](Navodila.txt) · [Avtorji in licence posnetkov](Posnetki.txt) · [Razvojni načrt](ROADMAP.md)

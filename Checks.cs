@@ -95,11 +95,16 @@ static class Checks {
         var root = Path.GetFullPath(".apex-test-" + Guid.NewGuid().ToString("N"));
         try {
             Run(root);
-            if (args.Contains("--live")) {
-                System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.SystemDefault;
-                var release = Launcher.Latest();
-                Console.WriteLine("GitHub latest: " + release.tag_name);
-                var version = new Version(File.ReadAllText("VERSION").Trim());
+            bool archive = args.Contains("--archive");
+            if (archive && args.Contains("--live")) throw new ArgumentException("Choose either --archive or --live.");
+            if (args.Contains("--live") || archive) {
+                var release = Launcher.Latest(archive);
+                Console.WriteLine("GitHub release: " + release.tag_name);
+                var version = archive ? new Version("0.5.0") : new Version(File.ReadAllText("VERSION").Trim());
+                if (archive) {
+                    Expect(release.prerelease && Launcher.Select(release, new Version("0.4.0")) == null, "skip archived preview");
+                    release.prerelease = false; // Test the historical download only, never install it.
+                }
                 Expect(release.tag_name == "v" + version, "published version");
                 var asset = Launcher.Select(release, new Version("0.4.0"));
                 Expect(Launcher.Select(release, version) == null && asset.name == "APEX23-Windows-" + version + ".zip", "live release");

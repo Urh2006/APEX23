@@ -1,4 +1,5 @@
 import {relative} from './traffic.mjs'
+import {smoothLoop} from './loop.mjs'
 import {clamp,mix,wrap,L,guide,surface,edgeWarning,stands,road} from './track.mjs'
 export const songNames=['Pure Raceway','Hella Bumps','Funky House','Arbitrary','Still','Fever Stadium','Hot Roadway','Cool Highway','Neon Sign Circuit','Liquid Flame','Bouncer']
 const songs=['pure-raceway.ogg','hella-bumps-menu-music.mp3','funky-house.mp3','arbitrary.mp3','still.mp3','fever-stadium.ogg','hot-roadway.ogg','cool-highway-remake.ogg','neon-sign-circuit.ogg','liquid.mp3','bouncer.mp3']
@@ -29,7 +30,18 @@ export class AudioMix{
   this.motor.disconnect();this.filter=a.createBiquadFilter();this.motor.connect(this.filter);this.filter.type='lowpass';this.filter.frequency.value=16500;this.motorPan=a.createStereoPanner();this.filter.connect(this.motorPan).connect(this.program)
   const wall=a.createDelay();wall.delayTime.value=.089;this.echo=a.createGain();this.echo.gain.value=.028;this.motorPan.connect(wall).connect(this.echo).connect(this.program)
   this.ready=Promise.all(effects.map(async k=>{
-   try{this.buffers[k]=await a.decodeAudioData(await (await fetch('data/'+k+'.ogg')).arrayBuffer())}catch(e){console.error(k,e)}
+   try{
+    const sound=await a.decodeAudioData(await (await fetch('data/'+k+'.ogg')).arrayBuffer())
+    this.buffers[k]=sound
+    if(sound.numberOfChannels===1&&['stiIdle','stiMid','stiHigh'].includes(k)){
+     const samples=sound.getChannelData(0),smooth=smoothLoop(samples,sound.sampleRate)
+     if(smooth!==samples){
+      const buffer=a.createBuffer(1,smooth.length,sound.sampleRate)
+      buffer.copyToChannel(smooth,0)
+      this.buffers[k]=buffer
+     }
+    }
+   }catch(e){console.error(k,e)}
   }))
   this.ready.then(()=>this.apply())
   this.device='';this.info={};this.announce=''
