@@ -366,7 +366,7 @@ export class AudioMix{
   if(c.music>0&&this.musicId!==c.song)this.changeSong(c.song)
   if(c.music===0&&this.player)this.changeSong(-1)
   if(this.player?.paused&&this.ctx.state==='running')this.player.play().catch(()=>{})
-  const cabin=run?c.cam===1:garage.view===0,back=!run&&garage.view===2
+  const cabin=run?c.cam===1:garage.view===0,back=run?c.cam===0:garage.view===2
   const rotation=run?clamp(g.spin*1.93,-1,1)*clamp(Math.abs(g.v)/3):0
   this.set(this.motorPan.pan,rotation*c.turnPan*.0068,.105)
   this.set(this.echo.gain,run?.028+.14*clamp((Math.abs(g.d)-1.5)/7):.11)
@@ -413,7 +413,7 @@ export class AudioMix{
   if(run){
    const v=Math.abs(g.v),wind=clamp(v/48),roll=clamp(v/12),r=game.rain,here=wrap(g.s)
    // Make room for the co-driver, but keep road and guidance signals intact.
-   const ambience=pilot?.42:1
+   const ambience=pilot?.42:isLow?.55:1
    this.loop('wind','wind','crowd',wind*ambience*(cabin?.16:.36),.77+wind*.68)
    this.loop('rain','rain','crowd',r*ambience*(cabin?.38:.31),1)
    this.loop('wiper','wiper','crowd',r*ambience*(cabin?.42:.134),1.1)

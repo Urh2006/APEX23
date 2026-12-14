@@ -55,7 +55,7 @@ globalThis.AudioContext=class {
  async decodeAudioData(){return {duration:1,numberOfChannels:2}}
 }
 globalThis.fetch=async()=>({arrayBuffer:async()=>new ArrayBuffer(0)})
-const config={music:0,turnPan:60,cam:1,navigator:true,engine:74,enemies:46,groundVol:70,amb:64,beacon:74,edgeVol:90}
+const config={music:0,speak:true,rate:115,effects:72,tyre:67,fansVol:65,uiVol:65,exitVol:78,voice:96,copilot:100,turnPan:60,cam:1,navigator:true,engine:74,enemies:46,groundVol:70,amb:64,beacon:74,edgeVol:90}
 const audio=new AudioMix(config)
 await audio.ready
 const garage={on:false,view:0}
@@ -113,6 +113,31 @@ assert.ok(audio.off>audio.ctx.currentTime)
 audio.stopSpeech()
 config.guide=false;config.edge=false;game.p.d=0
 
+step()
+const rain=gain('rain')
+audio.say('Hitrost sto.', 'auto')
+step()
+close(gain('rain'),rain*.55)
+audio.stopSpeech()
+config.cam=0;step()
+const chaseBass=audio.bass.gain.value
+garage.on=true;garage.rpm=5600;garage.gas=1
+const viewCutoffs=[0,1,2].map(view=>{
+ garage.view=view
+ audio.update(false,game,garage,false,false)
+ return audio.filter.frequency.value
+})
+assert.ok(viewCutoffs[0]<viewCutoffs[2] && viewCutoffs[2]<viewCutoffs[1])
+close(audio.bass.gain.value,chaseBass)
+let lifts=0
+const liftSound=audio.liftSound.bind(audio)
+audio.liftSound=(...args)=>{lifts++;liftSound(...args)}
+garage.gas=0
+audio.update(false,game,garage,false,false)
+audio.update(false,game,garage,false,false)
+assert.equal(lifts,1)
+garage.on=false;config.cam=1
+step()
 console.log('Audio mix passed: 5 cars, full wet grid, speech, shifts, lift and Doppler')
 
 // Optional signal checks use the shipped recordings. This sums independent
