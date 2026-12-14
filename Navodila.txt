@@ -1,0 +1,179 @@
+APEX 23 — RALLYCROSS
+Igralni demo za Windows x64, različica 0.4
+
+HITRI ZAČETEK
+
+Če imaš že razpakirano mapo APEX 23, v njej zaženi Apex23.exe. Če imaš ZIP, ga najprej v celoti razširi. Program potrebuje svojo mapo src, priložene knjižnice, Microsoft Edge WebView2 Runtime in .NET Framework 4.8. Običajna vožnja in govor delujeta lokalno. Za slovensko izgovarjavo brez bralnika zaslona mora biti v Windows nameščen slovenski glas, na primer Microsoft Lado.
+
+Za prvi poskus priporočam stereo slušalke. Pri prvem zagonu se oglasi pozdrav. Prvi profil je Slepi. Pritisni Enter za izbiro. V glavnem meniju je prva Hitra dirka. Za prvo vožnjo brez tekmecev pritisni puščico dol enkrat, da prideš na Prosti trening. Pritisni Enter za izbiro in še enkrat Enter za start.
+
+Pri nadgradnji ostanejo nastavitve in rezultati iz prejšnje različice shranjeni. Če si izključil samodejno krmiljenje, bo ostalo izključeno.
+
+Po treh kratkih tonih zaslišiš višji startni ton. Drži puščico gor. Na začetku so vključene vse tri pomoči pri vožnji. Če držiš samo plin, lahko spoznaš progo in zvok. Leva in desna puščica omogočata pomik po širini steze. V meniju za pomoč pri vožnji lahko nato izklopiš posamezne pomoči. Tudi pri izklopljenem krmiljenju lahko obdržiš vse zvočne informacije.
+
+Če ob prehodu v drugo okno izgubiš nadzor, se vožnja samodejno ustavi. Vrni se v okno APEX 23 in pritisni Enter na Nadaljuj. Za plin spet pritisni puščico gor.
+
+NOVO V RAZLIČICI 0.4
+
+VOŽNJA S TIPKOVNICO
+
+Pri ročnem zaviranju je na tipkovnici sprva vključen Postopni plin. Kratek pritisk puščice gor doda manj moči. Pri daljšem držanju dosežeš polno moč, v ovinku nekoliko pozneje. Ob spustu tipke ali zaviranju se stopnjevanje začne znova. Analogna pedala in samodejno zaviranje delujejo po starem. Nastavitev najdeš v Nastavitvah pod Pomoč pri vožnji, za Poškodbami vozila.
+
+V meniju Dostopnost sta za možnostjo Govori podlago novi vrstici Nasveti v ovinku in Položaj tekmecev. Obe pri profilih Slepi in Slabovidni privzeto delujeta skupaj z glasovnim sovoznikom. F4 vključi ali izključi sovoznika. Med vožnjo do menija Dostopnost prideš z Escape, trikrat dol in Enter.
+
+Na primer, na suhem Lydden Hillu se prvi dolgi desni na makadamu zoži. Sovoznik priporoča 70 kilometrov na uro. Zaviraj pred ovinkom. Pri vključenih Vodenih puščicah ob besedah »Desno zdaj« drži desno. S kratkimi pritiski na plin vzdržuj hitrost. »Še desno« pomeni, da še vedno zavijaš. »Spusti plin« se nanaša samo na puščico gor. Pri »Prehitro. Zavri!« uporabi zavoro. Ob »Poravnaj« spusti smerno tipko. Kjer je dovolj dolga ravnina, lahko zaslišiš »Pospeši«. Priporočena hitrost upošteva najzahtevnejši del ovinka in dež. Ob robu, s predrto gumo ali po trku je lahko previsoka.
+
+Še preden pnevmatike popolnoma zdrsnejo, se okrepi drseč zvok. Primer slišiš s F9 pod Meja oprijema. Glasnost nastavljaš v meniju Zvok in glasba pod Pnevmatike.
+
+TEKMECI IN TRKI
+
+Sovoznik pred startom opiše najbližjega tekmeca. Med vožnjo v presledkih med navodili opozori na bližnji avto, njegovo stran in razdaljo. »Zadaj levo, pet metrov« pomeni, da je avto za tabo in levo od tebe. »Desno ob tebi« pomeni, da sta približno vzporedna. »Naravnost spredaj« pomeni, da je avto pred tabo v isti liniji. Razdalja je približna, merjena med središčema vozil po progi. Motorji se prostorsko premikajo, od zadaj so bolj zamolkli. S F9 izberi Prehitevanje, da slišiš prihod zadaj in prehod po levi. Glasnost motorjev je pod Zvok in glasba, Tekmeci.
+
+T prebere trenutno razporeditev vseh tekmecev na progi od najbližjega do najbolj oddaljenega. Med vožnjo ga lahko prekine pomembno navodilo. Za branje pri miru odpri premor in izberi Preberi stanje. T deluje tudi ob izključenih samodejnih napovedih. Če si T že uporabil za drugo funkcijo, poglej v Nastavitve, Upravljanje, Položaj tekmecev.
+
+Če so vključene Poškodbe vozila, udarec poškoduje oba udeleženca. Poškodbe so odvisne od razlike hitrosti in od tega, ali se zadeneš z odbijačem ali z bokom. Na avtu se spremeni oblika pločevine pri zadnjem udarcu. Več škode pomeni manj moči. Močan trk ali nakopičena škoda lahko predre gumo. Igra pove stran in tipko za servis. V slušalkah se na poškodovani strani sliši udarjanje.
+
+P pokliče servisno ekipo. Avto se začasno umakne s proge v garažo, kjer ga dvignejo na rdeči dvigalki. Pri menjavi gume se na poškodovani strani odmakne kolo. Na sredini zgoraj je odštevanje. Slišiš orodje in ob koncu potrditev. V treningu in šoli to traja štiri sekunde, drugod osem. Tekmeci medtem vozijo naprej. Čas se že šteje v vožnjo. Po servisu si na sredini proge na enaki razdalji od starta, v prvi prestavi. Za speljevanje dodaj plin. Prvih 1,6 sekunde po vrnitvi ni trkov z drugimi vozili. To je poenostavitev za igro. Varnostni avto ne menja pnevmatik.
+
+NOV AVTO IN PROGA
+
+Odpri F10. Na prvi vrstici s puščicama levo in desno izberi Kraški krog. Pojdi enkrat dol in izberi Subaru Impreza WRX STi. Escape te vrne. Avto in proga sta brezplačna. Pri izhodiščni izbiri Lydden Hill in Peugeot je zaporedje F10, dvakrat desno, dol, dvakrat desno in Escape.
+
+Kraški krog je izvirna asfaltna steza s petimi ovinki, dolga 2.400 metrov. Na startu so levo tribune, desno garaže z zelenim pasom. Sledi dolg polkrožen desni pri borovcih. Nad dolino pride levi, kmalu zatem desni čez sedlo, nato desni mimo kamnoloma in desni ob vasi z rdečimi strehami. Vse ovinke lahko vadiš posebej v Šoli vožnje.
+
+Subaru je oblikovan po kanadski izvedbi Impreze WRX STi iz leta 2005. Štirivratna limuzina je sprva živo modra, ima zlata platišča, odprtino za zajem zraka na pokrovu motorja in visoko krilo na prtljažniku. Tehnične podatke najdeš na četrti vrstici menija F10. Motor je 2,5-litrski turbobokserski štirivaljnik. Glas temelji na prirejenih izsekih posnetka WRX STI brez potrjenega letnika. Zagon motorja je skupen z drugimi štirivaljniki. Omejitev hitrosti in obnašanje vozila v igri sta približka.
+
+IZBIRA VOZIL IN OSTALE NASTAVITVE
+
+F10 v glavnem meniju odpre Proga in avto. Prva vrstica je Proga, druga Avto. Vrednost izberi z levo ali desno puščico. Igra spremembo takoj shrani in jo pri vključenem govoru prebere. Escape te vrne. Ostale vrstice so Opis proge, Tehnični podatki, Garaža in Nazaj. Enak meni najdeš tudi za vrstico Dostopnost v glavnem meniju in pred startom.
+
+Če začenjaš s Peugeotom na Lydden Hillu, pritisni F10, desno, dol, desno in Escape. Tako dobiš Ferrari 458 Italia v Spielbergu. Z vrha glavnega menija pritisni dvakrat Enter za hitro dirko. Za en krog brez tekmecev pritisni Home, dvakrat dol in dvakrat Enter. Če si izbiro že spreminjal, poslušaj sporočeno ime proge in avta. Oba sta na voljo brez točk.
+
+Pri ročni vožnji s tipkovnico je privzeto vključena možnost Vodene puščice. Ko slišiš »Desno zdaj«, pritisni in drži desno. Ob »Poravnaj« jo spusti. Enako velja levo. Puščico lahko držiš skozi cel ovinek, igra sproti prilagaja zasuk. Na ravnini lahko s kratkimi pritiski spreminjaš položaj. Za dejansko zavijanje moraš sam izbrati pravo smer. Ob napačni smeri, prepoznem zaviranju ali preveliki hitrosti lahko še vedno zadeneš ograjo.
+
+V Nastavitvah odpri Pomoč pri vožnji. Za vožnjo po govornih navodilih izključi Samodejno krmiljenje in pusti Vodene puščice vključene. Priporočam tudi samodejno zaviranje. Prostorsko smer izključiš s F3, sovoznika vključiš s F4. Če želiš volan nadzorovati v celoti, izključi še Vodene puščice in uporabljaj krajše pritiske. Ta pomoč ne posega v analogni zasuk volana ali palice. Pri vključenem samodejnem krmiljenju ni treba držati puščice za smer.
+
+Zvok kamnov je mehkejši. Med vožnjo boš slišal različne skupine gledalcev. Ploskanje, vzkliki in bolj oddaljen hrup se krepijo, ko se približuješ tribuni na levi ali desni, in nato potihnejo. Zvok publike ne označuje smeri zavijanja. Za to so še vedno namenjeni glas, visok usmerjevalni ton in nizki pulzi ob robu.
+ 
+V Nastavitvah, Zvok in glasba so zaporedoma za Učinki tri nove možnosti. Navijači in Zvoki menija sta sprva na 65 odstotkih. Z levo ali desno ju spremeniš po pet odstotnih točk vse do ničle. Menjava skladb je sprva vključena. Ob startu in vrnitvi z dirke v meni se skladba zamenja. Premor in listanje po menijih je ne zamenjata. Če želiš obdržati izbrano skladbo do njenega konca, Menjavo skladb izključi. Utišana glasba ostane utišana.
+
+V menijih zaslišiš ob premiku navzgor višji in ob premiku navzdol nižji kratek zvok. Levo in desno se zvok premakne na ustrezno stran. Potrditev ima svetlejši akord, Escape pa padajoč zvok.
+
+F9 odpre govoreči meni Zvočni znaki. Najdeš ga tudi v glavnem meniju pod Dostopnost. Med dirko F9 najprej ustavi vožnjo. S puščicama gor in dol izberi primer in pritisni Enter. Če želiš isti primer ponoviti, znova pritisni Enter. Primeri ne spreminjajo nastavitev vožnje. V meniju so po vrsti konec ovinka, levi rob, desni rob, asfalt in makadam, trava levo, trava desno, prostorska smer, meja oprijema in prehitevanje. Na koncu sta še Zvok in glasba ter Nazaj. Escape te vrne v prejšnji meni. Če si bil prej na progi, se odpre premor. Na Nadaljuj pritisni Enter in spet drži plin.
+
+Šola vožnje ponuja vsak ovinek posebej. Za vajo levega zavoja na Lydden Hillu izberi drugi ovinek, Devil’s Elbow. Z B ponoviš vajo med vožnjo. Po koncu vaje lahko izbereš Ponovi vožnjo ali Naslednji ovinek.
+
+KAKO RAZUMETI ZVOK
+
+1. Sovoznik vnaprej pove smer in približno priporočeno hitrost. »Dolg desni 75« pomeni dolg desni ovinek s ciljno hitrostjo okoli 75 km/h. Beseda »zdaj« označi začetek zavijanja. Beseda »sledi« pred koncem ovinka napove naslednji zavoj. Najprej dokončaj trenutnega, spusti puščico ob »Poravnaj« in počakaj na novi »zdaj«. Opozorila so odvisna od hitrosti, položaja in vremena.
+
+Malo pred koncem ovinka sovoznik reče »Poravnaj«. Začni popuščati zavijanje. Dva kratka tona na sredini, drugi višji od prvega, pomenita konec ovinka. Če še držiš puščico za zavijanje, jo spusti. To je znak za položaj na progi. Tudi na ravnini bo mogoče treba popraviti smer. Pri ročnem krmiljenju brez Vodenih puščic popravljaj smer s kratkimi pritiski.
+
+V meniju Dostopnost pri možnosti Konec ovinka izberi glas in ton, samo glas, samo ton ali izklop. Ta znak je del sovoznika. F4 vključi ali izključi sovoznika skupaj z znakom. F3 izključi samo visoki ton, ki kaže smer popravka.
+
+2. Kratek višji ton pomeni smer popravka. Če je levo, popravi v levo. Ko je na sredini, kažeš proti predvideni liniji. Bolj ko je popravek nujen, višji in pogostejši je ton.
+
+3. Nizko brnenje označi bližnji rob. Če ga slišiš levo, se umakni v desno. Brnenje se začne približno dva metra od zunanjega kolesa do roba. Če hitro drsiš proti robu, se začne prej. Bližje ko si, glasnejši in pogostejši so pulzi. Ko opozorilo preneha, si se odmaknil od roba ali pa se je avto ustavil. V meniju Dostopnost je preizkus slušalk s štirimi zvoki. Najprej levo, nato desno, nato sredina in na koncu nizek zvok levega roba.
+
+4. Motor se v ovinku nežno premakne v smer dejanskega vrtenja avta. Na ravnini se vrne na sredino. Pri Nastavitve, Zvok in glasba, Premik motorja v ovinku lahko izbereš učinek od 0 do 100 odstotkov. Začetna vrednost je 60. Vrednost 0 izključi premik, ostale zvočne informacije ostanejo.
+
+5. Leva in desna stran podlage se slišita ločeno. Na asfaltu je zvok enakomeren, v dežju se mu pridruži šum vode. Prehod na makadam označijo udarci kamenčkov in bolj grobo kotaljenje. Če zapelješ na travo, na tisti strani zaslišiš šelestenje. Pod Dostopnost, Govori podlago lahko posebej izklopiš besedi »makadam« in »asfalt«. Pri vožnji ima napoved ovinka prednost in sovoznik v gneči navodil izpusti podlago. Motorji bližnjih tekmecev spreminjajo glasnost, položaj in višino zvoka. Vzvratno vožnjo spremlja ponavljajoč se ton.
+
+TIPKE ZA VOŽNJO
+
+Puščica gor dodaja plin, puščica dol zavira.
+Puščici levo in desno obračata volan. Če imaš vključene Vodene puščice, za ovinek drži smer od »zdaj« do »Poravnaj«.
+Preslednica potegne ročno zavoro.
+V drži za vzvratno vožnjo. Če še voziš naprej, V najprej zavre. Po ustavitvi začne avto peljati nazaj. Ob spustu tipke zavre do mirovanja in vključi prvo prestavo. Največja vzvratna hitrost je 32 km/h.
+A prestavi navzgor. Y pod A na slovenski tipkovnici prestavi navzdol. Na angleški razporeditvi je to ista fizična tipka z oznako Z.
+Prvi ročni ukaz izklopi samodejno prestavljanje. Če bi bili vrtljaji previsoki, menjalnik prestave ne zniža.
+G preklopi med samodejnim in ročnim prestavljanjem.
+T prebere razporeditev tekmecev okoli tebe.
+S pove hitrost, D prestavo in vrtljaje, F položaj ter podlago.
+O pove podatke o naslednjem ovinku. I pove trenutno stanje vožnje.
+C izmenjuje pogled za vozilom, iz kabine in od zgoraj.
+R postavi avto na sredino steze. Pri merjenju časa doda tri sekunde.
+P pokliče servis. Odpravi poškodbe in zamenja predrto gumo.
+B v prostem treningu ponovi do štiri sekunde vožnje. V šoli postavi avto pred isti ovinek.
+Escape odpre premor. V meniju te vrne za eno raven.
+
+GLASBA
+
+Vejica stiša glasbo za pet odstotnih točk.
+Pika jo poveča za pet odstotnih točk.
+Tipko lahko tudi držiš. Če je govor vključen, izveš končno vrednost.
+M glasbo ugasne ali povrne zadnjo glasnost.
+N izbere naslednjo od enajstih skladb.
+H izmenjuje šest skladb. To so Hella Bumps, Funky House, Arbitrary, Still, Liquid Flame in Bouncer.
+V meniju Nastavitve, Zvok in glasba so ločene glasnosti za Podlago, Prostorsko smer, Opozorila ob robu in Konec ovinka. Pnevmatike uravnavajo zaviranje in drsenje. Podlaga uravnava kotaljenje po asfaltu, makadamu in travi. Med govorom, ob robu in ob koncu ovinka se glasba začasno stiša. V nastavitvah zvoka lahko poleg glasbe ločeno prilagodiš motor, pnevmatike, druge dirkalnike, okolico, učinke, sovoznika in usmerjanje.
+
+MENIJI IN DOSTOPNOST
+
+Po postavkah se premikaš s puščicama gor in dol. Leva in desna spremenita vrednost. Enter potrdi. Home in End te premakneta na prvo ali zadnjo možnost. Page Up in Page Down pomikata daljšo vsebino. Pri vnosu imena in številke Enter shrani, Escape prekliče.
+
+F1 odpre navodila. Med dirko se pred tem vključi premor.
+F2 vklopi ali izklopi branje zaslona, tudi če je ostal aktiven profil za videče.
+F3 preklopi usmerjevalni ton.
+F4 preklopi sovoznika.
+F5 preklopi visok kontrast.
+F6 izmenjuje profile Slepi, Slabovidni in Videči. Posamezni profil si zapomni prilagoditve. Pomoč pri vožnji je ločena.
+F7 ponovi zadnjo izgovorjeno informacijo.
+F8 prebere vsebino menija ali povzetek dirkalnega zaslona. Med vožnjo imajo sprotna navodila prednost. Za nemoteno branje uporabi tudi možnost Preberi stanje v premoru.
+F9 odpre meni Zvočni znaki.
+F10 pred vožnjo odpre Proga in avto.
+F11 preklopi celozaslonski prikaz.
+
+V meniju Dostopnost lahko posebej nastaviš bralnik zaslona in govor. Samodejni način najprej poskusi JAWS, nato NVDA in nato glas Windows. Če JAWS prestreza puščice kot na spletni strani, v oknu igre lahko preklopiš navidezni kazalec z JAWS in Z. Pri NVDA se med načinoma brskanja in fokusa preklaplja z NVDA in preslednico. Sovoznik ima ločen glas Windows. Glasnost in hitrost vgrajenega glasu ne spremenita glasu tvojega bralnika zaslona.
+
+Za slabovidne sta pisava menijev in velikost prikaza med vožnjo nastavljivi ločeno od 100 do 300 odstotkov. Zaradi prostora se pri največji povečavi posamezni merilniki prilagodijo širini okna. Pri večji pisavi meni zasede večji del zaslona. Na voljo je šest barvnih shem, lastni barvi, okrepljene obrobe, kontrast, osvetljeni robovi proge, označeni tekmeci in manj vremenskih učinkov. Zelena linija z enim znakom pomeni pospeševanje, rumena z dvema pripravo, rdeča s tremi zaviranje. Prilagoditve slike ne spremenijo oprijema.
+
+Igra podpira tudi običajne igralne ploščke in ročno izbiro osi za združljive volane s pedali. Pritisni gumb krmilnika, da ga igra zazna. V meniju Nastavitve izberi Igralni plošček in volan. Pri krmilnikih je razporeditev lahko različna. Vibracije so odvisne od podpore naprave.
+
+NAČINI IGRE IN VIDEZ
+
+V glavnem meniju je na levi seznam, na desni pa garaža z avtomobilom. Izbrana vrstica je modra z rumenim robom. Avto je sprva grafitne barve z modrimi in fluorescentno rumenimi črtami. Na vratih ima številko 23, ob slovenski zastavi na steklu pa napis Miha. V Garaži izberi Zaženi motor in drži puščico desno, da dodaš plin. Odpreš lahko vrata, poslušaš zvok kabine, motorja ali izpuha ter spremeniš ime, barvo in številko.
+
+Med dirko je prikaz mesta in kroga zgoraj levo, smeri na sredini in časa zgoraj desno. Na koncu ovinka se na sredini zgoraj za približno pol sekunde prikažeta puščica navzgor in beseda RAVNO. Spodaj so zemljevid na levi, podlaga na sredini in merilniki hitrosti, vrtljajev ter prestave na desni.
+
+Hitra dirka ima tri računalniške nasprotnike. Prosti trening traja, dokler ga ne končaš. Vožnja na čas meri en krog. Šola omogoča ponavljanje štirih ovinkov na Lydden Hillu, desetih v Spielbergu in petih na Kraškem krogu. V karieri sta za napredovanje dovolj prvi dve mesti. Točke porabiš za nakup dveh dodatnih izmišljenih izvedb na isti osnovi. Igra shrani zadnjih 20 končanih voženj ter napredek v lokalni uporabniški mapi Windows za APEX 23.
+
+DVOBOJ IN PRENOS
+
+Dvoboj je preizkus neposredne povezave dveh računalnikov. Oba igralca naj uporabita različico 0.4. Gostitelj izbere progo pred povezovanjem. Oba igralca v meniju Dvoboj izbereta enako omrežje. Prvi ustvari povabilo, kopira izbrano kodo s Control C in jo zasebno posreduje prijatelju. Drugi jo s Control V vnese v Sprejmi povabilo in vrne odgovor. Prvi ga prilepi v Vnesi odgovor. Ko oba potrdita pripravljenost, sledita dva kroga po suhem. Trke ugotavlja gostitelj. Za enake učinke naj imata oba vključene Poškodbe vozila.
+
+Kode izmenjaj samo z osebo, ki ji zaupaš. Neposredna povezava lahko drugemu igralcu razkrije naslov IP. Internetni način za vzpostavitev uporabi Googlov strežnik STUN. Pri nekaterih usmerjevalnikih ali požarnih zidovih neposredna povezava ne uspe. Vgrajenega posrednika ali javnega seznama igralcev ni.
+
+Za predstavitve imaš pod Nastavitve, Prenos v živo možnost kopije zvoka na drug izhod. Izberi drug predvajalni izhod od tistega, ki ga poslušaš, na primer obstoječi virtualni zvočni kabel. V programu za prenos zajemi sliko okna igre in le ustrezen dodaten zvočni vir. Če zajemaš še ves sistemski zvok, se lahko slišijo tudi zasebna navodila. Igra sama ne začne oddajati. Pred prenosom preveri mešanico s poskusnim snemanjem. Drugi izhod se ob zaprtju igre izključi.
+
+O DEMU
+
+To je samostojna, stilizirana simulacija. Geometrija, prestavna razmerja, fizika, časovne ocene, podlaga in zvok so približki. Igra uporablja lastne modele vozil in tras. Lydden Hill je oblikovan po značilnostih različice iz leta 2016. Krog meri 1.170 metrov, od tega je 468 metrov makadama. Uporabljena je običajna trasa brez dodatne zanke.
+
+Na Lydden Hillu so v ovinkih širši vozni pasovi, postopni prehodi do roba in več prostora do ograje. Po prvem desnem ovinku se voziš po makadamu. Sledi oster levi, potem desna lasnica in na koncu hitrejši desni ovinek. Navijači so na osmih mestih.
+
+Red Bull Ring v Spielbergu v Avstriji je približek steze za veliko nagrado z 10 ovinki in približno 65 metri višinske razlike. Krog v igri meri 4.326 metrov in je v celoti asfaltiran. Ob startu so na levi pokrite tribune, na desni garaže z rdečim pasom. Sledi vzpon skozi desni in blag levi zavoj do desne lasnice. Po spustu sta dva desna ovinka. V dolini sta dva leva, potem trije desni. Okoli proge so iglavci, v ozadju hribi. Gledalci so na enajstih mestih. Imena nekaterih zavojev v šoli so opisna.
+
+Ferrari 458 Italia ima v garaži ločeno barvo. Na začetku je rdeč. Ima nizko streho, dolga ozka sprednja žarometa, par okroglih zadnjih luči in tri izpušne cevi na sredini. Na vratih je številka na beli okrogli podlagi. Njegov osemvaljnik vrti zadnji kolesi prek sedmih prestav. Zagon in prosti tek sta posneta pri Ferrarijih brez potrjene izvedbe. V srednjih in visokih vrtljajih se z drugimi plastmi mešata prirejena izseka pravega 458 Italia iz Goodwooda. Tehnične podatke najdeš s F10, nato trikrat dol in Enter. Model vožnje je prilagojen stezam, zlasti zaviranje na makadamu.
+
+Viri podatkov
+Subaru Canada, tehnični podatki in fotografije
+https://www.subaru.ca/content/7907/media/en-ca/download/2005imprezawrxsti.pdf
+https://www.subaru.ca/content/7907/media/en-ca/download/Impreza2005_Brochure.pdf
+Fotografska referenca za barvo, karoserijo in platišča
+https://www.classic.com/veh/2005-subaru-impreza-wrx-sti-jf1gd70645l522075-WRNg9GW/
+FIA, pravila rallycrossa 2026, člen 29.2.4 o območjih za delo na vozilu
+https://www.fia.com/sites/default/files/new_2026_fia_rx_sporting_regulations_published_15082026.pdf
+Ferrari 458 Italia, prodajni katalog Ferrari S.p.A. iz leta 2009 s fotografijami in tehnično tabelo
+https://asset.moto.it/pricelist/auto/a4b74a3ff227460874ffe8fd45c4acb0/catalogo_458_italia.pdf#page=79
+Red Bull Ring, dirkališče v Spielbergu
+https://www.redbullring.com/en/events-tickets/formula-1/formula-1-circuit/
+FIA, razporeditev proge za veliko nagrado 2025
+https://www.fia.com/system/files/decision-document/2025_spielberg_event_-_circuit_map_-_spielberg_2025_0.pdf#page=2
+Peugeot Sport, tehnični podatki
+https://www.media.stellantis.com/em-en/peugeot-sport/press/peugeot-208-wrx-2018
+FIA, konfiguracija iz leta 2016
+https://www.fia.com/sites/default/files/supplementary_regulations_-_part_1_lydden_hill_gbr.pdf
+Načrt dirkališča
+https://lyddenhill.co.uk/wp-content/uploads/2020/10/Lord-Of-Lydden-Programme-v8.pdf#page=7
+
+Avtorji glasbe in zvočnih učinkov so navedeni v Posnetki.txt. Knjižnica Three.js je vključena z licenco MIT. WebView2 ima priložena Microsoftova obvestila in licenco. Ločena knjižnica NVDA Controller Client 2025.3 je vključena brez sprememb z licenco LGPL 2.1. Izvorna koda knjižnice je na https://github.com/nvaccess/nvda/tree/release-2025.3/extras/controllerClient .

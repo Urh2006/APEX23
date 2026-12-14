@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="sl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>APEX 23 — Rallycross</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body tabindex="-1" role="application" aria-label="APEX 23 Rallycross">
+<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="effects" aria-hidden="true"></canvas>
+<section id="hud" hidden>
+ <div id="position" class="block"></div><div id="time" class="block"></div>
+ <div id="turn" class="block"></div><div id="call"></div>
+ <canvas id="map" width="510" height="300"></canvas>
+ <div id="speed" class="block"></div><div id="surface"></div>
+ <div id="start"></div>
+</section>
+<section id="panel">
+ <div class="shade"></div>
+ <header><div class="logo"><svg width="61" height="46" viewBox="0 0 64 48" aria-hidden="true"><path fill="currentColor" d="M1 43 29 5h14L15 43zm21 0 21-28 18 28H46l-4-8-6 8z"/></svg>APEX<b>23</b></div><div class="brand">RALLYCROSS</div></header>
+ <main>
+  <div id="section">RALLYCROSS</div><h1 id="title">Priprava igre</h1>
+  <div id="detail"></div>
+  <div id="list" role="menu" aria-label="Izbira"></div>
+  <div id="hint"></div>
+ </main>
+ <aside id="carlabel"></aside>
+ <footer><span><kbd>↑ ↓</kbd> Izberi</span><span><kbd>Enter</kbd> Potrdi</span><span><kbd>Esc</kbd> Nazaj</span><span><kbd>F1</kbd> Pomoč</span><span><kbd>F2</kbd> Govor</span><strong>RX &nbsp; / &nbsp; 04</strong></footer>
+</section>
+<div id="toast" hidden></div>
+<div id="edit" hidden><div><h2></h2><p></p><textarea maxlength="12000" spellcheck="false"></textarea><p>Enter za potrditev, Escape za preklic.</p></div></div>
+<script type="module" src="main.mjs"></script>
+</body></html>

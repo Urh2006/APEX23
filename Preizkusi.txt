@@ -1,0 +1,17 @@
+APEX 23 — preizkusi različice 0.4 za Windows, 13. december 2026
+
+Preizkus vožnje
+
+Avtomatizirani preizkus je obsegal 135 krogov. Vključeval je pet avtomobilov, tri proge in tri vremenske razmere. Prvi način je uporabljal samodejno krmiljenje in zaviranje. Drugi je simuliral puščici z vodenjem in samodejnim zaviranjem. Tretji je simuliral vodeni puščici in prilagajal plin ter zavoro z izračunom iz podatkov proge. Pri vseh je bil menjalnik samodejen. Vseh 135 krogov se je končalo brez trka z ograjo. Največji odmik od sredine v tem preizkusu je bil 1,59 metra. V teh krogih ni bilo tekmecev ali človeškega odzivnega časa.
+
+V prvem dolgem desnem ovinku na Lydden Hillu sem poskusil znova dodati plin pri 73 kilometrih na uro. S Ferrarijem v drugi prestavi je po 3,9 sekunde polnega pritiska s postopnim plinom hitrost dosegla 107, z izključenim postopnim plinom pa 131 kilometrov na uro. V obeh primerih je bila hitrost ob nadaljnjem pospeševanju previsoka. Enak preizkus odziva tipke sem opravil s Peugeotom in Subarujem. Preveril sem tudi ohranitev analognega vhoda, navodila za zaviranje in priporočene hitrosti v ovinkih.
+
+Tekmeci, poškodbe in servis
+
+Preverjeni so bili položaji ob prehodu startne črte, razvrščanje tekmecev po razdalji, razlike med bočnim in vzdolžnim udarcem, škoda na obeh avtih ter izklop poškodb. Preveril sem potek in trajanje servisa v vseh šestih načinih ter napredovanje tekmecev med postankom. Za dvoboj sem preveril simulirana sporočila v pomnilniku, vključno s progo, avtom, trkom in servisom. Povezava dveh pravih igralcev ni bila preizkušena.
+
+Windows, govor in zvok
+
+Preizkusna aplikacija WebView2 je imela ločen profil z nastavitvami iz prejšnje različice. V njem so se ohranili pridobljeni avto, točke, zgodovina in lastna bližnjica. Preveril sem tudi dodelitev proste tipke, če je T že zasedena. Preizkus je zajel izbor F10, garažo, dodatna primera F9, start na Kraškem krogu, glasovne položaje tekmecev, servis, menjavo gume in vožnjo s Ferrarijem na makadamu.
+
+Predvajanje sem preveril iz stereo izhoda igre s slovenskim glasom Microsoft Lado. Preverjen je tudi različen nivo levega in desnega kanala pri prehitevanju. Prostorski učinek je odvisen od slušalk in nastavitev sistema. Neposrednega branja z JAWS ali NVDA, fizičnega volana in igre med oddaljenima računalnikoma nisem preizkusil.

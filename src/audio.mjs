@@ -1,0 +1,425 @@
+import {relative} from './traffic.mjs'
+import {clamp,mix,wrap,L,guide,surface,edgeWarning,stands,road} from './track.mjs'
+export const songNames=['Pure Raceway','Hella Bumps','Funky House','Arbitrary','Still','Fever Stadium','Hot Roadway','Cool Highway','Neon Sign Circuit','Liquid Flame','Bouncer']
+const songs=['pure-raceway.ogg','hella-bumps-menu-music.mp3','funky-house.mp3','arbitrary.mp3','still.mp3','fever-stadium.ogg','hot-roadway.ogg','cool-highway-remake.ogg','neon-sign-circuit.ogg','liquid.mp3','bouncer.mp3']
+const effects='stiIdle stiMid stiHigh stiPop idle idle2 mid roar high start gravel stones grass road wet pebbles grit tyre skid shift gear turbo rain wiper crowd fans open close bang wind gtIdle gtMid gtHigh gtIgnition clap cheer roarFans stadium'.split(' ')
+const host=window.chrome?.webview
+export const post=s=>host?.postMessage(s)
+// Lado reads a numeral before a unit as an ordinal in some short phrases.
+const smallNumbers='nič en dva tri štiri pet šest sedem osem devet deset enajst dvanajst trinajst štirinajst petnajst šestnajst sedemnajst osemnajst devetnajst dvajset'.split(' ')
+const spokenUnits=text=>text.replace(/(?<![\d.,])(\d{1,2}) (?=metr|sekund)/g,(m,n)=>smallNumbers[n]?smallNumbers[n]+' ':m)
+export class AudioMix{
+ constructor(c){
+  this.c=c;this.ctx=new AudioContext({latencyHint:'interactive',sampleRate:48000})
+  let a=this.ctx
+  this.buffers={};this.loops={};this.speechId=0;this.last='';this.off=0;this.note=0;this.musicId=-1;this.sources=[];this.devices=[];this.lastGuide=0;this.gritAt=[0,0];this.attention=0
+  const comp=a.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=5;comp.attack.value=.005;comp.release.value=.24
+  this.program=a.createGain();this.program.connect(comp)
+  this.private=a.createGain();this.private.connect(comp)
+  // Smooth only the loudest transients after combining navigation, voice and race.
+  this.main=a.createWaveShaper()
+  this.main.curve=Float32Array.from({length:8193},(_,i)=>{
+   const x=i/4096-1
+   return Math.abs(x)<.68?x:Math.sign(x)*(.68+.25*Math.tanh((Math.abs(x)-.68)/.25))
+  })
+  comp.connect(this.main).connect(a.destination)
+  for(const name of ['music','motor','other','surface','ground','crowd','spectator','ui','sfx','assist','edgeBus','exitBus','speech','pilot']){
+   this[name]=a.createGain();this[name].connect(['ui','assist','edgeBus','exitBus','speech','pilot'].includes(name)?this.private:this.program)
+  }
+  this.motor.disconnect();this.filter=a.createBiquadFilter();this.motor.connect(this.filter);this.filter.type='lowpass';this.filter.frequency.value=16500;this.motorPan=a.createStereoPanner();this.filter.connect(this.motorPan).connect(this.program)
+  const wall=a.createDelay();wall.delayTime.value=.089;this.echo=a.createGain();this.echo.gain.value=.028;this.motorPan.connect(wall).connect(this.echo).connect(this.program)
+  this.ready=Promise.all(effects.map(async k=>{
+   try{this.buffers[k]=await a.decodeAudioData(await (await fetch('data/'+k+'.ogg')).arrayBuffer())}catch(e){console.error(k,e)}
+  }))
+  this.ready.then(()=>this.apply())
+  this.device='';this.info={};this.announce=''
+  host?.addEventListener('message',async e=>{
+   let q=e.data
+   if(q.kind==='ready'){this.info=q;this.devices=q.devices||[]}
+   if(q.kind==='stream'){this.device=q.ok?q.name:'';this.streamState?.(q.ok);return}
+   if(q.kind!=='read'||q.id!==this.speechId)return
+   if(q.ok)return
+   if(!q.wav){this.fallback(this.last);return}
+   try{
+    let b=Uint8Array.from(atob(q.wav),c=>c.charCodeAt(0))
+    let snd=await a.decodeAudioData(b.buffer)
+    if(q.id!==this.speechId)return
+    this.voice=a.createBufferSource();this.voice.buffer=snd;this.voice.playbackRate.value=this.speed
+    this.voice.connect(this.pilotNow?this.pilot:this.speech);this.voice.start()
+    this.off=a.currentTime+snd.duration/this.speed+.16
+   }catch{this.fallback(this.last)}
+  })
+  post('ready')
+  this.apply()
+ }
+ wake(){if(this.ctx.state!=='running')this.ctx.resume().catch(()=>{})}
+ set(param,v,t=.042){if(!Number.isFinite(v))return;if(param.last===v)return;param.last=v;param.setTargetAtTime(v,this.ctx.currentTime,t)}
+ apply(){
+  for(const [name,key] of Object.entries({sfx:'effects',surface:'tyre',motor:'engine',other:'enemies',crowd:'amb',spectator:'fansVol',ui:'uiVol',assist:'beacon',ground:'groundVol',edgeBus:'edgeVol',exitBus:'exitVol',speech:'voice',pilot:'copilot'}))this.set(this[name].gain,this.c[key]/100)
+ }
+ stream(index){
+  if(this.sender){this.program.disconnect(this.sender);this.sender.disconnect();this.sender.onaudioprocess=null;this.sender=null}
+  this.device=''
+  if(index<0){post('unstream');return}
+  if(!host||!this.devices[index])return
+  const s=this.ctx.createScriptProcessor(2048,2,2)
+  this.program.connect(s);s.connect(this.ctx.destination)
+  s.onaudioprocess=e=>{
+   if(!this.device)return
+   const l=e.inputBuffer.getChannelData(0),r=e.inputBuffer.getChannelData(1),d=new Int16Array(4096)
+   for(let i=0;i<2048;i++){d[i*2]=Math.tanh(l[i])*31600;d[i*2+1]=Math.tanh(r[i])*31600}
+   post('pcm|'+btoa(String.fromCharCode(...new Uint8Array(d.buffer))))
+  };this.sender=s;post('stream|'+index)
+ }
+ stopSpeech(){
+  ++this.speechId
+  if(this.voice){try{this.voice.stop()}catch{}this.voice=null}
+  if(window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
+  if(host&&this.readerOn)post('read|'+this.speechId+'|'+this.c.reader+'|')
+  this.off=0;this.readerOn=false
+ }
+ say(text,kind='menu',force=false){
+  if(!text)return
+  let co=kind==='pilot'
+  if(!(force||(co?this.c.navigator:this.c.speak)))return
+  if(kind==='auto'&&this.ctx.currentTime<this.off)return
+  this.stopSpeech()
+  this.last=text;this.pilotNow=co;this.isLevel=kind==='level';this.speed=co?1.27:this.c.rate/100
+  this.off=this.ctx.currentTime+clamp(text.length/16/this.speed,.48,18)
+  if(!this.isLevel)this.set(this.music.gain,.22*this.c.music/100,.025)
+  const mode=co?'system':this.c.reader
+  if(host){this.readerOn=mode!=='system';post('read|'+this.speechId+'|'+mode+'|'+spokenUnits(text).slice(0,3200))}
+  else this.fallback(text)
+ }
+ fallback(text){
+  if(!window.speechSynthesis)return
+  let u=new SpeechSynthesisUtterance(text);u.lang='sl-SI';u.rate=this.speed;u.volume=(this.pilotNow?this.c.copilot:this.c.voice)/100
+  speechSynthesis.speak(u)
+ }
+ play(key,channel='sfx',vol=1,rate=1,pan=0,loop=false){
+  let b=this.buffers[key];if(!b)return
+  const a=this.ctx,s=a.createBufferSource(),g=a.createGain(),p=a.createStereoPanner()
+  s.buffer=b;s.loop=loop;g.gain.value=vol;p.pan.value=clamp(pan,-1,1);s.playbackRate.value=rate
+  s.connect(g).connect(p).connect(this[channel]);s.start(0,loop?Math.random()*b.duration:0)
+  if(this.demo&&!loop&&channel==='ground')this.demoSounds.push(s)
+  return {s,g,p}
+ }
+ loop(id,key,channel,vol,rate=1,pan=0){
+  let o=this.loops[id]
+  if(!o&&vol>.0004&&this.buffers[key])o=this.loops[id]=this.play(key,channel,0,rate,pan,true)
+  if(o){
+   o.active=true
+   this.set(o.g.gain,clamp(vol,0,2),.052);this.set(o.s.playbackRate,clamp(rate,.25,3),.038);this.set(o.p.pan,clamp(pan,-1,1))
+  }
+ }
+ tone(freq,duration,vol,pan=0,ch='assist',end=freq,delay=0,sustain=0){
+  const a=this.ctx,o=a.createOscillator(),g=a.createGain(),p=a.createStereoPanner(),t=a.currentTime+delay
+  o.type='sine';p.pan.value=clamp(pan,-1,1);o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(end,t+duration)
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.009);if(sustain)g.gain.linearRampToValueAtTime(vol*.68,t+sustain);g.gain.exponentialRampToValueAtTime(.0001,t+duration)
+  o.connect(g).connect(p).connect(this[ch]);o.start(t);o.stop(t+duration+.01)
+  if(this.demo)this.demoSounds.push(o)
+ }
+ exitChime(){
+  // Two centred consonant notes, above the directional single sweep. No panning.
+  for(const [f,d] of [[1174.66,0],[1567.98,.126]]){
+   this.tone(f,.36,.33,0,'exitBus',f,d,.055)
+   this.tone(f*2,.24,.059,0,'exitBus',f*2,d)
+  }
+  const now=this.ctx.currentTime
+  this.lastGuide=now+.37;this.attention=now+.44
+ }
+ edgePulse(side,urgency){
+  // A low, short, textured pulse remains audible on headphones without sub-bass.
+  const pan=side*.948,vol=.68+.32*urgency
+  this.tone(169,.236,.396*vol,pan,'edgeBus',113,0,.041)
+  this.tone(338,.213,.288*vol,pan,'edgeBus',226,0,.035)
+  this.tone(507,.179,.172*vol,pan,'edgeBus',339,0,.022)
+ }
+ proximity(edge,t){
+  if(!edge){this.edgeSide=0;return}
+  if(this.edgeSide!==edge.side||t>=this.edgeTime||this.edgeTime>t+edge.period){
+   this.edgePulse(edge.side,edge.urgency)
+   this.edgeSide=edge.side;this.edgeTime=t+edge.period
+  }
+ }
+ groundSound(g,rain,t,cabin){
+  const v=Math.abs(g.v),wind=clamp(v/48),roll=clamp(v/9)*(.60+.54*wind)
+  const fresh=!this.previous||Math.abs(this.previous.s-g.s)>10
+  const sideGrip=clamp(g.lat/14,-1,1)*.15
+  const volume=roll*(cabin?.85:1)
+  g.tyres.forEach((s,i)=>{
+   const dir=i?1:-1,pan=dir*.83
+   const rear=g.rear?g.rear[i]:surface(g.s-1.5,g.d+dir*.84-Math.sin(g.yaw)*1.25)
+   const level=volume*(1-dir*sideGrip)
+   const weight=k=>Number(s===k)*.64+Number(rear===k)*.36
+   const asphalt=weight(0),dirt=weight(1),grass=weight(2),spray=1+g.skid*.39
+   const speed=.67+wind*.68+dir*.009
+   this.loop('road'+i,'road','ground',level*asphalt*.34,speed,pan)
+   this.loop('wet'+i,'wet','ground',level*rain*asphalt*.39,speed*.94,pan)
+   this.loop('gravel'+i,'gravel','ground',level*dirt*.55,speed,pan)
+   this.loop('stone'+i,'stones','ground',level*dirt*.244*spray,.89+wind*.59,pan*.89)
+   this.loop('pebbles'+i,'pebbles','ground',level*dirt*spray*.394*(1-rain*.22),.82+wind*.88+dir*.06,pan*.93)
+   this.loop('grass'+i,'grass','ground',level*grass*.81,.60+wind*.71,pan)
+   if(!fresh&&s===1&&this.previous.tyres[i]!==1&&v>2&&t>=this.gritAt[i]){
+    this.play('grit','ground',level*.36,.94+wind*.37+dir*.08,pan)
+    this.gritAt[i]=t+.33
+   }
+  })
+  this.previous={s:g.s,tyres:g.tyres}
+ }
+ stopPreview(){
+  if(!this.demo)return
+  this.demo=null;this.previous=null;this.edgeSide=0
+  for(const source of this.demoSounds){try{source.stop()}catch{}}
+  this.demoSounds=[]
+ }
+ preview(id){
+  this.stopPreview();this.stopSpeech()
+  this.demo={id,start:this.ctx.currentTime+.16}
+  this.demoSounds=[];this.previous=null;this.edgeSide=0;this.gritAt=[0,0]
+ }
+ previewFrame(t){
+  const d=this.demo,x=t-d.start
+  if(x<0)return
+  if(d.id==='exit'){
+   if(!d.played){this.exitChime();d.played=true}
+   if(x>.83)this.stopPreview()
+  }else if(d.id==='left'||d.id==='right'){
+   const urgency=clamp(x/1.94)
+   if(x<2.1)this.proximity({side:d.id==='left'?-1:1,urgency,period:.39-.24*urgency},t)
+   if(x>2.31)this.stopPreview()
+  }else if(d.id==='grip'){
+   this.tyreLoad(clamp(1-Math.abs(x-1.6)/1.4),.6,1,1)
+   if(x>3.1)this.stopPreview()
+  }else if(d.id==='traffic'){
+   const along=(x-2)*12
+   this.opponent('previewCar',{rpm:4750,car:0},0,{along,across:-3.5,range:Math.hypot(along,3.5),closing:-12},1)
+   if(x>4)this.stopPreview()
+  }else if(d.id==='guide'){
+   if(x>=(d.at||0)){
+    this.guidePulse(x<.84?-.81:x<1.53?0:.81);d.at=x+.32
+   }
+   if(x>2.34)this.stopPreview()
+  }else{
+   const material=a=>a<1.25||a>=3.65?[0,0]:d.id==='gravel'?[1,1]:d.id==='grassL'?[2,0]:[0,2]
+   this.groundSound({s:24*x,v:24,lat:0,skid:0,tyres:material(x),rear:material(x-.104)},0,t,false)
+   if(x>4.7)this.stopPreview()
+  }
+ }
+ guidePulse(pos){
+  const m=Math.abs(pos)
+  this.tone(716+m*332,.165,.074+m*.119,clamp(pos*1.35,-1,1),'assist',657+m*194)
+ }
+ click(kind='ok'){
+  // Short, harmonically related UI sounds. Navigation chimes use a different register.
+  const pan=kind==='left'?-.42:kind==='right'?.42:0
+  if(kind==='back'){
+   this.tone(429,.21,.128,0,'ui',272,0,.026)
+   this.tone(216,.15,.087,-.12,'ui',145,.016,.03)
+  }else if(kind==='ok'){
+   this.tone(367,.23,.139,0,'ui',371,0,.022)
+   this.tone(554,.25,.102,.11,'ui',555,.013,.028)
+   this.tone(737,.17,.057,-.14,'ui',741,.015)
+  }else{
+   const f=kind==='up'?615:kind==='down'?435:523
+   const dest=kind==='down'||kind==='left'?f*.824:f*1.092
+   this.tone(f,.128,.145,pan,'ui',dest,0,.019)
+   this.tone(f*1.994,.081,.055,pan,'ui',dest*1.96,.002)
+   this.tone(177,.083,.086,pan,'ui',96)
+  }
+ }
+ sceneMusic(kind){
+  const c=this.c,from=this.stage
+  this.stage=kind
+  if(!c.sceneMusic||!c.music||!from||(kind==='menu'&&from==='menu'))return
+  const order=kind==='race'?[10,6,2,5,4,0,8,7,9,1,3]:[9,3,7,8,1,4,6,2,0,10,5]
+  const k=kind==='race'?'raceIndex':'menuIndex'
+  let i=c[k]||0
+  if(order[i]===c.song)i=(i+1)%order.length
+  c.song=order[i];c[k]=(i+1)%order.length
+  this.changeSong(c.song)
+ }
+ changeSong(id){
+  if(id===this.musicId)return
+  this.musicId=id
+  const a=this.ctx,t=a.currentTime
+  if(this.player){
+   const old=this.player,bus=this.fade,source=this.musicSrc
+   old.onended=null
+   bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(0,t,id<0?.012:.1)
+   setTimeout(()=>{old.pause();old.removeAttribute('src');old.load();source.disconnect();bus.disconnect()},id<0?90:550)
+   this.player=null
+  }
+  if(id<0)return
+  const m=this.player=new Audio('data/'+songs[id])
+  const s=this.musicSrc=a.createMediaElementSource(m),gain=this.fade=a.createGain()
+  gain.gain.value=0;s.connect(gain).connect(this.music)
+  gain.gain.setTargetAtTime(1,t,.132)
+  m.onended=()=>{if(m===this.player){this.c.song=(id+1)%songs.length;this.changeSong(this.c.song)}}
+  m.play().catch(()=>{})
+ }
+ spectators(g,game,t,duck,cabin){
+  const me=road(g.s,g.d),dir=me.h+g.yaw+(g.rev?Math.PI:0),sin=Math.sin(dir),cos=Math.cos(dir)
+  for(const [i,p] of stands.entries()){
+   const x=p.x-me.x,z=p.z-me.z,dist=Math.hypot(x,z),along=x*sin-z*cos,side=x*cos+z*sin
+   if(dist>148)continue
+   const fade=clamp(1-dist/148),closeness=1/(1+(dist/47)**2)
+   const level=fade*(.135+.98*closeness)*(p.big?1:.93)*(cabin?.77:1)*duck
+   const pan=clamp(.97*side/Math.max(14,dist),-.94,.94)
+   const shout=.82+.17*Math.sin(t*2.35+i*6.75)+.09*Math.sin(t*4.76+i*2.2)
+   const rate=(.961+.019*(i%5))*clamp(1+g.v*along/(Math.max(20,dist)*620),.90,1.10)
+   this.loop('stand'+i+'_'+p.key,p.key==='roar'?'roarFans':p.key,'spectator',level*shout*(along<0?.89:1),rate,pan)
+   if(p.big)this.loop('far'+i,'crowd','spectator',level*.43,.97+i*.004,pan*.57)
+  }
+ }
+ ferrari(rpm,power,volume,back,garageOn,shifting){
+  const mid=clamp((rpm-1200)/1300)*clamp((6800-rpm)/2300)
+  const high=clamp((rpm-3400)/2500)
+  this.loop('italiaIdle','gtIdle','motor',volume*(1-clamp((rpm-1170)/1570))*.92,clamp(rpm/960,.82,2.14),.04)
+  this.loop('italiaM','gtMid','motor',volume*mid*(back?.95:.82),rpm/3000,-.074)
+  this.loop('italiaH','gtHigh','motor',volume*(high*.84+.225*mid)*(.76+power*.33),rpm/8850,.072)
+  // 4 ignition events per crank revolution, with intake growl and exhaust harmonics.
+  if(!this.v8){
+   this.v8=[2,4,6,8,12,16].map(order=>{
+    const osc=this.ctx.createOscillator(),gain=this.ctx.createGain()
+    gain.gain.value=0;osc.connect(gain).connect(this.motor);osc.start()
+    return {osc,gain,order}
+   })
+  }
+  const pitch=rpm/60
+  for(const [i,v] of this.v8.entries()){
+   this.set(v.osc.frequency,v.order*pitch,.023)
+   this.set(v.gain.gain,volume*[.062,.083,.039,.037,.021,.014][i]*(.46+power*.54)*(shifting?.54:1),.027)
+  }
+  if(this.lastGas>.44&&power<.18&&rpm>4900&&!shifting&&this.ctx.currentTime>(this.relief||0)){
+   this.relief=this.ctx.currentTime+.85
+   this.tone(139,.128,.15,.12,'motor',62)
+   this.play('shift','motor',.21,1.55,-.15)
+  }
+  this.lastGas=power
+ }
+ boxer(rpm,power,volume,back,shifting){
+  const high=clamp((rpm-3300)/1600),low=clamp((2700-rpm)/1350)
+  this.loop('stiLow','stiIdle','motor',volume*low*1.22,clamp(rpm/2320,.39,1.3),-.05)
+  this.loop('stiMiddle','stiMid','motor',volume*(1-low)*(1-high)*1.03,rpm/2460,.06)
+  this.loop('stiTop','stiHigh','motor',volume*high*(.82+power*.32),rpm/5400,-.045)
+  if(this.lastGas>.35&&power<.22&&rpm>3800&&this.ctx.currentTime>(this.relief||0)&&!shifting){
+   this.play('stiPop','motor',back?.54:.31,1,.1)
+   this.relief=this.ctx.currentTime+.95
+  }
+  this.lastGas=power
+ }
+ tyreLoad(load,steer,roll,squeal){
+  // Rising scrub before saturation, still audible on loose surfaces.
+  const level=clamp((load-.57)/.43)*roll
+  this.loop('scrub','skid','surface',level*(.27+.16*squeal),.78+.48*level,-.18*steer)
+ }
+ opponent(id,b,i,r,duck){
+  // HRTF binaural placement with independent front/rear filtering for headphones.
+  const key=b.car===4?'stiHigh':b.car===3?'gtHigh':i===1?'high':'roar'
+  const dist=r.range,behind=clamp(-r.along/5)
+  const gain=(1.03-.09*behind)*duck*clamp(1-dist/96)/(1+dist/12)
+  const base=b.car===4?5400:b.car===3?8750:i===1?7680:6130
+  const tag=id+key
+  const pan=clamp(r.across*.52/Math.max(3,dist),-.48,.48)
+  this.loop(tag,key,'other',gain,clamp(b.rpm/base+.14,.37,1.54)*clamp(1+r.closing/343,.78,1.24),pan)
+  const o=this.loops[tag]
+  if(!o)return
+  if(!o.space){
+   o.space=this.ctx.createPanner();o.space.panningModel='HRTF';o.space.rolloffFactor=0
+   o.low=this.ctx.createBiquadFilter();o.low.type='lowpass';o.low.Q.value=.4
+   o.g.disconnect();o.p.disconnect();o.g.connect(o.low).connect(o.space).connect(o.p).connect(this.other)
+  }
+  this.set(o.space.positionX,r.across*1.65,.035)
+  this.set(o.space.positionZ,-r.along,.035)
+  this.set(o.low.frequency,13500-10900*behind,.045)
+ }
+ effect(k,n){
+  if(k==='mechanic'){
+   this.play('gear','sfx',.72,1.18,n*.55)
+   this.play('shift','sfx',.45,1.45,n*.62)
+   for(let j=0;j<9;j++)this.tone(358,.072,.14,n*.48,'sfx',158,j*.038)
+  }
+  if(k==='shift'||k==='reverse'||k==='forward'){if(this.c.car===3){this.play('shift','sfx',.47,1.85,this.motorPan.pan.value*.6);this.tone(169,.096,.112,0,'motor',66)}else{this.play('shift','sfx',.76,n?.97+n*.038:.86,this.motorPan.pan.value*.72);this.play('turbo','motor',.25,1.64,.18)}}
+  if(k==='over')this.tone(196,.23,.17,0,'assist',131)
+  if(k==='hit'||k==='bump'){this.play('bang','sfx',k==='hit'?1:.61,k==='hit'?.58:.81,n*.75);this.play('close','sfx',.84,.77,n*.55)}
+ }
+ update(racing,game,garage,paused,results){
+  const c=this.c,t=this.ctx.currentTime,run=racing&&!paused,g=game?.p,eng=run&&!g.service||garage.on
+  const edge=run&&c.edge&&game.go?edgeWarning(g):null
+  const focus=t<this.attention||!!edge
+  const isLow=t<this.off&&!this.isLevel
+  this.set(this.music.gain,c.music/100*(this.demo?0:isLow?.26:focus?.46:paused?.24:run?1.08:.48)*[1,1.07,.53,.62,.65,.9,.72,.91,1.26,.49,.465][Math.max(this.musicId,0)],isLow||focus||this.demo?.025:.19)
+  if(c.music>0&&this.musicId!==c.song)this.changeSong(c.song)
+  if(c.music===0&&this.player)this.changeSong(-1)
+  if(this.player?.paused&&this.ctx.state==='running')this.player.play().catch(()=>{})
+  const cabin=run?c.cam===1:garage.view===0,back=!run&&garage.view===2
+  const rotation=run?clamp(g.spin*1.93,-1,1)*clamp(Math.abs(g.v)/3):0
+  this.set(this.motorPan.pan,rotation*c.turnPan*.0068,.105)
+  this.set(this.filter.frequency,cabin?2880:16500)
+  this.set(this.echo.gain,run?.028+.14*clamp((Math.abs(g.d)-1.5)/7):.11)
+  const du=isLow?.47:focus?.77:1
+  if(this.v8&&(!eng||c.car!==3))for(const v of this.v8)this.set(v.gain.gain,0)
+  if(eng){
+   const rpm=run?g.rpm:garage.rpm,v=run?Math.abs(g.v):0,power=run?g.gas:garage.gas
+   const f=rpm/(c.car===3?9000:c.car===4?7000:8000),amount=(.54+power*.33)*(run&&g.shift>0?.55:1)*du*(f>=.997?.78+.21*Math.sin(t*95):1)
+   if(c.car===4){
+    this.boxer(rpm,power,amount,back,run&&g.shift>0)
+    if(this.wg)this.set(this.wg.gain,0)
+   }else if(c.car===3){
+    this.ferrari(rpm,power,amount,back,garage.on,run&&g.shift>0)
+    if(this.wg)this.set(this.wg.gain,0)
+   }else{
+   const low=clamp(1-(rpm-1480)/1940),mid=clamp((rpm-1200)/1300)*clamp((6370-rpm)/2300),high=clamp((rpm-3310)/2440)
+   this.loop('idle','idle','motor',amount*low*(back?.33:.64),.64+rpm/3200,-.12)
+   this.loop('idle2','idle2','motor',amount*low*(back?.9:.54),rpm/1530,.12)
+   this.loop('mid','mid','motor',amount*mid*(cabin?.75:.54),rpm/3690,-.12)
+   this.loop('roar','roar','motor',amount*(mid*.52+high*.34)*(back?1.4:1),rpm/5040,.12)
+   this.loop('high','high','motor',amount*high*(cabin?.69:.79),rpm/6630,-.06)
+   if(power>.75&&rpm>3200&&this.lastGas<=.75&&t>(this.relief||0))this.rush=true
+   if(this.rush&&power<.15){this.play('turbo','motor',.32,1.14,.31);this.rush=false;this.relief=t+1.6
+    if(rpm>4100){this.play('close','motor',.36,1.82,-.16);this.play('shift','motor',.24,1.57,.14)}}
+   this.lastGas=power
+   if(!this.whine){
+    const o=this.whine=this.ctx.createOscillator();this.wg=this.ctx.createGain();o.connect(this.wg).connect(this.motor);this.wg.gain.value=0;o.start()
+   }
+   this.set(this.whine.frequency,552+f*1650+v*5)
+   this.set(this.wg.gain,.013*f*power*du)
+   }
+  }else if(this.wg)this.set(this.wg.gain,0)
+  if(run){
+   const v=Math.abs(g.v),wind=clamp(v/48),roll=clamp(v/12),r=game.rain,here=wrap(g.s)
+   this.loop('wind','wind','crowd',wind*(cabin?.16:.36),.77+wind*.68)
+   this.loop('rain','rain','crowd',r*(cabin?.38:.31),1)
+   this.loop('wiper','wiper','crowd',r*(cabin?.42:.134),1.1)
+   this.spectators(g,game,t,du*(focus?.79:1)*(g.service?.18:1),cabin)
+   this.groundSound(g,r,t,cabin)
+   const squeal=(g.tyres[0]===0||g.tyres[1]===0)?1:.21
+   this.tyreLoad(g.load,g.wheel,roll,squeal)
+   this.loop('tyre','tyre','surface',g.skid*roll*.49*squeal*(focus?.73:1),.85+wind*.18,g.wheel*-.32)
+   this.loop('brakes','skid','surface',g.brake*roll*.28*squeal,.53+.26*wind)
+   if(g.puncture&&v>2&&t>(this.flat||0)){this.play('shift','surface',.39,.66,g.puncture*.83);this.flat=t+2.42/v}
+   game.ai.forEach((b,i)=>{
+    if(!b.done&&!b.time&&!b.service&&!g.service)this.opponent('bot'+i,b,i,relative(g,b),du)
+   })
+   const pos=guide(g),m=Math.abs(pos)
+   if(c.guide&&!g.service&&!g.rev&&t>=this.lastGuide&&game.go&&v>.66){
+    this.guidePulse(pos)
+    this.lastGuide=t+.32-.19*m
+   }
+   this.proximity(edge,t)
+   if(g.rev&&t>=(this.reverseAt||0)){this.tone(494,.19,.085,0,'sfx');this.reverseAt=t+.674}
+  }else if(this.demo)this.previewFrame(t)
+  else{
+   this.previous=null;this.edgeSide=0
+   if(!paused&&!results&&!garage.on)this.loop('air','wind','crowd',.077,.79)
+  }
+  for(const k in this.loops){
+   const l=this.loops[k]
+   if(l.active)l.last=t
+   else if(t-l.last>4){l.s.stop();l.p.disconnect();l.space?.disconnect();delete this.loops[k];continue}
+   else this.set(l.g.gain,0,.068)
+   l.active=false
+  }
+ }
+}
