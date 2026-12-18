@@ -58,7 +58,7 @@ static class Checks {
             Launcher.Text("en", "Prekliči", "Cancel") == "Cancel" && Launcher.Text("it", "x", "No such text") == "No such text", "launcher translations");
         // Every launcher language translates every message and keeps its format slots and edges.
         var english = Regex.Matches(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Launcher.cs")),
-            "L\\(\"(?:[^\"\\\\]|\\\\.)*\",\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\)").Cast<Match>()
+            "\\bL\\(\"(?:[^\"\\\\]|\\\\.)*\",\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\)").Cast<Match>()
             .Select(m => Regex.Unescape(m.Groups[1].Value)).ToList();
         Expect(english.Count == 24, "launcher message count");
         Func<string, string> slots = x => string.Join(",", Regex.Matches(x, "\\{\\d\\}").Cast<Match>().Select(m => m.Value));

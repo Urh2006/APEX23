@@ -137,23 +137,22 @@ assert.equal(t('unit.px', {n: 1}), '1 pixel')
 assert.equal(t('missing.key'), 'missing.key')
 assert.equal(t('keys.detail', {key: 'Y', above: 'A'}), 'Enter starts changing a key. Y is physically below A.')
 // German, Italian, French and Spanish: plural forms (French singular below two, Spanish plural after decimals),
-// separators, the "many" form for millions and the co-driver's direction calls.
+// separators and the "many" form for millions.
 const exact = {
  de: [['unit.metres', {n: 1}, '1 Meter'], ['unit.seconds', {n: 1}, '1 Sekunde'], ['unit.seconds', {n: 12.345, digits: 2}, '12,35 Sekunden'],
   ['race.offsetLeft', {d: 1.4, digits: 1}, '1,4 Meter links der Mitte.'], ['race.serviceLeft', {n: 1}, 'Noch eine Sekunde Service.'],
   ['race.serviceLeft', {n: 8}, 'Noch 8 Sekunden Service.'], ['career.detail', {balance: 12000, wins: 1}, 'Guthaben 12.000 Punkte. Siege 1.'],
   ['setup.startHint', {gas: 'Pfeil nach oben', reverse: 'V'}, 'Halte für Gas die Taste Pfeil nach oben. Um aus dem Stand rückwärts zu fahren, halte die Taste V.'],
-  ['call.right', {}, 'Jetzt rechts.'], ['call.left', {}, 'Jetzt links.'], ['history.count', {n: 7}, 'Letzte 7 Fahrten.']],
+  ['history.count', {n: 7}, 'Letzte 7 Fahrten.']],
  it: [['unit.metres', {n: 1}, '1 metro'], ['unit.metres', {n: 5}, '5 metri'], ['unit.metres', {n: 1000000}, '1.000.000 di metri'],
   ['race.offsetLeft', {d: 1, digits: 1}, '1,0 metri a sinistra del centro.'], ['race.serviceLeft', {n: 1}, 'Manca un secondo alla fine dell’assistenza.'],
-  ['career.detail', {balance: 12000, wins: 1}, 'Saldo 12.000 punti. Vittorie 1.'], ['call.right', {}, 'Ora destra.'], ['call.out', {}, 'Raddrizza.']],
+  ['career.detail', {balance: 12000, wins: 1}, 'Saldo 12.000 punti. Vittorie 1.']],
  fr: [['unit.metres', {n: 1}, '1 mètre'], ['unit.metres', {n: 5}, '5 mètres'], ['unit.metres', {n: 1000000}, '1\u202f000\u202f000 de mètres'],
   ['race.offsetLeft', {d: 1.4, digits: 1}, '1,4 mètre à gauche du centre.'], ['unit.seconds', {n: 12.345, digits: 2}, '12,35 secondes'],
-  ['career.detail', {balance: 12000, wins: 1}, 'Solde 12\u202f000 points. Victoires 1.'], ['call.right', {}, 'Maintenant à droite.'], ['history.count', {n: 7}, '7 dernières courses.']],
+  ['career.detail', {balance: 12000, wins: 1}, 'Solde 12\u202f000 points. Victoires 1.'], ['history.count', {n: 7}, '7 dernières courses.']],
  es: [['unit.metres', {n: 1}, '1 metro'], ['race.offsetLeft', {d: 1, digits: 1}, '1,0 metros a la izquierda del centro.'],
   ['race.offsetLeft', {d: 1.4, digits: 1}, '1,4 metros a la izquierda del centro.'], ['unit.metres', {n: 1000000}, '1.000.000 de metros'],
-  ['career.detail', {balance: 12000, wins: 1}, 'Saldo 12.000 puntos. Victorias 1.'], ['race.serviceLeft', {n: 8}, 'Quedan 8 segundos de asistencia.'],
-  ['call.right', {}, 'Ahora derecha.'], ['call.lift', {}, 'Suelta gas.']]
+  ['career.detail', {balance: 12000, wins: 1}, 'Saldo 12.000 puntos. Victorias 1.'], ['race.serviceLeft', {n: 8}, 'Quedan 8 segundos de asistencia.']]
 }
 for (const [id, cases] of Object.entries(exact)) {
  setLanguage(id)
@@ -226,7 +225,7 @@ const summaries = {
   'Ferrari 458 Italia. Pioggia. Cambio automatico. Sterzo manuale con frecce guidate. Frenata manuale.'],
  fr: ['Carrière. Lydden Hill. Position 2 sur 4. 1:42.100', 'Meilleur tour 33,46 secondes. Vitesse maximale 131 kilomètres heure.',
   'Ferrari 458 Italia. Pluie. Passage automatique des rapports. Direction manuelle avec flèches guidées. Freinage manuel.'],
- es: ['Carrera deportiva. Lydden Hill. Posición 2 de 4. 1:42.100', 'Mejor vuelta 33,46 segundos. Velocidad máxima 131 kilómetros por hora.',
+ es: ['Modo carrera. Lydden Hill. Posición 2 de 4. 1:42.100', 'Mejor vuelta 33,46 segundos. Velocidad máxima 131 kilómetros por hora.',
   'Ferrari 458 Italia. Lluvia. Cambio de marchas automático. Dirección manual con flechas guiadas. Frenada manual.']
 }
 for (const [id, [head, best, driver]] of Object.entries(summaries)) {

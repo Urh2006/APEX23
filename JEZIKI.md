@@ -37,7 +37,7 @@ Enota 4 razvojnega načrta. Različica 0.8.0 uvede jezikovno ogrodje ter popolno
 
 Zunaj katalogov so še:
 
-- tehnični podatki petih vozil v `src/vehicles.mjs` (`text.en`),
+- tehnični podatki petih vozil v `src/vehicles.mjs` (`text.en`, `text.de`, `text.it`, `text.fr`, `text.es`),
 - 24 sporočil zunanjega zaganjalnika v `Launcher.cs` v šestih jezikih, vključno s ponudbo in potekom posodobitve,
 - navodila `Navodila.txt` (slovensko) in `Instructions.txt` (angleško),
 - napisi in plakati ob progi v `src/view.mjs`, ki ostanejo del prizorišča in se ne prevajajo,
@@ -103,7 +103,7 @@ Odprta vprašanja za naslednje pakete:
 - Srbščina: odloči med latinico in cirilico ter preveri, kateri glas Windows je na voljo.
 - Hrvaščina: slovenska in hrvaška tipkovnica imata enako razporeditev, zato prvi zagon na hrvaški tipkovnici zdaj izbere slovenščino. Ob dodajanju hrvaščine naj odloča jezik Windows.
 - Portugalščina: izberi evropsko ali brazilsko različico za besedilo in glas.
-- Razporeditev AZERTY je od 0.9.0 rešena: `keys.detail` dobi poleg tipke za prestavo dol še ime tipke nad njo (`{above}`, fizična tipka KeyA) po razporeditvi igralčeve tipkovnice.
+- AZERTY: od 0.9.0 `keys.detail` poleg tipke za prestavo dol pove še ime tipke nad njo (`{above}`, fizična tipka KeyA). Pravilno je, kadar WebView2 sporoči razporeditev (`getLayoutMap`). Brez nje francoščina privzame QWERTY, imena črk so takrat pri AZERTY napačna, ločila AZERTY na tipkah Comma in Period pa še nimajo imen.
 - Brez sporočene razporeditve tipkovnice slovenščina in nemščina privzameta QWERTZ (Y in Z zamenjana), drugi jeziki QWERTY.
 - Ogovarjanje: nemščina, italijanščina in španščina uporabljajo tikanje kot slovenski izvor, francoščina pa vikanje, ki je v francoskih igrah in programih običajno.
 - Francoščina uporablja francosko pravilo za množino: ednina tudi pri decimalnih številih pod dve (»1,4 mètre«). Španščina ima za decimalna števila obliko `decimal` z množino (»1,0 metros«).
@@ -119,6 +119,7 @@ Odprta vprašanja za naslednje pakete:
 ## Znane omejitve
 
 - Rezultati iz različic pred 0.8.0 ostanejo slovenski.
+- S pravimi glasovi je treba preveriti še, kako preberejo ozki presledek v francoskih tisočicah (»12 000«) in zapis časa »1:42.100«, ki ga lahko nemški, italijanski ali španski glas prebere kot tisočice.
 - Na preizkusnem računalniku so nameščeni samo angleški in slovenski glasovi Windows. Brez gostitelja (v brskalniku) nemško, italijansko, francosko in špansko besedilo zato prebere angleški glas, v igri pa gostitelj. Pravo izgovarjavo z glasovi teh jezikov je treba še preveriti.
 - Novi zunanji zaganjalnik dobi igralec samo s celotnim ZIP-om. Samodejna posodobitev zamenja le mapo Game.
 - Sporočilo gostitelja ob neuspelem zagonu je samo slovensko.

@@ -571,7 +571,7 @@ export const vehicles = [
      'Reifen 235/35 vorne und 295/35 hinten. 20-Zoll-Räder, vorne 8,5 und hinten 10,5 Zoll breit. Karbon-Keramik-Scheiben mit 398 und 360 Millimetern.',
      '127 PS pro Liter. Das Trockengewicht pro PS beträgt 2,42 Kilogramm. Die Werksrundenzeit in Fiorano ist eine Minute 25 Sekunden.',
      'Nach dem damaligen europäischen Testzyklus lag der Verbrauch bei 13,3 Litern auf 100 Kilometer und der Ausstoß bei 307 Gramm Kohlendioxid pro Kilometer.',
-     'Bremsen von 100 bis zum Stillstand dauert 32,5 Meter, von 200 sind es 128 Meter. Physik, Übersetzungen, Klang und Karosserie im Spiel sind Annäherungen.'
+     'Der Bremsweg von 100 bis zum Stillstand beträgt 32,5 Meter, von 200 sind es 128 Meter. Physik, Übersetzungen, Klang und Karosserie im Spiel sind Annäherungen.'
     ]
    },
    it: {

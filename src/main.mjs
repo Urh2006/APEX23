@@ -672,7 +672,7 @@ let started=false
 async function init(){
  // On first start Windows may report English while a Slovenian keyboard (č on the key right of L) is in use.
  await Promise.race([Promise.all([layoutReady,audio.hostReady,audio.voicesReady]),new Promise(r=>setTimeout(r,700))])
- if(firstStart&&c.lang==='en'&&layout?.get('Semicolon')==='\u010d'){c.lang='sl';setLanguage('sl')}
+ if(firstStart&&c.lang!=='sl'&&layout?.get('Semicolon')==='\u010d'){c.lang='sl';setLanguage('sl')}
  document.documentElement.lang=getLanguage();staticText()
  document.body.focus();appearance();audio.wake()
  try{renderer=new Renderer($('scene'))}catch(e){fallback(e)}

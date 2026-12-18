@@ -34,7 +34,6 @@ internal static class Launcher {
     // The launcher runs before the game. Slovenian when Windows is Slovenian or a Slovenian keyboard is installed,
     // else the Windows display language when the launcher has its text (German, Italian, French, Spanish), else English.
     internal static readonly string Language = DetectLanguage();
-    internal static readonly bool Slovenian = Language == "sl";
     // The low word of a keyboard layout handle is its language id; 0x24 is the primary language id of Slovenian.
     // Reading the handle avoids InputLanguage.Culture, which throws for layouts without a culture.
     internal static bool IsSlovenian(string uiLanguage, IEnumerable<long> keyboardLayouts) {

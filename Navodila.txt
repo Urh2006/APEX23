@@ -7,7 +7,7 @@ Igra je zdaj na voljo tudi v nemščini, italijanščini, francoščini in špan
 
 Za sovoznika in branje brez bralnika igra samodejno izbere nameščen glas Windows izbranega jezika, na primer Microsoft Hedda ali Katja za nemščino, Elsa ali Cosimo za italijanščino, Hortense ali Julie za francoščino ter Helena ali Laura za španščino. Če glasu ni, igra to pove in bere z rezervnim glasom. Glas dodaš v nastavitvah sistema Windows pod Čas in jezik, Govor.
 
-Opis v meniju Upravljanje zdaj pove, pod katero tipko na tvoji tipkovnici leži tipka za prestavo dol, zato je pravilen tudi pri razporeditvi AZERTY. Zunanji zaganjalnik v novem celotnem paketu govori vseh šest jezikov in sledi jeziku sistema Windows.
+Opis v meniju Upravljanje zdaj poimenuje tipki po razporeditvi tvoje tipkovnice, kadar jo Windows sporoči, zato je pravilen tudi pri razporeditvi AZERTY. Zunanji zaganjalnik v novem celotnem paketu govori vseh šest jezikov in sledi jeziku sistema Windows.
 
 NOVO V RAZLIČICI 0.8.0
 
