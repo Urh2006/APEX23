@@ -282,6 +282,46 @@ export const vehicles = [
      'Length 3,965, width 1,850, height 1,380 millimetres. 17-inch wheels. 300 millimetres of suspension travel. Four-piston brakes.',
      'Handling model, livery, sounds and graphics are adapted for this game.'
     ]
+   },
+   de: {
+    drivetrainSpeech: 'Allradantrieb.',
+    specs: [
+     'Version 2018. Turbo-Vierzylinder-Benzinmotor mit 1998 Kubikzentimetern.',
+     '560 PS. Allradantrieb. Sequenzielles Sechsganggetriebe. Höchstgeschwindigkeit 210 Kilometer pro Stunde.',
+     '850 Newtonmeter bei 4500 Umdrehungen. Höchstleistung bei 6000. Drehzahlgrenze 8000 Umdrehungen. Werksangabe 0 auf 100 in zwei Sekunden.',
+     'Länge 3965, Breite 1850, Höhe 1380 Millimeter. 17-Zoll-Räder. 300 Millimeter Federweg. Vierkolbenbremsen.',
+     'Fahrmodell, Beklebung, Klänge und Grafik sind für dieses Spiel angepasst.'
+    ]
+   },
+   it: {
+    drivetrainSpeech: 'trazione integrale.',
+    specs: [
+     'Versione 2018. Motore a benzina quattro cilindri turbo da 1998 centimetri cubi.',
+     '560 cavalli. Trazione integrale. Cambio sequenziale a sei marce. Velocità massima 210 chilometri orari.',
+     '850 newton metro a 4500 giri. Potenza massima a 6000. Limitatore a 8000 giri. Da 0 a 100 in due secondi secondo la casa.',
+     'Lunghezza 3965, larghezza 1850, altezza 1380 millimetri. Cerchi da 17 pollici. 300 millimetri di escursione delle sospensioni. Freni a quattro pistoncini.',
+     'Modello di guida, livrea, suoni e grafica sono adattati a questo gioco.'
+    ]
+   },
+   fr: {
+    drivetrainSpeech: 'transmission intégrale.',
+    specs: [
+     'Version 2018. Moteur essence quatre cylindres turbo de 1998 centimètres cubes.',
+     '560 chevaux. Transmission intégrale. Boîte séquentielle à six rapports. Vitesse maximale 210 kilomètres heure.',
+     '850 newtons-mètres à 4500 tours. Puissance maximale à 6000. Régime maximal 8000 tours. De 0 à 100 en deux secondes selon le constructeur.',
+     'Longueur 3965, largeur 1850, hauteur 1380 millimètres. Jantes de 17 pouces. 300 millimètres de débattement. Freins à quatre pistons.',
+     'Le modèle de conduite, la livrée, les sons et les graphismes sont adaptés à ce jeu.'
+    ]
+   },
+   es: {
+    drivetrainSpeech: 'tracción total.',
+    specs: [
+     'Versión de 2018. Motor de gasolina de cuatro cilindros turbo con 1998 centímetros cúbicos.',
+     '560 caballos. Tracción total. Cambio secuencial de seis marchas. Velocidad máxima 210 kilómetros por hora.',
+     '850 newton metro a 4500 revoluciones. Potencia máxima a 6000. Corte a 8000 revoluciones. De 0 a 100 en dos segundos según el fabricante.',
+     'Longitud 3965, anchura 1850, altura 1380 milímetros. Llantas de 17 pulgadas. 300 milímetros de recorrido de suspensión. Frenos de cuatro pistones.',
+     'El modelo de conducción, la decoración, los sonidos y los gráficos están adaptados a este juego.'
+    ]
    }
   }
  }),
@@ -321,6 +361,38 @@ export const vehicles = [
      '515 horsepower. All-wheel drive. Six-speed sequential gearbox. Top speed 199 kilometres per hour.',
      'Handling model, livery, sounds and graphics are adapted for this game.'
     ]
+   },
+   de: {
+    drivetrainSpeech: 'Allradantrieb.',
+    specs: [
+     'Erfundenes Wettbewerbsmodell auf einer gemeinsamen Plattform.',
+     '515 PS. Allradantrieb. Sequenzielles Sechsganggetriebe. Höchstgeschwindigkeit 199 Kilometer pro Stunde.',
+     'Fahrmodell, Beklebung, Klänge und Grafik sind für dieses Spiel angepasst.'
+    ]
+   },
+   it: {
+    drivetrainSpeech: 'trazione integrale.',
+    specs: [
+     'Modello da competizione immaginario su una piattaforma comune.',
+     '515 cavalli. Trazione integrale. Cambio sequenziale a sei marce. Velocità massima 199 chilometri orari.',
+     'Modello di guida, livrea, suoni e grafica sono adattati a questo gioco.'
+    ]
+   },
+   fr: {
+    drivetrainSpeech: 'transmission intégrale.',
+    specs: [
+     'Modèle de compétition fictif sur une plateforme commune.',
+     '515 chevaux. Transmission intégrale. Boîte séquentielle à six rapports. Vitesse maximale 199 kilomètres heure.',
+     'Le modèle de conduite, la livrée, les sons et les graphismes sont adaptés à ce jeu.'
+    ]
+   },
+   es: {
+    drivetrainSpeech: 'tracción total.',
+    specs: [
+     'Modelo de competición ficticio sobre una plataforma común.',
+     '515 caballos. Tracción total. Cambio secuencial de seis marchas. Velocidad máxima 199 kilómetros por hora.',
+     'El modelo de conducción, la decoración, los sonidos y los gráficos están adaptados a este juego.'
+    ]
    }
   }
  }),
@@ -359,6 +431,38 @@ export const vehicles = [
      'Fictional competition model on a shared platform.',
      '610 horsepower. All-wheel drive. Six-speed sequential gearbox. Top speed 219 kilometres per hour.',
      'Handling model, livery, sounds and graphics are adapted for this game.'
+    ]
+   },
+   de: {
+    drivetrainSpeech: 'Allradantrieb.',
+    specs: [
+     'Erfundenes Wettbewerbsmodell auf einer gemeinsamen Plattform.',
+     '610 PS. Allradantrieb. Sequenzielles Sechsganggetriebe. Höchstgeschwindigkeit 219 Kilometer pro Stunde.',
+     'Fahrmodell, Beklebung, Klänge und Grafik sind für dieses Spiel angepasst.'
+    ]
+   },
+   it: {
+    drivetrainSpeech: 'trazione integrale.',
+    specs: [
+     'Modello da competizione immaginario su una piattaforma comune.',
+     '610 cavalli. Trazione integrale. Cambio sequenziale a sei marce. Velocità massima 219 chilometri orari.',
+     'Modello di guida, livrea, suoni e grafica sono adattati a questo gioco.'
+    ]
+   },
+   fr: {
+    drivetrainSpeech: 'transmission intégrale.',
+    specs: [
+     'Modèle de compétition fictif sur une plateforme commune.',
+     '610 chevaux. Transmission intégrale. Boîte séquentielle à six rapports. Vitesse maximale 219 kilomètres heure.',
+     'Le modèle de conduite, la livrée, les sons et les graphismes sont adaptés à ce jeu.'
+    ]
+   },
+   es: {
+    drivetrainSpeech: 'tracción total.',
+    specs: [
+     'Modelo de competición ficticio sobre una plataforma común.',
+     '610 caballos. Tracción total. Cambio secuencial de seis marchas. Velocidad máxima 219 kilómetros por hora.',
+     'El modelo de conducción, la decoración, los sonidos y los gráficos están adaptados a este juego.'
     ]
    }
   }
@@ -454,6 +558,66 @@ export const vehicles = [
      'Under the European test cycle of the time, consumption was 13.3 litres per 100 kilometres and emissions 307 grams of carbon dioxide per kilometre.',
      'Braking from 100 to a standstill takes 32.5 metres, from 200 it takes 128 metres. Physics, gear ratios, sound and exterior in the game are approximations.'
     ]
+   },
+   de: {
+    drivetrainSpeech: 'Hinterradantrieb.',
+    specs: [
+     'Ferrari 458 Italia. Zweisitziges Coupé. Mittig eingebauter V8-Saugmotor mit 90 Grad Zylinderwinkel, Benziner. Hubraum 4499 Kubikzentimeter.',
+     '570 PS bei 9000 Umdrehungen. Drehmoment 540 Newtonmeter bei 6000. Bohrung 94 und Hub 81 Millimeter. Verdichtung 12,5 zu eins.',
+     'Hinterradantrieb, Siebengang-Doppelkupplungsgetriebe F1. Das echte Auto hat das elektronische Differenzial E-Diff 3, die Traktionskontrolle F1-Trac und ABS.',
+     'Werksangaben. Über 325 Kilometer pro Stunde. 0 auf 100 in unter 3,4 Sekunden, 0 auf 200 in 10,4 Sekunden. 400 Meter aus dem Stand in 11,3 Sekunden und ein Kilometer in 20,3 Sekunden.',
+     'Länge 4527, Breite 1937, Höhe 1213 Millimeter. Radstand 2650, Spurweite 1672 vorne und 1606 hinten, in Millimetern.',
+     'Trockengewicht 1380 Kilogramm, fahrbereit 1485 mit leichten Rädern und Sportsitzen. 42 Prozent des Gewichts auf der Vorderachse und 58 auf der Hinterachse. Tank 86, Kofferraum 230 Liter.',
+     'Reifen 235/35 vorne und 295/35 hinten. 20-Zoll-Räder, vorne 8,5 und hinten 10,5 Zoll breit. Karbon-Keramik-Scheiben mit 398 und 360 Millimetern.',
+     '127 PS pro Liter. Das Trockengewicht pro PS beträgt 2,42 Kilogramm. Die Werksrundenzeit in Fiorano ist eine Minute 25 Sekunden.',
+     'Nach dem damaligen europäischen Testzyklus lag der Verbrauch bei 13,3 Litern auf 100 Kilometer und der Ausstoß bei 307 Gramm Kohlendioxid pro Kilometer.',
+     'Bremsen von 100 bis zum Stillstand dauert 32,5 Meter, von 200 sind es 128 Meter. Physik, Übersetzungen, Klang und Karosserie im Spiel sind Annäherungen.'
+    ]
+   },
+   it: {
+    drivetrainSpeech: 'trazione posteriore.',
+    specs: [
+     'Ferrari 458 Italia. Coupé a due posti. Motore centrale V8 aspirato a benzina, con bancate a 90 gradi. Cilindrata 4499 centimetri cubi.',
+     '570 cavalli a 9000 giri. Coppia 540 newton metro a 6000. Alesaggio 94 e corsa 81 millimetri. Rapporto di compressione 12,5 a uno.',
+     'Trazione posteriore, cambio F1 a doppia frizione a sette marce. L’auto vera ha il differenziale elettronico E-Diff 3, il controllo di trazione F1-Trac e l’ABS.',
+     'Dati della casa. Oltre 325 chilometri orari. Da 0 a 100 in meno di 3,4 secondi, da 0 a 200 in 10,4 secondi. 400 metri da fermo in 11,3 secondi e un chilometro in 20,3 secondi.',
+     'Lunghezza 4527, larghezza 1937, altezza 1213 millimetri. Passo 2650, carreggiata 1672 davanti e 1606 dietro, in millimetri.',
+     'Peso a secco 1380 chilogrammi, 1485 in ordine di marcia con cerchi leggeri e sedili sportivi. 42 per cento del peso sull’asse anteriore e 58 sul posteriore. Serbatoio 86, bagagliaio 230 litri.',
+     'Pneumatici 235/35 davanti e 295/35 dietro. Cerchi da 20 pollici, larghi 8,5 pollici davanti e 10,5 dietro. Dischi carboceramici da 398 e 360 millimetri.',
+     '127 cavalli per litro. Il peso a secco per cavallo è di 2,42 chilogrammi. Il tempo sul giro della casa a Fiorano è di un minuto e 25 secondi.',
+     'Secondo il ciclo di prova europeo dell’epoca, il consumo era di 13,3 litri per 100 chilometri e le emissioni di 307 grammi di anidride carbonica per chilometro.',
+     'La frenata da 100 a fermo richiede 32,5 metri, da 200 ne richiede 128. Fisica, rapporti, suono ed esterni nel gioco sono approssimazioni.'
+    ]
+   },
+   fr: {
+    drivetrainSpeech: 'propulsion.',
+    specs: [
+     'Ferrari 458 Italia. Coupé deux places. Moteur central V8 atmosphérique à essence, ouvert à 90 degrés. Cylindrée 4499 centimètres cubes.',
+     '570 chevaux à 9000 tours. Couple de 540 newtons-mètres à 6000. Alésage 94 et course 81 millimètres. Taux de compression 12,5 à un.',
+     'Propulsion, boîte F1 à double embrayage et sept rapports. La vraie voiture dispose du différentiel électronique E-Diff 3, de l’antipatinage F1-Trac et de l’ABS.',
+     'Chiffres du constructeur. Plus de 325 kilomètres heure. De 0 à 100 en moins de 3,4 secondes, de 0 à 200 en 10,4 secondes. 400 mètres départ arrêté en 11,3 secondes et un kilomètre en 20,3 secondes.',
+     'Longueur 4527, largeur 1937, hauteur 1213 millimètres. Empattement 2650, voies de 1672 à l’avant et 1606 à l’arrière, en millimètres.',
+     'Poids à sec 1380 kilogrammes, 1485 en ordre de marche avec jantes légères et sièges sport. 42 pour cent du poids sur l’essieu avant et 58 sur l’arrière. Réservoir 86, coffre 230 litres.',
+     'Pneus 235/35 à l’avant et 295/35 à l’arrière. Jantes de 20 pouces, larges de 8,5 pouces à l’avant et 10,5 à l’arrière. Disques carbone-céramique de 398 et 360 millimètres.',
+     '127 chevaux par litre. Le poids à sec par cheval est de 2,42 kilogrammes. Le temps au tour du constructeur à Fiorano est d’une minute 25 secondes.',
+     'Selon le cycle d’essai européen de l’époque, la consommation était de 13,3 litres aux 100 kilomètres et les émissions de 307 grammes de dioxyde de carbone par kilomètre.',
+     'Le freinage de 100 à l’arrêt demande 32,5 mètres, de 200 il en demande 128. La physique, les rapports, le son et la carrosserie du jeu sont des approximations.'
+    ]
+   },
+   es: {
+    drivetrainSpeech: 'tracción trasera.',
+    specs: [
+     'Ferrari 458 Italia. Cupé de dos plazas. Motor central V8 atmosférico de gasolina, con bancadas a 90 grados. Cilindrada 4499 centímetros cúbicos.',
+     '570 caballos a 9000 revoluciones. Par de 540 newton metro a 6000. Diámetro 94 y carrera 81 milímetros. Relación de compresión 12,5 a uno.',
+     'Tracción trasera, cambio F1 de doble embrague y siete marchas. El coche real tiene el diferencial electrónico E-Diff 3, el control de tracción F1-Trac y ABS.',
+     'Datos del fabricante. Más de 325 kilómetros por hora. De 0 a 100 en menos de 3,4 segundos, de 0 a 200 en 10,4 segundos. 400 metros con salida parada en 11,3 segundos y un kilómetro en 20,3 segundos.',
+     'Longitud 4527, anchura 1937, altura 1213 milímetros. Batalla 2650, vía de 1672 delante y 1606 detrás, en milímetros.',
+     'Peso en seco 1380 kilos, 1485 en orden de marcha con llantas ligeras y asientos deportivos. 42 por ciento del peso en el eje delantero y 58 en el trasero. Depósito 86, maletero 230 litros.',
+     'Neumáticos 235/35 delante y 295/35 detrás. Llantas de 20 pulgadas, de 8,5 pulgadas de ancho delante y 10,5 detrás. Discos carbocerámicos de 398 y 360 milímetros.',
+     '127 caballos por litro. El peso en seco por caballo es de 2,42 kilos. El tiempo por vuelta del fabricante en Fiorano es de un minuto y 25 segundos.',
+     'Según el ciclo de homologación europeo de la época, el consumo era de 13,3 litros cada 100 kilómetros y las emisiones de 307 gramos de dióxido de carbono por kilómetro.',
+     'Frenar de 100 a parado requiere 32,5 metros, desde 200 requiere 128 metros. La física, los desarrollos, el sonido y el exterior del juego son aproximaciones.'
+    ]
    }
   }
  }),
@@ -539,6 +703,50 @@ export const vehicles = [
      'Length 4,415, width without mirrors 1,740, height 1,430 and wheelbase 2,540 millimetres. Weight 1,504 kilograms. Fuel tank 60 litres.',
      'Tyres 225/45 on 17-inch forged wheels. Brembo brakes, 323 at the front and 313 at the rear, in millimetres. Turning circle 11.4 metres.',
      'Physics and looks are approximations. The game limits speed to 250 kilometres per hour. The WRX STI engine recording is adapted; the model year of the recorded car is not confirmed.'
+    ]
+   },
+   de: {
+    drivetrainSpeech: 'Allradantrieb.',
+    specs: [
+     'Subaru Impreza WRX STi. Viertürige Sportlimousine, kanadische Version für 2005. Blaue Karosserie, goldene Speichen, eine Hutze auf der Motorhaube und ein hoher Heckflügel.',
+     'Vorne sitzt ein 2,5-Liter-Vierzylinder-Boxer mit 16 Ventilen, Turbolader und Ladeluftkühler. 300 US-PS, etwa 304 metrische PS, bei 6000 Umdrehungen. Drehmoment etwa 407 Newtonmeter bei 4000.',
+     'Permanenter Allradantrieb, einstellbares Mitteldifferenzial und ein manuelles Sechsganggetriebe. Achsübersetzung 3,9. Im Spiel kannst du das automatische Schalten einschalten.',
+     'Länge 4415, Breite ohne Spiegel 1740, Höhe 1430 und Radstand 2540 Millimeter. Gewicht 1504 Kilogramm. Tank 60 Liter.',
+     'Reifen 225/45 auf geschmiedeten 17-Zoll-Rädern. Brembo-Bremsen, 323 vorne und 313 hinten, in Millimetern. Wendekreis 11,4 Meter.',
+     'Physik und Aussehen sind Annäherungen. Das Spiel begrenzt die Geschwindigkeit auf 250 Kilometer pro Stunde. Die Aufnahme des WRX-STI-Motors ist bearbeitet; das Modelljahr des aufgenommenen Autos ist nicht bestätigt.'
+    ]
+   },
+   it: {
+    drivetrainSpeech: 'trazione integrale.',
+    specs: [
+     'Subaru Impreza WRX STi. Berlina sportiva a quattro porte, versione canadese del 2005. Carrozzeria blu, raggi dorati, una presa d’aria sul cofano e un alettone posteriore alto.',
+     'Davanti c’è un quattro cilindri boxer da 2,5 litri con 16 valvole, turbocompressore e intercooler. 300 cavalli americani, circa 304 metrici, a 6000 giri. Coppia di circa 407 newton metro a 4000.',
+     'Trazione integrale permanente, differenziale centrale regolabile e cambio manuale a sei marce. Rapporto finale 3,9. Nel gioco puoi attivare il cambio automatico.',
+     'Lunghezza 4415, larghezza senza specchietti 1740, altezza 1430 e passo 2540 millimetri. Peso 1504 chilogrammi. Serbatoio 60 litri.',
+     'Pneumatici 225/45 su cerchi forgiati da 17 pollici. Freni Brembo, 323 davanti e 313 dietro, in millimetri. Diametro di sterzata 11,4 metri.',
+     'Fisica e aspetto sono approssimazioni. Il gioco limita la velocità a 250 chilometri orari. La registrazione del motore WRX STI è adattata; l’anno del modello dell’auto registrata non è confermato.'
+    ]
+   },
+   fr: {
+    drivetrainSpeech: 'transmission intégrale.',
+    specs: [
+     'Subaru Impreza WRX STi. Berline sportive quatre portes, version canadienne de 2005. Carrosserie bleue, jantes dorées, une écope sur le capot et un grand aileron arrière.',
+     'À l’avant, un quatre cylindres boxer de 2,5 litres à 16 soupapes, avec turbocompresseur et échangeur. 300 chevaux américains, environ 304 chevaux métriques, à 6000 tours. Couple d’environ 407 newtons-mètres à 4000.',
+     'Transmission intégrale permanente, différentiel central réglable et boîte manuelle à six rapports. Rapport de pont 3,9. Dans le jeu, vous pouvez activer le passage automatique des rapports.',
+     'Longueur 4415, largeur sans rétroviseurs 1740, hauteur 1430 et empattement 2540 millimètres. Poids 1504 kilogrammes. Réservoir 60 litres.',
+     'Pneus 225/45 sur jantes forgées de 17 pouces. Freins Brembo, 323 à l’avant et 313 à l’arrière, en millimètres. Diamètre de braquage 11,4 mètres.',
+     'La physique et l’apparence sont des approximations. Le jeu limite la vitesse à 250 kilomètres heure. L’enregistrement du moteur WRX STI est adapté ; l’année du modèle enregistré n’est pas confirmée.'
+    ]
+   },
+   es: {
+    drivetrainSpeech: 'tracción total.',
+    specs: [
+     'Subaru Impreza WRX STi. Berlina deportiva de cuatro puertas, versión canadiense de 2005. Carrocería azul, radios dorados, una toma de aire en el capó y un alerón trasero alto.',
+     'Delante lleva un bóxer de cuatro cilindros y 2,5 litros con 16 válvulas, turbocompresor e intercooler. 300 caballos estadounidenses, unos 304 métricos, a 6000 revoluciones. Par de unos 407 newton metro a 4000.',
+     'Tracción total permanente, diferencial central ajustable y cambio manual de seis marchas. Relación final 3,9. En el juego puedes activar el cambio automático.',
+     'Longitud 4415, anchura sin retrovisores 1740, altura 1430 y batalla 2540 milímetros. Peso 1504 kilos. Depósito de 60 litros.',
+     'Neumáticos 225/45 en llantas forjadas de 17 pulgadas. Frenos Brembo, 323 delante y 313 detrás, en milímetros. Diámetro de giro 11,4 metros.',
+     'La física y el aspecto son aproximaciones. El juego limita la velocidad a 250 kilómetros por hora. La grabación del motor WRX STI está adaptada; no está confirmado el año del modelo del coche grabado.'
     ]
    }
   }

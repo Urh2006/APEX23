@@ -96,7 +96,7 @@ for (const f of srcFiles) {
 const sample = {n: 3, i: 2, v: 40, rank: 2, total: 4, lap: 2, laps: 3, d: 1.4, digits: 1, speed: 85, gear: 3, word: 'X', key: 'P', gas: 'G', reverse: 'V', traffic: 'T', repair: 'P',
  house: 'H', song: 'N', quieter: ',', louder: '.', time: '1:02.000', best: '1:00.000', max: 120, hits: 1, damage: 12, penalty: 3, corner: 'C', car: 'Car', weather: 'Dry', driver: 'D',
  mode: 'M', track: 'T', surface: 'asfalt', left: 'a', right: 'b', name: 'N', text: 'tx', where: 'w', balance: 1200, wins: 2, power: 560, top: 210, num: '23', paint: 'p', id: 'pad',
- state: 'On', list: 'NVDA', voice: 'Hazel', version: 'Demo', stage: 'S', hint: 'H', action: 'A', drivetrain: 'awd', award: 500, shift: 'S.', steer: 'st', brake: 'br'}
+ state: 'On', list: 'NVDA', voice: 'Hazel', version: 'Demo', stage: 'S', hint: 'H', action: 'A', drivetrain: 'awd', award: 500, shift: 'S.', steer: 'st', brake: 'br', above: 'Q'}
 for (const lang of LANGUAGES) {
  setLanguage(lang.id)
  for (const k of keys) {
@@ -135,11 +135,40 @@ assert.equal(t('setup.startHint', {gas: t('key.ArrowUp'), reverse: 'V'}), 'Hold 
 assert.equal(t('call.right'), 'Now right.')
 assert.equal(t('unit.px', {n: 1}), '1 pixel')
 assert.equal(t('missing.key'), 'missing.key')
+assert.equal(t('keys.detail', {key: 'Y', above: 'A'}), 'Enter starts changing a key. Y is physically below A.')
+// German, Italian, French and Spanish: plural forms (French singular below two, Spanish plural after decimals),
+// separators, the "many" form for millions and the co-driver's direction calls.
+const exact = {
+ de: [['unit.metres', {n: 1}, '1 Meter'], ['unit.seconds', {n: 1}, '1 Sekunde'], ['unit.seconds', {n: 12.345, digits: 2}, '12,35 Sekunden'],
+  ['race.offsetLeft', {d: 1.4, digits: 1}, '1,4 Meter links der Mitte.'], ['race.serviceLeft', {n: 1}, 'Noch eine Sekunde Service.'],
+  ['race.serviceLeft', {n: 8}, 'Noch 8 Sekunden Service.'], ['career.detail', {balance: 12000, wins: 1}, 'Guthaben 12.000 Punkte. Siege 1.'],
+  ['setup.startHint', {gas: 'Pfeil nach oben', reverse: 'V'}, 'Halte für Gas die Taste Pfeil nach oben. Um aus dem Stand rückwärts zu fahren, halte die Taste V.'],
+  ['call.right', {}, 'Jetzt rechts.'], ['call.left', {}, 'Jetzt links.'], ['history.count', {n: 7}, 'Letzte 7 Fahrten.']],
+ it: [['unit.metres', {n: 1}, '1 metro'], ['unit.metres', {n: 5}, '5 metri'], ['unit.metres', {n: 1000000}, '1.000.000 di metri'],
+  ['race.offsetLeft', {d: 1, digits: 1}, '1,0 metri a sinistra del centro.'], ['race.serviceLeft', {n: 1}, 'Manca un secondo alla fine dell’assistenza.'],
+  ['career.detail', {balance: 12000, wins: 1}, 'Saldo 12.000 punti. Vittorie 1.'], ['call.right', {}, 'Ora destra.'], ['call.out', {}, 'Raddrizza.']],
+ fr: [['unit.metres', {n: 1}, '1 mètre'], ['unit.metres', {n: 5}, '5 mètres'], ['unit.metres', {n: 1000000}, '1\u202f000\u202f000 de mètres'],
+  ['race.offsetLeft', {d: 1.4, digits: 1}, '1,4 mètre à gauche du centre.'], ['unit.seconds', {n: 12.345, digits: 2}, '12,35 secondes'],
+  ['career.detail', {balance: 12000, wins: 1}, 'Solde 12\u202f000 points. Victoires 1.'], ['call.right', {}, 'Maintenant à droite.'], ['history.count', {n: 7}, '7 dernières courses.']],
+ es: [['unit.metres', {n: 1}, '1 metro'], ['race.offsetLeft', {d: 1, digits: 1}, '1,0 metros a la izquierda del centro.'],
+  ['race.offsetLeft', {d: 1.4, digits: 1}, '1,4 metros a la izquierda del centro.'], ['unit.metres', {n: 1000000}, '1.000.000 de metros'],
+  ['career.detail', {balance: 12000, wins: 1}, 'Saldo 12.000 puntos. Victorias 1.'], ['race.serviceLeft', {n: 8}, 'Quedan 8 segundos de asistencia.'],
+  ['call.right', {}, 'Ahora derecha.'], ['call.lift', {}, 'Suelta gas.']]
+}
+for (const [id, cases] of Object.entries(exact)) {
+ setLanguage(id)
+ for (const [k, p, want] of cases) assert.equal(t(k, p), want, `${id}.${k}`)
+}
+setLanguage('en')
 
 // 5. Language detection and validation.
 assert.equal(detectLanguage(['sl-SI', 'en-US']), 'sl')
-assert.equal(detectLanguage(['de-DE', 'en-GB']), 'en')
-assert.equal(detectLanguage(['fr-FR']), 'en')
+assert.equal(detectLanguage(['de-DE', 'en-GB']), 'de')
+assert.equal(detectLanguage(['de-AT']), 'de')
+assert.equal(detectLanguage(['it-IT']), 'it')
+assert.equal(detectLanguage(['fr-CA']), 'fr')
+assert.equal(detectLanguage(['es-MX']), 'es')
+assert.equal(detectLanguage(['hr-HR', 'pl-PL']), 'en', 'languages without a catalog yet fall back to English')
 assert.equal(detectLanguage([]), 'en')
 assert.ok(isLanguage('en') && !isLanguage('xx') && !isLanguage(undefined))
 
@@ -158,9 +187,14 @@ assert.equal(describeCars(me, ai, false), 'Nika spredaj desno, 12 metrov.')
 assert.equal(nearby(me, ai, false)[0].where, 'aheadRight')
 for (const v of vehicles) {
  assert.deepEqual(vehicleText(v, 'specs', 'sl'), v.specs)
- assert.equal(vehicleText(v, 'specs', 'en').length, v.specs.length, v.id)
- assert.ok(!/[čšž]/.test(vehicleText(v, 'specs', 'en').join(' ') + vehicleText(v, 'drivetrainSpeech', 'en')), v.id)
- assert.deepEqual(vehicleText(v, 'specs', 'de'), v.specs, 'missing language falls back to the source')
+ for (const lang of LANGUAGES.filter(l => l.id !== SOURCE_LANGUAGE)) {
+  // Every catalog language has its own vehicle text: same number of lines, no Slovenian left, no copy of English.
+  assert.ok(v.text?.[lang.id], `${v.id}: no ${lang.id} text`)
+  assert.equal(vehicleText(v, 'specs', lang.id).length, v.specs.length, `${v.id} ${lang.id}`)
+  assert.ok(!/[čšž]/.test(vehicleText(v, 'specs', lang.id).join(' ') + vehicleText(v, 'drivetrainSpeech', lang.id)), `${v.id} ${lang.id}`)
+  if (lang.id !== 'en') assert.notDeepEqual(vehicleText(v, 'specs', lang.id), vehicleText(v, 'specs', 'en'), `${v.id} ${lang.id}`)
+ }
+ assert.deepEqual(vehicleText(v, 'specs', 'hr'), v.specs, 'missing language falls back to the source')
 }
 
 // 7. Saved results are rendered in the current language.
@@ -185,6 +219,30 @@ assert.deepEqual(r.lines, [
  'In corner Devil’s Elbow you were 0.40 seconds above the recommended speed. Brake earlier next time.',
  'Ferrari 458 Italia. Rain. Automatic shifting. Steering manual with guided arrows. Braking manual.'])
 assert.equal(driverText({automatic: false, autoSteer: true, autoBrake: true}), 'Manual shifting. Steering automatic. Braking assisted.')
+const summaries = {
+ de: ['Karriere. Lydden Hill. Platz 2 von 4. 1:42.100', 'Beste Runde 33,46 Sekunden. Höchstgeschwindigkeit 131 Kilometer pro Stunde.',
+  'Ferrari 458 Italia. Regen. Automatisches Schalten. Lenken manuell mit geführten Pfeilen. Bremsen manuell.'],
+ it: ['Carriera. Lydden Hill. Posizione 2 su 4. 1:42.100', 'Giro migliore 33,46 secondi. Velocità massima 131 chilometri orari.',
+  'Ferrari 458 Italia. Pioggia. Cambio automatico. Sterzo manuale con frecce guidate. Frenata manuale.'],
+ fr: ['Carrière. Lydden Hill. Position 2 sur 4. 1:42.100', 'Meilleur tour 33,46 secondes. Vitesse maximale 131 kilomètres heure.',
+  'Ferrari 458 Italia. Pluie. Passage automatique des rapports. Direction manuelle avec flèches guidées. Freinage manuel.'],
+ es: ['Carrera deportiva. Lydden Hill. Posición 2 de 4. 1:42.100', 'Mejor vuelta 33,46 segundos. Velocidad máxima 131 kilómetros por hora.',
+  'Ferrari 458 Italia. Lluvia. Cambio de marchas automático. Dirección manual con flechas guiadas. Frenada manual.']
+}
+for (const [id, [head, best, driver]] of Object.entries(summaries)) {
+ setLanguage(id)
+ r = resultText(data)
+ assert.equal(r.head, head, id)
+ assert.equal(r.lines.length, 7, id)
+ assert.equal(r.lines[2], best, id)
+ assert.equal(r.lines[6], driver, id)
+ assert.ok(r.lines[5].includes('Devil’s Elbow') && r.lines[5].includes('0,40'), id)
+}
+setLanguage('de')
+assert.equal(describeCars(me, ai, false), 'Nika vorne rechts, 12 Meter.')
+setLanguage('fr')
+assert.equal(describeCars(me, [{s: 100.5, d: -2, v: 20}], true), 'Adversaire à votre gauche, 2 mètres.')
+setLanguage('en')
 assert.throws(() => resultText({v: 99}))
 // A damaged entry throws, so the stored text is shown instead of key names.
 assert.throws(() => resultText({v: RESULT_VERSION, mode: 1, track: 0}))

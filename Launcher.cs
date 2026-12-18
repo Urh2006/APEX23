@@ -31,20 +31,33 @@ internal static class Launcher {
     const string Title = "APEX 23";
     const string Repo = "Urh2006/APEX23";
     const long MaxBytes = 512L * 1024 * 1024;
-    // The launcher runs before the game: Slovenian when Windows is Slovenian or a Slovenian keyboard is installed, else English.
-    internal static readonly bool Slovenian = DetectSlovenian();
+    // The launcher runs before the game. Slovenian when Windows is Slovenian or a Slovenian keyboard is installed,
+    // else the Windows display language when the launcher has its text (German, Italian, French, Spanish), else English.
+    internal static readonly string Language = DetectLanguage();
+    internal static readonly bool Slovenian = Language == "sl";
     // The low word of a keyboard layout handle is its language id; 0x24 is the primary language id of Slovenian.
     // Reading the handle avoids InputLanguage.Culture, which throws for layouts without a culture.
     internal static bool IsSlovenian(string uiLanguage, IEnumerable<long> keyboardLayouts) {
         return uiLanguage == "sl" || (keyboardLayouts ?? Enumerable.Empty<long>()).Any(h => (h & 0x3FF) == 0x24);
     }
-    static bool DetectSlovenian() {
+    internal static string PickLanguage(string uiLanguage, IEnumerable<long> keyboardLayouts) {
+        if (IsSlovenian(uiLanguage, keyboardLayouts)) return "sl";
+        return uiLanguage != null && LauncherText.Table.ContainsKey(uiLanguage) ? uiLanguage : "en";
+    }
+    static string DetectLanguage() {
         string ui = "";
         try { ui = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; } catch { }
-        try { return IsSlovenian(ui, InputLanguage.InstalledInputLanguages.Cast<InputLanguage>().Select(l => l.Handle.ToInt64()).ToList()); }
-        catch { return ui == "sl"; }
+        try { return PickLanguage(ui, InputLanguage.InstalledInputLanguages.Cast<InputLanguage>().Select(l => l.Handle.ToInt64()).ToList()); }
+        catch { return PickLanguage(ui, null); }
     }
-    internal static string L(string sl, string en) { return Slovenian ? sl : en; }
+    internal static string L(string sl, string en) { return Text(Language, sl, en); }
+    // The English text is the key; a missing translation falls back to English.
+    internal static string Text(string language, string sl, string en) {
+        if (language == "sl") return sl;
+        Dictionary<string, string> table;
+        string text;
+        return LauncherText.Table.TryGetValue(language ?? "", out table) && table.TryGetValue(en, out text) ? text : en;
+    }
     internal static readonly string[] Required = {
         "Apex23.exe", "VERSION", "src/index.html", "Microsoft.Web.WebView2.Core.dll",
         "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll", "nvdaControllerClient.dll"
@@ -354,4 +367,114 @@ internal static class Launcher {
             }
         }
     }
+}
+
+// Launcher messages in German, Italian, French and Spanish, keyed by the English text passed to Launcher.L.
+internal static class LauncherText {
+    internal static readonly Dictionary<string, Dictionary<string, string>> Table = new Dictionary<string, Dictionary<string, string>> {
+        { "de", new Dictionary<string, string> {
+            { "Invalid version.", "Ungültige Version." },
+            { "Missing ", "Es fehlt " },
+            { "Invalid package.", "Ungültiges Paket." },
+            { "Redirect not allowed.", "Umleitung nicht erlaubt." },
+            { "The download took too long or was larger than expected.", "Der Download hat zu lange gedauert oder war größer als erwartet." },
+            { "Invalid path.", "Ungültiger Pfad." },
+            { "Contents do not match.", "Der Inhalt stimmt nicht überein." },
+            { "Wrong package contents.", "Falscher Paketinhalt." },
+            { "The package checksum is wrong.", "Die Prüfsumme des Pakets ist falsch." },
+            { "Files in Game or Previous were changed. Save your changes and extract the complete ZIP into an empty folder.", "Dateien in Game oder Previous wurden geändert. Sichere deine Änderungen und entpacke das vollständige ZIP in einen leeren Ordner." },
+            { "The game closed unexpectedly after the update. Restore the previous version?", "Das Spiel wurde nach dem Update unerwartet beendet. Vorherige Version wiederherstellen?" },
+            { "The previous version was restored.", "Die vorherige Version wurde wiederhergestellt." },
+            { "The game closed unexpectedly. If there is a Previous folder, you can run Apex23.exe from it.", "Das Spiel wurde unerwartet beendet. Wenn es einen Ordner Previous gibt, kannst du Apex23.exe darin starten." },
+            { "APEX 23 {0} is available. Download and install the update from GitHub ({1} MB)? If you choose No, version {2} will start.", "APEX 23 {0} ist verfügbar. Update von GitHub herunterladen und installieren ({1} MB)? Wenn du Nein wählst, startet Version {2}." },
+            { "Downloading update …", "Update wird heruntergeladen …" },
+            { "Update download", "Update-Download" },
+            { "Cancel", "Abbrechen" },
+            { "Cancelling …", "Wird abgebrochen …" },
+            { "Checking files …", "Dateien werden geprüft …" },
+            { "Downloaded ", "Heruntergeladen " },
+            { "APEX 23 is already running.", "APEX 23 läuft bereits." },
+            { " Starting the installed game.", " Das installierte Spiel wird gestartet." },
+            { "The update failed. Check the connection, free space and write permissions. Starting the installed game.", "Das Update ist fehlgeschlagen. Prüfe Verbindung, freien Speicher und Schreibrechte. Das installierte Spiel wird gestartet." },
+            { "The game cannot start. Extract the complete ZIP package into its own folder.\n", "Das Spiel kann nicht starten. Entpacke das vollständige ZIP-Paket in einen eigenen Ordner.\n" }
+        } },
+        { "it", new Dictionary<string, string> {
+            { "Invalid version.", "Versione non valida." },
+            { "Missing ", "Manca " },
+            { "Invalid package.", "Pacchetto non valido." },
+            { "Redirect not allowed.", "Reindirizzamento non consentito." },
+            { "The download took too long or was larger than expected.", "Il download è durato troppo o era più grande del previsto." },
+            { "Invalid path.", "Percorso non valido." },
+            { "Contents do not match.", "Il contenuto non corrisponde." },
+            { "Wrong package contents.", "Contenuto del pacchetto errato." },
+            { "The package checksum is wrong.", "Il checksum del pacchetto è errato." },
+            { "Files in Game or Previous were changed. Save your changes and extract the complete ZIP into an empty folder.", "I file in Game o Previous sono stati modificati. Salva le tue modifiche ed estrai lo ZIP completo in una cartella vuota." },
+            { "The game closed unexpectedly after the update. Restore the previous version?", "Il gioco si è chiuso inaspettatamente dopo l’aggiornamento. Ripristinare la versione precedente?" },
+            { "The previous version was restored.", "La versione precedente è stata ripristinata." },
+            { "The game closed unexpectedly. If there is a Previous folder, you can run Apex23.exe from it.", "Il gioco si è chiuso inaspettatamente. Se esiste una cartella Previous, puoi avviare Apex23.exe da lì." },
+            { "APEX 23 {0} is available. Download and install the update from GitHub ({1} MB)? If you choose No, version {2} will start.", "È disponibile APEX 23 {0}. Scaricare e installare l’aggiornamento da GitHub ({1} MB)? Se scegli No, verrà avviata la versione {2}." },
+            { "Downloading update …", "Download dell’aggiornamento …" },
+            { "Update download", "Download dell’aggiornamento" },
+            { "Cancel", "Annulla" },
+            { "Cancelling …", "Annullamento …" },
+            { "Checking files …", "Controllo dei file …" },
+            { "Downloaded ", "Scaricato " },
+            { "APEX 23 is already running.", "APEX 23 è già in esecuzione." },
+            { " Starting the installed game.", " Avvio il gioco installato." },
+            { "The update failed. Check the connection, free space and write permissions. Starting the installed game.", "L’aggiornamento non è riuscito. Controlla la connessione, lo spazio libero e i permessi di scrittura. Avvio il gioco installato." },
+            { "The game cannot start. Extract the complete ZIP package into its own folder.\n", "Il gioco non può avviarsi. Estrai il pacchetto ZIP completo in una cartella dedicata.\n" }
+        } },
+        { "fr", new Dictionary<string, string> {
+            { "Invalid version.", "Version non valide." },
+            { "Missing ", "Fichier manquant : " },
+            { "Invalid package.", "Paquet non valide." },
+            { "Redirect not allowed.", "Redirection non autorisée." },
+            { "The download took too long or was larger than expected.", "Le téléchargement a pris trop de temps ou était plus volumineux que prévu." },
+            { "Invalid path.", "Chemin non valide." },
+            { "Contents do not match.", "Le contenu ne correspond pas." },
+            { "Wrong package contents.", "Contenu du paquet incorrect." },
+            { "The package checksum is wrong.", "La somme de contrôle du paquet est incorrecte." },
+            { "Files in Game or Previous were changed. Save your changes and extract the complete ZIP into an empty folder.", "Des fichiers de Game ou Previous ont été modifiés. Sauvegardez vos modifications et extrayez le ZIP complet dans un dossier vide." },
+            { "The game closed unexpectedly after the update. Restore the previous version?", "Le jeu s’est fermé de manière inattendue après la mise à jour. Restaurer la version précédente ?" },
+            { "The previous version was restored.", "La version précédente a été restaurée." },
+            { "The game closed unexpectedly. If there is a Previous folder, you can run Apex23.exe from it.", "Le jeu s’est fermé de manière inattendue. S’il existe un dossier Previous, vous pouvez y lancer Apex23.exe." },
+            { "APEX 23 {0} is available. Download and install the update from GitHub ({1} MB)? If you choose No, version {2} will start.", "APEX 23 {0} est disponible. Télécharger et installer la mise à jour depuis GitHub ({1} Mo) ? Si vous choisissez Non, la version {2} démarrera." },
+            { "Downloading update …", "Téléchargement de la mise à jour …" },
+            { "Update download", "Téléchargement de la mise à jour" },
+            { "Cancel", "Annuler" },
+            { "Cancelling …", "Annulation …" },
+            { "Checking files …", "Vérification des fichiers …" },
+            { "Downloaded ", "Téléchargé " },
+            { "APEX 23 is already running.", "APEX 23 est déjà en cours d’exécution." },
+            { " Starting the installed game.", " Lancement du jeu installé." },
+            { "The update failed. Check the connection, free space and write permissions. Starting the installed game.", "La mise à jour a échoué. Vérifiez la connexion, l’espace libre et les droits d’écriture. Lancement du jeu installé." },
+            { "The game cannot start. Extract the complete ZIP package into its own folder.\n", "Le jeu ne peut pas démarrer. Extrayez le paquet ZIP complet dans son propre dossier.\n" }
+        } },
+        { "es", new Dictionary<string, string> {
+            { "Invalid version.", "Versión no válida." },
+            { "Missing ", "Falta " },
+            { "Invalid package.", "Paquete no válido." },
+            { "Redirect not allowed.", "Redirección no permitida." },
+            { "The download took too long or was larger than expected.", "La descarga tardó demasiado o era más grande de lo esperado." },
+            { "Invalid path.", "Ruta no válida." },
+            { "Contents do not match.", "El contenido no coincide." },
+            { "Wrong package contents.", "Contenido del paquete incorrecto." },
+            { "The package checksum is wrong.", "La suma de comprobación del paquete es incorrecta." },
+            { "Files in Game or Previous were changed. Save your changes and extract the complete ZIP into an empty folder.", "Se han modificado archivos en Game o Previous. Guarda tus cambios y extrae el ZIP completo en una carpeta vacía." },
+            { "The game closed unexpectedly after the update. Restore the previous version?", "El juego se cerró inesperadamente tras la actualización. ¿Restaurar la versión anterior?" },
+            { "The previous version was restored.", "Se ha restaurado la versión anterior." },
+            { "The game closed unexpectedly. If there is a Previous folder, you can run Apex23.exe from it.", "El juego se cerró inesperadamente. Si existe una carpeta Previous, puedes ejecutar Apex23.exe desde ella." },
+            { "APEX 23 {0} is available. Download and install the update from GitHub ({1} MB)? If you choose No, version {2} will start.", "APEX 23 {0} está disponible. ¿Descargar e instalar la actualización desde GitHub ({1} MB)? Si eliges No, se iniciará la versión {2}." },
+            { "Downloading update …", "Descargando la actualización …" },
+            { "Update download", "Descarga de la actualización" },
+            { "Cancel", "Cancelar" },
+            { "Cancelling …", "Cancelando …" },
+            { "Checking files …", "Comprobando archivos …" },
+            { "Downloaded ", "Descargado " },
+            { "APEX 23 is already running.", "APEX 23 ya se está ejecutando." },
+            { " Starting the installed game.", " Iniciando el juego instalado." },
+            { "The update failed. Check the connection, free space and write permissions. Starting the installed game.", "La actualización ha fallado. Comprueba la conexión, el espacio libre y los permisos de escritura. Iniciando el juego instalado." },
+            { "The game cannot start. Extract the complete ZIP package into its own folder.\n", "El juego no puede iniciarse. Extrae el paquete ZIP completo en su propia carpeta.\n" }
+        } }
+    };
 }

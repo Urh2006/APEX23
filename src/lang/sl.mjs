@@ -473,7 +473,7 @@ export default {
 
  'keys.title': 'Upravljanje',
  'keys.capturing': 'Pritisni želeno tipko. Escape prekliče.',
- 'keys.detail': 'Enter začne spremembo tipke. {key} je fizično pod A.',
+ 'keys.detail': 'Enter začne spremembo tipke. {key} je fizično pod {above}.',
  'keys.press': 'Pritisni tipko za {action}. Escape prekliče.',
  'keys.hint': 'Enter za spremembo tipke.',
  'keys.defaults': 'Privzete tipke',

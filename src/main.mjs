@@ -9,7 +9,7 @@ import {t,list,LANGUAGES,setLanguage,getLanguage,detectLanguage} from './i18n.mj
 import {resultData,resultText,driverText} from './results.mjs'
 const $=s=>document.getElementById(s)
 const key=STORAGE_KEY
-const GAME_VERSION='Demo 0.8.0'
+const GAME_VERSION='Demo 0.9.0'
 const profileName=i=>i>=0&&i<3?t('profile.'+i):''
 const presets=[
  {speak:true,navigator:true,coach:true,traffic:true,exitCue:0,sayGround:true,guide:true,edge:true,size:100,hud:100,theme:0,edges:false,line:false,outline:false,dim:false,still:false,glare:true,shake:true,less:false,solid:false,bold:false,stroke:2},
@@ -52,6 +52,7 @@ let current='welcome',cursor=0,rows=[],stack=[],race=null,result=null,paused=fal
 let feed=-1,pad=null,oldButtons=[],duelStatus='',peerBusy=false
 let renderRequired=true
 // Letter keys follow the active keyboard layout when Windows reports it (QWERTZ puts Y on KeyZ).
+// Without a reported layout, Slovenian and German assume their usual QWERTZ keyboard.
 let layout=null
 const readLayout=()=>Promise.resolve(navigator.keyboard?.getLayoutMap?.()).then(m=>{if(m)layout=m}).catch(()=>{})
 const layoutReady=readLayout()
@@ -66,7 +67,7 @@ const keyName=k=>{
  const named=t('key.'+k);if(named!=='key.'+k)return named
  if(/^Numpad\d$/.test(k))return t('key.numpad',{n:k.slice(6)})
  if(local&&/^Key|^Digit/.test(k))return local.toLocaleUpperCase(getLanguage())
- if(!layout&&getLanguage()==='sl'&&(k==='KeyZ'||k==='KeyY'))return k==='KeyZ'?'Y':'Z'
+ if(!layout&&(getLanguage()==='sl'||getLanguage()==='de')&&(k==='KeyZ'||k==='KeyY'))return k==='KeyZ'?'Y':'Z'
  return k.replace(/^Key|^Digit/,'')
 }
 const bound=id=>keyName(c.bindings[id])
@@ -348,7 +349,7 @@ function createMenu(){
    toggle(t('video.glare'),'glare'),toggle(t('video.less'),'less'),toggle(t('video.eco'),'eco',t('video.ecoHint')),
    act(t('video.fullscreen'),()=>post('screen'),t('video.fullscreenHint')),note(t('video.blur')),back_];break
  case 'keys':
-  title=t('keys.title');detail=capturing?t('keys.capturing'):t('keys.detail',{key:keyName('KeyZ')})
+  title=t('keys.title');detail=capturing?t('keys.capturing'):t('keys.detail',{key:keyName('KeyZ'),above:keyName('KeyA')})
   rows=binds.map(([id])=>act(actionName(id),()=>{capturing=id;refresh();speak(t('keys.press',{action:actionName(id)}))},t('keys.hint'),bound(id)))
   rows.push(act(t('keys.defaults'),()=>{c.bindings={...basic};save();refresh();toast(t('keys.restored'))}),back_);break
  case 'controller':
