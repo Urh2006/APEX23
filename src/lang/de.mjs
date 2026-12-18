@@ -508,7 +508,7 @@ export default {
 
  'help.title': 'Hilfe',
  'help.detail': 'Wähle eine Zeile mit den Pfeiltasten. Bild auf und Bild ab blättern im Text.',
- 'help.0': 'In Menüs wählst du mit Pfeil nach oben und unten. Links und rechts ändern einen Wert. Eingabe bestätigt. Während der Fahrt pausiert Escape.',
+ 'help.0': 'In Menüs wählst du mit den Pfeiltasten nach oben und unten. Links und rechts ändern einen Wert. Eingabe bestätigt. Während der Fahrt pausiert Escape.',
  'help.1': 'Ein hoher Ton zeigt die Fahrtrichtung. Ein tiefes Summen markiert einen gefährlichen Rand. Hörst du links einen hohen Ton, lenke nach links. Ein tiefer links bedeutet: nach rechts korrigieren.',
  'help.2': 'F10 öffnet vor der Fahrt die Wahl von Strecke und Auto. Bei manuellem Lenken mit geführten Pfeilen halte beim Wort Jetzt die angesagte Richtung bis zum Ruf Geradeaus. Ohne geführte Pfeile verwende kurze Tastendrücke.',
  'help.3': 'Geradeaus bedeutet, dass die Kurve endet. Zwei steigende Töne in der Mitte markieren das Ende der Kurve. Mit F9 kannst du dir jedes akustische Signal anhören.',

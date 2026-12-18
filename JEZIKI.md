@@ -101,7 +101,7 @@ Za vsak jezik preveri:
 Odprta vprašanja za naslednje pakete:
 
 - Srbščina: odloči med latinico in cirilico ter preveri, kateri glas Windows je na voljo.
-- Hrvaščina: slovenska in hrvaška tipkovnica imata enako razporeditev, zato prvi zagon na hrvaški tipkovnici zdaj izbere slovenščino. Ob dodajanju hrvaščine naj odloča jezik Windows.
+- Hrvaščina: slovenska in hrvaška tipkovnica imata enako razporeditev, zato prvi zagon na hrvaški tipkovnici zdaj izbere slovenščino, ne glede na jezik Windows (tudi nemški, italijanski, francoski ali španski). Zaganjalnik gleda samo nameščeno slovensko tipkovnico, zato sta lahko ob prvem zagonu na hrvaški tipkovnici jezika zaganjalnika in igre različna; jezik se zamenja v nastavitvah. Ob dodajanju hrvaščine naj odloča jezik Windows.
 - Portugalščina: izberi evropsko ali brazilsko različico za besedilo in glas.
 - AZERTY: od 0.9.0 `keys.detail` poleg tipke za prestavo dol pove še ime tipke nad njo (`{above}`, fizična tipka KeyA). Pravilno je, kadar WebView2 sporoči razporeditev (`getLayoutMap`). Brez nje francoščina privzame QWERTY, imena črk so takrat pri AZERTY napačna, ločila AZERTY na tipkah Comma in Period pa še nimajo imen.
 - Brez sporočene razporeditve tipkovnice slovenščina in nemščina privzameta QWERTZ (Y in Z zamenjana), drugi jeziki QWERTY.
