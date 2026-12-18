@@ -23,7 +23,7 @@ Najprej uvedimo preverjanje tipov z JSDoc in TypeScriptom za definicije vozil, s
 
 ## Sledenje funkcijam
 
-Zunanji zaganjalnik je od 0.8.0 dvojezičen, igra pa za jezike brez glasu gostitelja izbere glas Windows sama (glej [JEZIKI.md](JEZIKI.md)). Pred dodajanjem novih jezikov preveri razpoložljivost glasov Windows zanje. Pri rasti garaže pred mejo 512 MiB za ZIP loči pakete vozil od osnovne igre, dodaj preverjanje njihove celovitosti in prenos le potrebnih sprememb.
+Zunanji zaganjalnik in igra sta od 0.9.0 v šestih jezikih, igra pa za jezike brez glasu gostitelja izbere glas Windows sama (glej [JEZIKI.md](JEZIKI.md)). Pred dodajanjem novih jezikov preveri razpoložljivost glasov Windows zanje. Pri rasti garaže pred mejo 512 MiB za ZIP loči pakete vozil od osnovne igre, dodaj preverjanje njihove celovitosti in prenos le potrebnih sprememb.
 
 Pred vsako tematsko enoto dopolni preglednico funkcij po posameznih uporabniških opravilih iz [vodiča Top Speed](https://github.com/diamondStar35/top_speed/blob/main/docs/en/game-guide.md), [opisa Forza Motorsport](https://forza.net/motorsport) in [vodiča po dostopnosti](https://support.forza.net/hc/en-us/articles/46524064744851-Forza-Motorsport-Accessibility-Support). Za vsako zabeleži stanje v APEX 23, lastno izvedbo, razlike in preizkus. Pregled po sklopih še ne potrjuje popolne pokritosti. Mehanike prilagodi APEX 23 z lastno kodo, zvoki, modeli, besedilom in uporabniškim vmesnikom.
 

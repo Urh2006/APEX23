@@ -473,7 +473,7 @@ export default {
 
  'keys.title': 'Controls',
  'keys.capturing': 'Press the key you want. Escape cancels.',
- 'keys.detail': 'Enter starts changing a key. {key} is physically below A.',
+ 'keys.detail': 'Enter starts changing a key. {key} is physically below {above}.',
  'keys.press': 'Press the key for {action}. Escape cancels.',
  'keys.hint': 'Enter to change the key.',
  'keys.defaults': 'Default keys',

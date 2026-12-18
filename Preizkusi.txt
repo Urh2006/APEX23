@@ -1,3 +1,19 @@
+APEX 23 — preizkusi različice 0.9.0 za Windows, 18. december 2026
+
+Jeziki
+
+Samodejni preizkus jezikov preveri 678 ključev v šestih jezikih: slovenščini, angleščini, nemščini, italijanščini, francoščini in španščini. Ključi, mesta za vrednosti in množinske oblike se ujemajo z izvorom, vsaka jezikovna oblika iz Intl.PluralRules obstaja, vsak ključ se v vsakem jeziku izpiše brez ostankov. Za nove jezike so natančno preverjeni enote, decimalke, ločila tisočic (tudi ozki presledek v francoščini), oblika za milijone, ostanek servisa, klici sovoznika, položaji tekmecev in povzetek vožnje. Vsako vozilo ima v vsakem jeziku svoje tehnične podatke z enakim številom vrstic kot izvor. Zaznavanje jezika izbere nemščino, italijanščino, francoščino in španščino tudi za regionalne različice (de-AT, fr-CA, es-MX), jeziki brez kataloga pa angleščino. Preizkusi vozil, vožnje (45 krogov), zvočnih zank in zvočne mešanice so po spremembi uspešni.
+
+Zaganjalnik
+
+Zunanji zaganjalnik je prestal 30 preverjanj. Nova preverjanja potrjujejo izbiro jezika po jeziku Windows, prednost slovenske tipkovnice, angleščino za neznane jezike, rezervo za manjkajoč prevod ter da vsak od štirih novih jezikov prevede vseh 24 sporočil in ohrani mesta za vrednosti, presledke na robu in prelom vrstice.
+
+Brskalnik
+
+Igro sem naložil v Microsoft Edge brez glave in brez gostitelja, enkrat za vsak jezik sistema (de-DE, it-IT, fr-FR, es-ES). Prvi zagon je izbral pravi jezik, prvi meni, glavni meni in pomoč F1 so bili v tem jeziku, branje pa se je začelo v istem jeziku. Napak na strani ni bilo. Ker na računalniku ni nemškega, italijanskega, francoskega ali španskega glasu Windows, je brez gostitelja besedilo bral angleški glas, kot predvideva rezervna pot.
+
+Glasov Windows za nove jezike, branja z JAWS ali NVDA, pravega gostitelja WebView2, tipkovnice AZERTY v živo in dvoboja med dvema računalnikoma v 0.9.0 nisem preizkusil.
+
 APEX 23 — preizkusi različice 0.8.0 za Windows, 14. december 2026
 
 Jeziki

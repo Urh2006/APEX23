@@ -1,15 +1,15 @@
 # Jeziki in dostopnost
 
-Enota 4 razvojnega načrta. Različica 0.8.0 uvede jezikovno ogrodje ter popolno slovenščino in angleščino. Preostalih trinajst jezikov sledi v ločenih paketih po postopku spodaj.
+Enota 4 razvojnega načrta. Različica 0.8.0 uvede jezikovno ogrodje ter popolno slovenščino in angleščino. Različica 0.9.0 doda nemščino, italijanščino, francoščino in španščino. Preostalih devet jezikov sledi v ločenih paketih po postopku spodaj.
 
 ## Zgradba
 
-- `src/lang/sl.mjs` in `src/lang/en.mjs` sta kataloga z enakimi ključi. Slovenščina je izvorni jezik in rezerva za manjkajoči ključ.
+- `src/lang/sl.mjs`, `en.mjs`, `de.mjs`, `it.mjs`, `fr.mjs` in `es.mjs` so katalogi z enakimi ključi. Slovenščina je izvorni jezik in rezerva za manjkajoči ključ.
 - `src/i18n.mjs` izbere jezik (`detectLanguage`, `setLanguage`), oblikuje števila z `Intl.NumberFormat` in izbere množinsko obliko z `Intl.PluralRules`.
 - Besedilo uporablja `{ime}` za vrednosti in `{n|unit.metres}` za število z enoto. Množinski vnos ima ključe `one`, `two`, `few`, `other` in podobno, kot jih vrne `Intl.PluralRules` za jezik. Neobvezna oblika `decimal` velja za decimalna števila (»1,5 metra«).
 - Tehnični podatki vozil so v `src/vehicles.mjs`: slovenski izvor v `specs` in `meta.drivetrainSpeech`, prevodi v `text.<jezik>`. `validateVehicle` preveri, da se število vrstic ujema z izvorom.
 - Rezultati se shranijo kot jezikovno nevtralni podatki (`data`, `v: 1`) in se ob branju izpišejo v trenutnem jeziku. Zapis hrani tudi izpisano besedilo, da različica 0.7.0 po ročnem povratku še prikaže zgodovino.
-- Zunanji zaganjalnik (`Launcher.cs`) je slovenski, kadar je jezik vmesnika Windows slovenski ali je nameščena slovenska tipkovnica. Sicer je angleški. Igra pa ob prvem zagonu pogleda samo trenutno izbrano tipkovnico, zato sta lahko zaganjalnik in igra v različnih jezikih.
+- Zunanji zaganjalnik (`Launcher.cs`) je slovenski, kadar je jezik vmesnika Windows slovenski ali je nameščena slovenska tipkovnica. Sicer govori jezik vmesnika Windows, če ga pozna (nemščina, italijanščina, francoščina, španščina), drugače angleško. Prevodi so v `LauncherText.Table`, ključ je angleško besedilo, manjkajoč prevod pa ostane angleški. Igra pa ob prvem zagonu pogleda samo trenutno izbrano tipkovnico, zato sta lahko zaganjalnik in igra v različnih jezikih.
 
 ## Popis izgovorjenih in prikazanih dogodkov
 
@@ -37,13 +37,13 @@ Enota 4 razvojnega načrta. Različica 0.8.0 uvede jezikovno ogrodje ter popolno
 
 Zunaj katalogov so še:
 
-- tehnični podatki petih vozil v `src/vehicles.mjs` (`text.en`),
-- 24 sporočil zunanjega zaganjalnika v `Launcher.cs`, vključno s ponudbo in potekom posodobitve,
+- tehnični podatki petih vozil v `src/vehicles.mjs` (`text.en`, `text.de`, `text.it`, `text.fr`, `text.es`),
+- 24 sporočil zunanjega zaganjalnika v `Launcher.cs` v šestih jezikih, vključno s ponudbo in potekom posodobitve,
 - navodila `Navodila.txt` (slovensko) in `Instructions.txt` (angleško),
 - napisi in plakati ob progi v `src/view.mjs`, ki ostanejo del prizorišča in se ne prevajajo,
 - sporočilo prevedenega gostitelja WebView2 ob neuspelem zagonu, ki je samo slovensko, ker izvorne kode gostitelja nimamo.
 
-`i18n-test.mjs` preveri, da imata kataloga enake ključe, vrednosti in množinske oblike, da vsak ključ kdo uporablja, da v modulih igre ni ostalo slovensko besedilo, da se vsak ključ izpiše brez ostankov, ter števila, množino, decimalke, proge, tekmece in povzetke v obeh jezikih.
+`i18n-test.mjs` preveri, da imajo vsi katalogi enake ključe, vrednosti in množinske oblike, da vsak ključ kdo uporablja, da v modulih igre ni ostalo slovensko besedilo, da se vsak ključ izpiše brez ostankov, ter števila, množino, decimalke, proge, tekmece, podatke vozil in povzetke v vseh jezikih. `Checks.cs` preveri, da zaganjalnik za vsak jezik prevede vseh 24 sporočil in ohrani mesta za vrednosti.
 
 ## Govor
 
@@ -84,12 +84,12 @@ Za vsak jezik preveri:
 |---|---|---|---|---|---|---|---|---|
 | slovenščina | sl-SI | da | izvor | da | da | Microsoft Lado prek gostitelja | ni preverjeno v 0.8.0 | ni preverjeno v 0.8.0 |
 | angleščina | en-GB | da | da | da | da | Microsoft Hazel, preverjeno v Edge | ni preverjeno | ni preverjeno |
-| nemščina | de-DE | ne | ne | ne | ne | — | — | — |
-| italijanščina | it-IT | ne | ne | ne | ne | — | — | — |
+| nemščina | de-DE | da (0.9.0) | da | da | da | ni nameščen na preizkusnem računalniku | ni preverjeno | ni preverjeno |
+| italijanščina | it-IT | da (0.9.0) | da | da | da | ni nameščen na preizkusnem računalniku | ni preverjeno | ni preverjeno |
 | hrvaščina | hr-HR | ne | ne | ne | ne | — | — | — |
 | srbščina | sr-Latn-RS | ne | ne | ne | ne | — | — | — |
-| francoščina | fr-FR | ne | ne | ne | ne | — | — | — |
-| španščina | es-ES | ne | ne | ne | ne | — | — | — |
+| francoščina | fr-FR | da (0.9.0) | da | da | da | ni nameščen na preizkusnem računalniku | ni preverjeno | ni preverjeno |
+| španščina | es-ES | da (0.9.0) | da | da | da | ni nameščen na preizkusnem računalniku | ni preverjeno | ni preverjeno |
 | portugalščina | pt-PT | ne | ne | ne | ne | — | — | — |
 | poljščina | pl-PL | ne | ne | ne | ne | — | — | — |
 | češčina | cs-CZ | ne | ne | ne | ne | — | — | — |
@@ -101,9 +101,13 @@ Za vsak jezik preveri:
 Odprta vprašanja za naslednje pakete:
 
 - Srbščina: odloči med latinico in cirilico ter preveri, kateri glas Windows je na voljo.
-- Hrvaščina: slovenska in hrvaška tipkovnica imata enako razporeditev, zato prvi zagon na hrvaški tipkovnici zdaj izbere slovenščino. Ob dodajanju hrvaščine naj odloča jezik Windows.
+- Hrvaščina: slovenska in hrvaška tipkovnica imata enako razporeditev, zato prvi zagon na hrvaški tipkovnici zdaj izbere slovenščino, ne glede na jezik Windows (tudi nemški, italijanski, francoski ali španski). Zaganjalnik gleda samo nameščeno slovensko tipkovnico, zato sta lahko ob prvem zagonu na hrvaški tipkovnici jezika zaganjalnika in igre različna; jezik se zamenja v nastavitvah. Ob dodajanju hrvaščine naj odloča jezik Windows.
 - Portugalščina: izberi evropsko ali brazilsko različico za besedilo in glas.
-- Francoščina in druge razporeditve AZERTY: opis v meniju Upravljanje pravi, da je tipka za prestavo dol fizično pod A. To velja za QWERTY in QWERTZ, pri AZERTY pa ne, zato besedilo `keys.detail` prilagodi.
+- AZERTY: od 0.9.0 `keys.detail` poleg tipke za prestavo dol pove še ime tipke nad njo (`{above}`, fizična tipka KeyA). Pravilno je, kadar WebView2 sporoči razporeditev (`getLayoutMap`). Brez nje francoščina privzame QWERTY, imena črk so takrat pri AZERTY napačna, ločila AZERTY na tipkah Comma in Period pa še nimajo imen.
+- Brez sporočene razporeditve tipkovnice slovenščina in nemščina privzameta QWERTZ (Y in Z zamenjana), drugi jeziki QWERTY.
+- Ogovarjanje: nemščina, italijanščina in španščina uporabljajo tikanje kot slovenski izvor, francoščina pa vikanje, ki je v francoskih igrah in programih običajno.
+- Francoščina uporablja francosko pravilo za množino: ednina tudi pri decimalnih številih pod dve (»1,4 mètre«). Španščina ima za decimalna števila obliko `decimal` z množino (»1,0 metros«).
+- Italijanščina, francoščina in španščina imajo po CLDR tudi obliko `many` za milijone (»1.000.000 di metri«).
 
 ## Dostopnost
 
@@ -115,6 +119,8 @@ Odprta vprašanja za naslednje pakete:
 ## Znane omejitve
 
 - Rezultati iz različic pred 0.8.0 ostanejo slovenski.
+- S pravimi glasovi je treba preveriti še, kako preberejo ozki presledek v francoskih tisočicah (»12 000«) in zapis časa »1:42.100«, ki ga lahko nemški, italijanski ali španski glas prebere kot tisočice.
+- Na preizkusnem računalniku so nameščeni samo angleški in slovenski glasovi Windows. Brez gostitelja (v brskalniku) nemško, italijansko, francosko in špansko besedilo zato prebere angleški glas, v igri pa gostitelj. Pravo izgovarjavo z glasovi teh jezikov je treba še preveriti.
 - Novi zunanji zaganjalnik dobi igralec samo s celotnim ZIP-om. Samodejna posodobitev zamenja le mapo Game.
 - Sporočilo gostitelja ob neuspelem zagonu je samo slovensko.
 - Glas Windows za druge jezike ni prostorsko postavljen.

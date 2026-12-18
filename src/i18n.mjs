@@ -5,13 +5,21 @@
 // {n|key} inside a string renders the plural entry `key` with the number in param n.
 import sl from './lang/sl.mjs'
 import en from './lang/en.mjs'
+import de from './lang/de.mjs'
+import it from './lang/it.mjs'
+import fr from './lang/fr.mjs'
+import es from './lang/es.mjs'
 
 /** @typedef {{id: string, name: string, english: string, bcp: string, catalog: Record<string, any>}} Language */
 
 /** @type {readonly Language[]} */
 export const LANGUAGES = [
  {id: 'sl', name: sl['language.name'], english: 'Slovenian', bcp: 'sl-SI', catalog: sl},
- {id: 'en', name: en['language.name'], english: 'English', bcp: 'en-GB', catalog: en}
+ {id: 'en', name: en['language.name'], english: 'English', bcp: 'en-GB', catalog: en},
+ {id: 'de', name: de['language.name'], english: 'German', bcp: 'de-DE', catalog: de},
+ {id: 'it', name: it['language.name'], english: 'Italian', bcp: 'it-IT', catalog: it},
+ {id: 'fr', name: fr['language.name'], english: 'French', bcp: 'fr-FR', catalog: fr},
+ {id: 'es', name: es['language.name'], english: 'Spanish', bcp: 'es-ES', catalog: es}
 ]
 export const SOURCE_LANGUAGE = 'sl'
 const byId = new Map(LANGUAGES.map(l => [l.id, l]))

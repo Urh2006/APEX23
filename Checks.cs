@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 static class Checks {
@@ -50,6 +51,25 @@ static class Checks {
         Expect(Launcher.IsSlovenian("sl", null) && Launcher.IsSlovenian("en", new long[]{0x04090409, 0x04240424}) &&
             Launcher.IsSlovenian("de", new long[]{unchecked((long)0xF0A80424)}) && !Launcher.IsSlovenian("en", new long[]{0x04090409, 0x041A041A, 0x20000409}) &&
             !Launcher.IsSlovenian("hr", null) && !Launcher.IsSlovenian("", new long[0]), "launcher language");
+        Expect(Launcher.PickLanguage("de", null) == "de" && Launcher.PickLanguage("it", new long[0]) == "it" && Launcher.PickLanguage("fr", null) == "fr" &&
+            Launcher.PickLanguage("es", null) == "es" && Launcher.PickLanguage("de", new long[]{0x04240424}) == "sl" && Launcher.PickLanguage("hr", null) == "en" &&
+            Launcher.PickLanguage("", null) == "en" && Launcher.PickLanguage(null, null) == "en", "launcher language choice");
+        Expect(Launcher.Text("de", "Prekliči", "Cancel") == "Abbrechen" && Launcher.Text("sl", "Prekliči", "Cancel") == "Prekliči" &&
+            Launcher.Text("en", "Prekliči", "Cancel") == "Cancel" && Launcher.Text("it", "x", "No such text") == "No such text", "launcher translations");
+        // Every launcher language translates every message and keeps its format slots and edges.
+        var english = Regex.Matches(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Launcher.cs")),
+            "\\bL\\(\"(?:[^\"\\\\]|\\\\.)*\",\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\)").Cast<Match>()
+            .Select(m => Regex.Unescape(m.Groups[1].Value)).ToList();
+        Expect(english.Count == 24, "launcher message count");
+        Func<string, string> slots = x => string.Join(",", Regex.Matches(x, "\\{\\d\\}").Cast<Match>().Select(m => m.Value));
+        foreach (var table in LauncherText.Table) {
+            var bad = english.Where(en => {
+                string text;
+                return !table.Value.TryGetValue(en, out text) || text.Trim().Length == 0 || text == en || slots(en) != slots(text) ||
+                    en.StartsWith(" ") != text.StartsWith(" ") || en.EndsWith(" ") != text.EndsWith(" ") || en.EndsWith("\n") != text.EndsWith("\n");
+            }).ToList();
+            Expect(bad.Count == 0 && table.Value.Count == english.Count, "launcher " + table.Key + " translates all " + english.Count + " messages" + (bad.Count > 0 ? ": " + bad[0] : ""));
+        }
         Expect(Launcher.Select(release, first) == asset, "upgrade");
         release.assets = null;
         Expect(Launcher.Select(release, first) == null, "no assets");
