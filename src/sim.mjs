@@ -75,6 +75,14 @@ export function drive(p, u, c, rain, dt, emit) {
  let engine
  if (p.rev) {
   engine = 6.6
+ } else if (pt.kind === 'sport') {
+  // Gear speeds give the wheel force at the limiter. Cap by available
+  // power at speed and by traction at launch, including on loose surfaces.
+  const fraction = Math.max(p.rpm / maxRpm, p.gear === 1 ? .38 : .15)
+  const torqueNm = pt.peakTorqueNm * (1 - .8 * (fraction - .65) ** 2)
+  const force = torqueNm * maxRpm * Math.PI / 30 / (red / 3.6)
+  const watts = ph.power * 735.5
+  engine = Math.min(pt.maxAccelGrip * grip, Math.min(force, watts / Math.max(1, v)) * pt.efficiency / ph.mass)
  } else if (pt.kind === 'gt-na') {
   // Torque envelope, traction cap for the driven rear axle and power at the wheels.
   const rpm = p.rpm, torqueRatio = .82 + .18 * clamp(rpm / 5800) - .16 * clamp((rpm - 6100) / 2900)
@@ -137,7 +145,7 @@ export function drive(p, u, c, rain, dt, emit) {
  const ds = p.v * Math.cos(p.yaw - p.drift) * dt / Math.max(.55, 1 - p.d * r.k)
  p.s += ds; p.d += p.v * Math.sin(p.yaw - p.drift) * dt
  p.yaw = turn(p.yaw + p.spin * dt - r.k * ds)
- p.wind += v * dt / .32
+ p.wind += v * dt / (ph.wheelRadius ?? .32)
  if (Math.abs(p.d) > barrier(p.s) - 1.04) {
   const side = Math.sign(p.d)
   const hit = v * (.2 + Math.abs(Math.sin(p.yaw)))
@@ -175,7 +183,7 @@ export function bot(b, dt, rain, pace, others, i) {
  b.v = clamp(t, b.v - dt * 13, b.v + dt * clamp(295 / (b.v + 9), 3.7, 12.7) * pace)
  b.s += dt * b.v; b.gear = topGear.findIndex(k => k >= b.v * 3.9); if (b.gear < 1) b.gear = topGear.length - 1
  b.rpm = Math.min(maxRpm, 1350 + (maxRpm - 1360) * b.v * 3.6 / topGear[b.gear])
- b.wind += dt * b.v / .32; b.brake = b.v > t + 1 ? 1 : 0
+ b.wind += dt * b.v / (car.physics.wheelRadius ?? .32); b.brake = b.v > t + 1 ? 1 : 0
  b.wheel = clamp(road(b.s).k * 20, -1, 1); b.drift = b.wheel * .12; b.tyres = [surface(b.s, b.d), surface(b.s, b.d)]
 }
 

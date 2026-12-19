@@ -149,3 +149,11 @@ Priredba za APEX 23, december 2026. Mono izseki stiIdle.ogg, stiMid.ogg, stiHigh
 
 APEX 23 - Novosti 0.4.wav
 Prikaz je montaža stereo izsekov iz preskusne vožnje. Subaru WRX STI je priredba posnetka Hungarian Supercar Spotters pod CC BY 3.0, zadnji odsek pa vsebuje tudi prirejen posnetek Ferrarija 458 Italia iz Goodwooda, avtor Edvvc. Za zvočno priredbo velja CC BY-SA 3.0. Povezave do izvirnikov in licenc so navedene zgoraj.
+
+APEX 23 0.10.0 · dodatne zanke motorjev
+
+Zanke sportLow, sportMid, sportHigh, eightLow, eightTruck in eightGT so izvirna sinteza za APEX 23. Skript motor-loops.py jih ustvari iz zaporedja vžigov, šuma sesalnega sistema in resonanc izpuha. Zvočnih datotek ne bere.
+
+Pri umerjanju smo za referenco poslušali BOOM Library CARS – Everyday Cars (BMW 318i) in Cars – V8 Standard Edition (GT500). Pri štirivaljniku smo ocenili 1395, 2910 in 4290 vrtljajev na minuto ter pri V8 960 vrtljajev na minuto. V igri ni izsekov teh posnetkov.
+
+Brin S in Sava Touring si delita spodnji zanki. Kras T4, Orion GT in Iskra R uporabljajo skupni prosti tek eightLow ter obstoječo zanko gtMid in učinek zagona gtIgnition. Vsak od petih avtomobilov ima drugačen zvok pri visokih vrtljajih. Prehodi, poudarki harmonikov, jakost izpuha in omejitve vrtljajev se razlikujejo po modelu.

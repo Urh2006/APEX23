@@ -6,13 +6,19 @@ Dostopna dirkaška igra za Windows x64. Igro lahko voziš po zvoku, z grafičnim
 
 **[Prenesi različico za Windows](https://github.com/Urh2006/APEX23/releases/latest)** in med prilogami izberi ZIP, ki se začne z APEX23-Windows. Razširi ga v prazno mapo s pravico pisanja. Zaženi **Apex23.exe** v glavni mapi. Potrebuješ .NET Framework 4.8 in Microsoft Edge WebView2 Runtime. Za sistemski govor v slovenščini priporočamo glas Microsoft Lado.
 
+## Garaža v 0.10.0
+
+Med desetimi vozili je pet novih izvirnih modelov. Brin S dobiš brezplačno. V garaži lahko s točkami kariere kupiš še Kras T4 (300), Savo Touring (500), Orion GT (800) in Iskro R (1500). Enter na vozilu s ceno takoj potrdi nakup. F10 omogoča tudi naključno izbiro drugega vozila, ki ga že imaš.
+
+Za dvoboj z novimi avtomobili oba igralca potrebujeta vsaj 0.10.0. Profil se prenese iz `apex23-02` ali `apex23-01` v `apex23-03`. Povratek na prejšnjo izdajo ohrani stari profil. Napredek po povratku se z novim profilom ne združi.
+
 ## Jeziki v 0.9.0
 
 Igra je v slovenščini, angleščini, nemščini, italijanščini, francoščini in španščini, vključno s sovoznikom, tekmeci, servisom, povzetki in zunanjim zaganjalnikom. Jezik zamenjaš na vrstici Jezik / Language. Za jezik, ki ni slovenščina, igra samodejno izbere nameščen glas Windows tega jezika, v meniju Govor pa lahko izbereš drug nameščen glas. Popis vseh besedil in postopek za nove jezike sta v [JEZIKI.md](JEZIKI.md).
 
 ## Podatki vozil v 0.7.0
 
-Vseh pet vozil ima trajne identifikatorje (`peugeot-208-wrx`, `boreal-rx-4`, `vihar-rs`, `ferrari-458-italia`, `subaru-impreza-wrx-sti-2005`) in enoten preverjen register v `src/vehicles.mjs` za fiziko, mere, kamero, 3D-gradnik, zvočne sloje in tehnične podatke. Shranjeni profil iz 0.4–0.6 (`apex23-01`) se samodejno preseli v nov zapis (`apex23-02`), pri čemer se ohranijo lastništvo, barve, zgodovina, točke in tipke, stari zapis pa ostane zamrznjen za ročni povratek na prejšnjo različico. Vsako vozilo ima svojo barvo. Dvoboj zahteva različico 0.7.0 ali novejšo pri obeh igralcih, pri čemer se uskladita trajni identifikator in barva tekmeca.
+Prvotnih pet vozil ima trajne identifikatorje (`peugeot-208-wrx`, `boreal-rx-4`, `vihar-rs`, `ferrari-458-italia`, `subaru-impreza-wrx-sti-2005`) in enoten preverjen register v `src/vehicles.mjs` za fiziko, mere, kamero, 3D-gradnik, zvočne sloje in tehnične podatke. V različicah 0.7–0.9 se je profil iz 0.4–0.6 (`apex23-01`) prenesel v zapis (`apex23-02`), pri čemer se ohranijo lastništvo, barve, zgodovina, točke in tipke, stari zapis pa ostane zamrznjen za ročni povratek na prejšnjo različico. Vsako vozilo ima svojo barvo. Dvoboj s prvotnimi vozili zahteva različico 0.7.0 ali novejšo pri obeh igralcih, pri čemer se uskladita trajni identifikator in barva tekmeca.
 
 ## Zvok vozil v 0.6.0
 
@@ -38,10 +44,10 @@ Za gradnjo v Windows PowerShell potrebuješ prevajalnik C# iz .NET Framework 4.8
 - `node i18n-test.mjs` preveri vse jezikovne kataloge, uporabo vseh ključev, množino, decimalna števila, proge, tekmece, podatke vozil in povzetke vožnje v vseh jezikih. `node i18n-inventory.mjs` izpiše popis besedil.
 - `node vehicles-test.mjs` preveri trajne identifikatorje, preverjanje registra, migracijo profilov iz 0.4–0.6, lastništvo, ločene barve, zgodovino, povratek iz servisa, menjavo zvočne zanke in dvoboj med usklajenima odjemalcema.
 - `./build.ps1 -Test -Archive` preizkusi omrežno povezavo s prenosom starega paketa 0.5.0 brez namestitve.
-- `node mix-test.mjs --recordings` z nameščenim FFmpeg preveri 11 motornih zank in tri vremenske posnetke ter oceni spremembo ravni motorjev in vremena med govorom. Ocena uporablja ciljne glasnosti pred filtri, prostorsko obdelavo in kompresijo. Razumljivost govora preveri še s slušalkami v dežju s tremi tekmeci.
+- `node mix-test.mjs --recordings` z nameščenim FFmpeg preveri 17 motornih zank in tri vremenske posnetke ter oceni spremembo ravni motorjev in vremena med govorom. Ocena uporablja ciljne glasnosti pred filtri, prostorsko obdelavo in kompresijo. Razumljivost govora preveri še s slušalkami v dežju s tremi tekmeci.
 - `node loop-test.mjs --recordings` z nameščenim FFmpeg preveri stike zank motorja Subaru in spremembo povprečne ravni zvoka.
 - `./build.ps1` pripravi prenosni ZIP iz sledene vsebine in novega zaganjalnika v Launcher.cs. Pred izdajo uskladi VERSION, meni O igri, nogo in navodila. Nove datoteke najprej dodaj v Git.
-- Objavi stabilno oznako oblike v0.9.0 s priponko APEX23-Windows-0.9.0.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
+- Objavi stabilno oznako oblike v0.10.0 s priponko APEX23-Windows-0.10.0.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
 - `./build.ps1 -Test -Live` po objavi dodatno preveri prenos z GitHuba in kontrolno vsoto.
 
 [Navodila](Navodila.txt) · [Instructions](Instructions.txt) · [Jeziki](JEZIKI.md) · [Avtorji in licence posnetkov](Posnetki.txt) · [Razvojni načrt](ROADMAP.md) · [Preglednica funkcij](FEATURES.md)

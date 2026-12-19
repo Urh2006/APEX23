@@ -7,7 +7,7 @@ import {relative} from './src/traffic.mjs'
 import {newCar, vehicles} from './src/sim.mjs'
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
-for(const points of [[1500,3000,3800,5900],[1350,2650,3950,6500],[1350,2700,3250,5050]]){
+for(const {audio:{bands:points}} of vehicles){
  for(let rpm=850;rpm<=9100;rpm+=5){
   const weights=bands(rpm,...points)
   close(weights.reduce((a,w)=>a+w*w,0),1)
@@ -138,7 +138,7 @@ audio.update(false,game,garage,false,false)
 assert.equal(lifts,1)
 garage.on=false;config.cam=1
 step()
-console.log('Audio mix passed: 5 cars, full wet grid, speech, shifts, lift and Doppler')
+console.log('Audio mix passed:',vehicles.length,'cars, full wet grid, speech, shifts, lift and Doppler')
 
 // Optional signal checks use the shipped recordings. This sums independent
 // loop energies before spatialisation, EQ, speech and master compression.

@@ -13,9 +13,11 @@ import {
 } from './vehicles.mjs'
 import {isLanguage, SOURCE_LANGUAGE} from './i18n.mjs'
 
-export const STORAGE_KEY = 'apex23-02'
+// 0.7–0.9 discard unknown cars when saving. Keep their profile intact on rollback.
+export const STORAGE_KEY = 'apex23-03'
+export const PREVIOUS_STORAGE_KEY = 'apex23-02'
 export const LEGACY_STORAGE_KEY = 'apex23-01'
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 /** @returns {Record<string, number>} */
 export function defaultCarColors() {
@@ -45,6 +47,7 @@ function migrateColors(stored, legacyActiveId) {
  const hasActiveColor = typeof stored?.color === 'number' && Number.isInteger(stored.color)
 
  for (const v of vehicles) {
+  if (v.legacyIndex === undefined) continue
   const group = v.visual.legacyColorGroup
   if (activeGroup === group && hasActiveColor) {
    colors[v.id] = normalizeColor(stored.color, v.visual.defaultColor)
@@ -164,14 +167,15 @@ export function migrateProfile(stored, blank, binds, basicBindings) {
  */
 function isUsableStoredProfile(candidate, storageKey) {
  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return false
- if (storageKey === STORAGE_KEY) {
-  return candidate.schemaVersion === SCHEMA_VERSION && typeof candidate.car === 'string' && Array.isArray(candidate.owned)
+ if (storageKey !== LEGACY_STORAGE_KEY) {
+  const version = storageKey === STORAGE_KEY ? SCHEMA_VERSION : 2
+  return candidate.schemaVersion === version && typeof candidate.car === 'string' && Array.isArray(candidate.owned)
  }
  return Object.keys(candidate).length > 0
 }
 
 /**
- * Load profile from a Storage-like object (prefers valid v2, falls back to migrating v1).
+ * Load profile from a Storage-like object (newest usable profile first).
  * @param {{getItem(key: string): string | null} | null | undefined} storage
  * @param {any} blank
  * @param {readonly [string, string, string][]} binds
@@ -179,7 +183,7 @@ function isUsableStoredProfile(candidate, storageKey) {
  */
 export function loadStoredProfile(storage, blank, binds, basicBindings) {
  let parsed = {}
- for (const storageKey of [STORAGE_KEY, LEGACY_STORAGE_KEY]) {
+ for (const storageKey of [STORAGE_KEY, PREVIOUS_STORAGE_KEY, LEGACY_STORAGE_KEY]) {
   let raw = null
   try {
    raw = storage?.getItem(storageKey)

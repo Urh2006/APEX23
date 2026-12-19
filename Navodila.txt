@@ -1,5 +1,13 @@
 APEX 23 — RALLYCROSS
-Igralni demo za Windows x64, različica 0.9.0
+Igralni demo za Windows x64, različica 0.10.0
+
+NOVO V RAZLIČICI 0.10.0
+
+V garaži je deset vozil. Za prvo vožnjo z odprtim dvosedom Brin S pritisni F10, enkrat dol in s puščicama levo ali desno izberi Brin S. Je brezplačen. Predzadnja vrstica menija F10 naključno izbere drug avto, ki ga že imaš. Točk ne porabi.
+
+V garaži odpri izbiro vozil. Enter na vozilu s ceno ga takoj kupi s točkami kariere. Poltovornjak Kras T4 stane 300 točk, karavan Sava Touring 500, kupe Orion GT 800 in prototip Iskra R 1500. Escape te vrne v garažo. Na prvi vrstici z Enter zaženi motor in drži desno puščico za plin. Na vrstici Poslušaj s puščicama primerjaj kabino, motor in izpuh.
+
+Za dvoboj z novimi vozili oba posodobita igro na 0.10.0 ali novejšo. Nova različica prenese profil v apex23-03. Če se vrneš na prejšnjo različico, tam nadaljuješ s starim profilom. Napredek iz obeh različic se ne združi.
 
 NOVO V RAZLIČICI 0.9.0
 
@@ -33,7 +41,7 @@ Popravljeno je preverjanje posodobitev v sistemu Windows. Če uporabljaš preizk
 
 POSODOBITVE OD RAZLIČICE 0.5.1
 
-Razširi celoten paket APEX23-Windows-0.9.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
+Razširi celoten paket APEX23-Windows-0.10.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
 
 Datoteke igre so v mapi Game. V njej in v mapi Previous ne spreminjaj datotek in vanju ne shranjuj svojih posnetkov. Po posodobitvi lahko prejšnjo različico ročno zaženeš iz mape Previous z Apex23.exe. Pred tem zapri igro. Za posodobitev samega zunanjega zaganjalnika ali prehod z 0.4 prenesi nov celoten ZIP na https://github.com/Urh2006/APEX23/releases/latest.
 

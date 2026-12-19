@@ -1,7 +1,7 @@
 import {AudioMix,songNames,post} from './audio.mjs'
 import {Renderer} from './view.mjs'
 import {vehicles,defaultVehicleId,getVehicle,starterVehicleIds,vehicleText} from './vehicles.mjs'
-import {STORAGE_KEY,defaultCarColors,loadStoredProfile,selectVehicle,setVehicleColor,buyOrSelectVehicle} from './profile.mjs'
+import {STORAGE_KEY,PREVIOUS_STORAGE_KEY,LEGACY_STORAGE_KEY,defaultCarColors,loadStoredProfile,selectVehicle,setVehicleColor,buyOrSelectVehicle} from './profile.mjs'
 import {corners,L,clamp,courses,circuit,setCircuit} from './track.mjs'
 import {Race,dashboard,fmt,tracks,modes,camNames,stageNames,keyLabels} from './race.mjs'
 import {Link} from './peer.mjs'
@@ -9,7 +9,7 @@ import {t,list,LANGUAGES,setLanguage,getLanguage,detectLanguage} from './i18n.mj
 import {resultData,resultText,driverText} from './results.mjs'
 const $=s=>document.getElementById(s)
 const key=STORAGE_KEY
-const GAME_VERSION='Demo 0.9.0'
+const GAME_VERSION='Demo 0.10.0'
 const profileName=i=>i>=0&&i<3?t('profile.'+i):''
 const presets=[
  {speak:true,navigator:true,coach:true,traffic:true,exitCue:0,sayGround:true,guide:true,edge:true,size:100,hud:100,theme:0,edges:false,line:false,outline:false,dim:false,still:false,glare:true,shake:true,less:false,solid:false,bold:false,stroke:2},
@@ -33,7 +33,7 @@ const blank={...presets[0],lang:detectLanguage(globalThis.navigator?.languages||
 let storage=null
 try{storage=localStorage}catch{}
 let firstStart=true
-try{firstStart=!storage?.getItem(STORAGE_KEY)&&!storage?.getItem('apex23-01')}catch{}
+try{firstStart=![STORAGE_KEY,PREVIOUS_STORAGE_KEY,LEGACY_STORAGE_KEY].some(k=>storage?.getItem(k))}catch{}
 let c=loadStoredProfile(storage,blank,binds,basic)
 setLanguage(c.lang);c.lang=getLanguage()
 // Show the startup screen in the profile's language while init waits for the host, voices and keyboard.
@@ -118,7 +118,7 @@ function modify(){
 }
 const describe=i=>{
  const r=rows[i];if(!r)return ''
- return [r.label+'.',r.value?r.value+'.':'',r.adjust?t('ui.setting'):r.info?'':t('ui.button'),t('ui.position',{i:i+1,n:rows.length}),r.info?'':r.hint].filter(Boolean).join(' ')
+ return [/[.!?]$/.test(r.label)?r.label:r.label+'.',r.value?r.value+'.':'',r.adjust?t('ui.setting'):r.info?'':t('ui.button'),t('ui.position',{i:i+1,n:rows.length}),r.info?'':r.hint].filter(Boolean).join(' ')
 }
 function paint(){
  const div=$('list'),old=div.scrollTop
@@ -258,7 +258,12 @@ function createMenu(){
   title=t('menu.selection');detail=t('selection.detail')
   rows=[option(t('selection.track'),'circuit',courses.map(x=>x.name+' · '+x.desc),t('selection.trackHint'),null,()=>{setCircuit(c.circuit);c.lesson=0}),
     option(t('selection.car'),'car',c.owned.map(id=>getVehicle(id).name),t('selection.carHint'),c.owned,changeCar),
-    sub(t('menu.track'),'track'),sub(t('menu.specs'),'specs'),sub(t('menu.garage'),'garage'),back_];break
+    sub(t('menu.track'),'track'),sub(t('menu.specs'),'specs'),sub(t('menu.garage'),'garage'),
+    ...(c.owned.length>1?[act(t('selection.random'),()=>{
+     const choices=c.owned.filter(id=>id!==c.car)
+     selectVehicle(c,choices[Math.floor(Math.random()*choices.length)])
+     save();refresh();toast(t('shop.chosen',{car:getVehicle(c.car).name,balance:c.balance}))
+    })]:[]),back_];break
  case 'track':
   title=track.name;rows=[...list('track.'+circuit+'.note').map(note),note(t('track.cueNote')),back_];break
  case 'school':
