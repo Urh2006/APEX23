@@ -18,7 +18,7 @@
  * @property {number} highSpeedScale
  *
  * @typedef {Object} VehiclePowertrain
- * @property {'rallycross' | 'gt-na' | 'turbo-boxer'} kind
+ * @property {'rallycross' | 'gt-na' | 'turbo-boxer' | 'sport'} kind
  * @property {number} maxAccelGrip
  * @property {number} [peakTorqueNm]
  * @property {number} [efficiency]
@@ -34,6 +34,7 @@
  * @property {readonly number[]} ratios
  * @property {number} [mass]
  * @property {number} [wheelbase]
+ * @property {number} [wheelRadius]
  * @property {boolean} [rwd]
  * @property {boolean} [boxer]
  * @property {number} shiftTime
@@ -66,7 +67,8 @@
  * @property {number} garageEngineHeightOffset
  *
  * @typedef {Object} VehicleModel
- * @property {'rx-hatch' | 'italia-coupe' | 'impreza-sedan'} builder
+ * @property {'rx-hatch' | 'italia-coupe' | 'impreza-sedan' | 'roadster' | 'pickup' | 'estate' | 'fastback' | 'prototype'} builder
+ * @property {'rally' | 'sprint'} [aero]
  * @property {number} [roofHeight]
  * @property {number} [rimColor]
  * @property {Record<number, number>} [paletteOverrides]
@@ -164,14 +166,15 @@ export const paints = ['grafitna', 'bela', 'rdeča', 'smaragdna', 'oranžna', 'v
 
 export const VEHICLE_ID_PATTERN = /^(?=.*[a-z])[a-z0-9][a-z0-9-]{0,47}$/
 
-export const KNOWN_BUILDERS = new Set(['rx-hatch', 'italia-coupe', 'impreza-sedan'])
-export const KNOWN_POWERTRAINS = new Set(['rallycross', 'gt-na', 'turbo-boxer'])
+const sportBuilders = new Set(['roadster', 'pickup', 'estate', 'fastback', 'prototype'])
+export const KNOWN_BUILDERS = new Set(['rx-hatch', 'italia-coupe', 'impreza-sedan', ...sportBuilders])
+export const KNOWN_POWERTRAINS = new Set(['rallycross', 'gt-na', 'turbo-boxer', 'sport'])
 export const KNOWN_CATEGORIES = new Set(['rallycross', 'gt', 'rally-street'])
 export const KNOWN_LEGACY_GROUPS = new Set(['rxColor', 'gtColor', 'stiColor'])
-export const EFFECT_KEYS = 'stiIdle stiMid stiHigh stiPop idle idle2 mid roar high start gravel stones grass road wet pebbles grit tyre skid shift gear turbo rain wiper crowd fans open close bang wind gtIdle gtMid gtHigh gtIgnition clap cheer roarFans stadium'.split(' ')
+export const EFFECT_KEYS = 'sportLow sportMid sportHigh eightLow eightTruck eightGT stiIdle stiMid stiHigh stiPop idle idle2 mid roar high start gravel stones grass road wet pebbles grit tyre skid shift gear turbo rain wiper crowd fans open close bang wind gtIdle gtMid gtHigh gtIgnition clap cheer roarFans stadium'.split(' ')
 export const KNOWN_EFFECT_KEYS = new Set(EFFECT_KEYS)
 export const KNOWN_ENGINE_LOOPS = new Set(
- 'idle idle2 mid roar high stiIdle stiMid stiHigh gtIdle gtMid gtHigh'.split(' ')
+ 'sportLow sportMid sportHigh eightLow eightTruck eightGT idle idle2 mid roar high stiIdle stiMid stiHigh gtIdle gtMid gtHigh'.split(' ')
 )
 
 // Canadian STi 6MT, 225/45 R17, final drive 3.9. Speed at the simulated rev limiter.
@@ -237,6 +240,57 @@ function defineVehicle(def) {
   redline: def.physics.redline,
   gears: def.physics.gears
  }
+}
+
+// Original sport models. Gear entries are road speeds in km/h at the limiter.
+// Keep the script and the spoken specifications on the same numeric data.
+function sportCar({id,name,price,builder,color,dimensions,wheelbase,wheelRadius,mass,power,torque,redline,
+ ratios,grip,traction,brake,shift,gravel,awd=false,v8=false,midEngine=false,description,
+ bands,gains,exhaust,ignitionRate}) {
+ const [length,width,height]=dimensions, top=ratios.at(-1), gears=ratios.length-1
+ const drive=awd
+  ? ['štirikolesni pogon','all-wheel drive','Allradantrieb','trazione integrale','transmission intégrale','tracción total']
+  : ['zadnji pogon','rear-wheel drive','Hinterradantrieb','trazione posteriore','propulsion','tracción trasera']
+ const km=top%100===1?'kilometer':top%100===2?'kilometra':[3,4].includes(top%100)?'kilometre':'kilometrov'
+ const specs=[
+  `${power} konjskih moči, ${torque} njutonmetrov. Število prestav ${gears}. Največ ${top} ${km} na uro.`,
+  `${power} horsepower, ${torque} newton metres. ${gears} gears. Top speed ${top} kilometres per hour.`,
+  `${power} PS, ${torque} Newtonmeter. ${gears} Gänge. Höchstgeschwindigkeit ${top} Kilometer pro Stunde.`,
+  `${power} cavalli, ${torque} newton metri. ${gears} marce. Velocità massima ${top} chilometri orari.`,
+  `${power} chevaux, ${torque} newtons-mètres. ${gears} rapports. Vitesse maximale de ${top} kilomètres par heure.`,
+  `${power} caballos, ${torque} newton metro. ${gears} marchas. Velocidad máxima de ${top} kilómetros por hora.`
+ ]
+ const localized=i=>({drivetrainSpeech:drive[i]+'.',specs:[name+'. '+description[i]+', '+drive[i]+'.',specs[i]]})
+ const text=Object.fromEntries(['en','de','it','fr','es'].map((lang,i)=>[lang,localized(i+1)]))
+ const [low,mid,high]=v8
+  ? ['eightLow','gtMid',midEngine?'gtHigh':awd?'eightTruck':'eightGT']
+  : ['sportLow','sportMid',awd?'high':'sportHigh']
+ const idleRpm=v8?940:1080
+ return defineVehicle({
+  id,name,price,specs:localized(0).specs,text,
+  meta:{badge:(v8?'V8':'I4')+(awd?' · 4 × 4':' · RWD'),drivetrainSpeech:localized(0).drivetrainSpeech,
+   category:awd?'rally-street':'gt',fictional:true},
+  dimensions:{length,width,height},model:{builder},
+  visual:{defaultColor:color,legacyColorGroup:awd?'rxColor':'gtColor'},
+  camera:{cockpitHeight:height*.81,garageSpan:Math.max(7.4,length*1.83),
+   garageEngineAngle:midEngine?2.45:.24,garageEngineHeightOffset:midEngine?.86:.22},
+  physics:{...rxPhysicsBase,power,top,grip,redline,ratios,gears,idleRpm,garageIdleRpm:idleRpm,
+   mass,wheelbase,wheelRadius,rwd:!awd,shiftTime:shift,gravelPenalty:gravel,brakeAccel:brake,
+   coachDecel:brake*.81,corneringGrip:14.8,rollingDrag:.21,aeroDrag:height*width*.000115,
+   powertrain:{kind:'sport',peakTorqueNm:torque,efficiency:awd?.83:.9,maxAccelGrip:traction}},
+  audio:{
+   ignition:{key:v8?'gtIgnition':'start',raceRate:ignitionRate,garageRate:ignitionRate},
+   shift:{style:shift<.09?'dct':'rally'},
+   lift:v8?{threshold:redline*.58,style:'v8'}:{threshold:redline*.52,style:'pop',gain:.19,rate:ignitionRate},
+   bands,opponentKey:high,
+   layers:[
+    {id:'sportIdle',key:low,band:'low',gain:.76,backGain:exhaust,pan:-.06},
+    {id:'sportCruise',key:mid,band:'mid',gain:.74,cabinGain:.61,backGain:exhaust,pan:.06},
+    {id:'sportPower',key:high,band:'high',gain:.88,backGain:exhaust,powerBase:.61,powerScale:.39,pan:-.035}
+   ],
+   harmonics:{orders:v8?[1,2,4,8,12]:[1,2,4,6,8],gains,powerBase:.42,powerScale:.58,shiftScale:.5}
+  }
+ })
 }
 
 /** @type {readonly VehicleDefinition[]} */
@@ -345,9 +399,9 @@ export const vehicles = [
    ratios: [0, 64, 102, 129, 153, 178, 199]
   },
   camera: {...rxCamera},
-  model: {builder: 'rx-hatch', roofHeight: 1.445, rimColor: 0x364052},
+  model: {builder: 'rx-hatch', aero: 'rally', roofHeight: 1.445, rimColor: 0x364052},
   visual: {defaultColor: 0, legacyColorGroup: 'rxColor'},
-  audio: rxAudio(),
+  audio: {...rxAudio(), bands:[1350,2700,3500,5600], whine:{baseFreq:450,rpmSpan:1400,speedFactor:4,gain:.008}},
   specs: [
    'Izmišljen tekmovalni model na skupni osnovi.',
    '515 konjskih moči. Pogon na vsa štiri kolesa. Šeststopenjski sekvenčni menjalnik. Najvišja hitrost 199 kilometrov na uro.',
@@ -416,9 +470,9 @@ export const vehicles = [
    ratios: [0, 71, 113, 142, 168, 196, 219]
   },
   camera: {...rxCamera},
-  model: {builder: 'rx-hatch', roofHeight: 1.303, rimColor: 0xa38c64},
+  model: {builder: 'rx-hatch', aero: 'sprint', roofHeight: 1.303, rimColor: 0xa38c64},
   visual: {defaultColor: 0, legacyColorGroup: 'rxColor'},
-  audio: rxAudio(),
+  audio: {...rxAudio(), bands:[1650,3200,4100,6200], whine:{baseFreq:620,rpmSpan:1890,speedFactor:6,gain:.016}},
   specs: [
    'Izmišljen tekmovalni model na skupni osnovi.',
    '610 konjskih moči. Pogon na vsa štiri kolesa. Šeststopenjski sekvenčni menjalnik. Najvišja hitrost 219 kilometrov na uro.',
@@ -750,6 +804,51 @@ export const vehicles = [
     ]
    }
   }
+ }),
+ sportCar({
+  id:'brin-s',name:'Brin S',price:0,builder:'roadster',color:3,
+  dimensions:[3.82,1.74,1.21],wheelbase:2.33,wheelRadius:.301,mass:940,power:218,torque:235,redline:7600,
+  ratios:[0,59,96,134,170,198,226],grip:1.04,traction:8.1,brake:12.8,shift:.14,gravel:.32,
+  bands:[1480,2600,3300,4780],gains:[.012,.067,.039,.025,.02],exhaust:.81,ignitionRate:1.23,
+  description:['Odprt dvosed s štirivaljnikom','Open two-seater with a four-cylinder engine',
+   'Offener Zweisitzer mit Vierzylinder','Spider a due posti con motore a quattro cilindri',
+   'Roadster deux places à quatre cylindres','Descapotable biplaza de cuatro cilindros']
+ }),
+ sportCar({
+  id:'kras-t4',name:'Kras T4',price:300,builder:'pickup',color:4,awd:true,v8:true,
+  dimensions:[4.84,1.96,1.76],wheelbase:2.96,wheelRadius:.397,mass:1840,power:415,torque:585,redline:6400,
+  ratios:[0,54,91,130,165,191,211],grip:.96,traction:10.4,brake:12.1,shift:.17,gravel:.16,
+  bands:[1150,2360,3350,5080],gains:[.048,.079,.049,.015,.007],exhaust:1.04,ignitionRate:.84,
+  description:['Poltovornjak z odprtim kesonom in motorjem V8','Open-bed pickup with a V8',
+   'Pick-up mit offener Ladefläche und V8','Pick-up con cassone aperto e motore V8',
+   'Pick-up à benne ouverte et moteur V8','Camioneta con caja abierta y motor V8']
+ }),
+ sportCar({
+  id:'sava-touring',name:'Sava Touring',price:500,builder:'estate',color:6,awd:true,
+  dimensions:[4.59,1.84,1.49],wheelbase:2.72,wheelRadius:.341,mass:1470,power:365,torque:455,redline:7100,
+  ratios:[0,65,101,142,182,218,248],grip:1.07,traction:10.8,brake:13.6,shift:.11,gravel:.22,
+  bands:[1550,2850,3790,4990],gains:[.038,.052,.061,.013,.008],exhaust:.72,ignitionRate:1.05,
+  description:['Športni karavan s štirivaljnikom','Sport estate with a four-cylinder engine',
+   'Sportkombi mit Vierzylinder','Station wagon sportiva a quattro cilindri',
+   'Break sportif à quatre cylindres','Familiar deportivo de cuatro cilindros']
+ }),
+ sportCar({
+  id:'orion-gt',name:'Orion GT',price:800,builder:'fastback',color:5,v8:true,
+  dimensions:[4.71,1.94,1.32],wheelbase:2.78,wheelRadius:.354,mass:1575,power:535,torque:640,redline:7200,
+  ratios:[0,77,118,166,208,248,283,304],grip:1,traction:8.95,brake:13,shift:.078,gravel:.36,
+  bands:[1280,2700,3820,5700],gains:[.018,.052,.085,.044,.017],exhaust:.96,ignitionRate:.93,
+  description:['Kupe z dolgim pokrovom in motorjem V8','Long-bonnet V8 fastback',
+   'V8-Coupé mit langer Motorhaube','Coupé V8 con cofano lungo',
+   'Coupé V8 à long capot','Cupé V8 de capó largo']
+ }),
+ sportCar({
+  id:'iskra-r',name:'Iskra R',price:1500,builder:'prototype',color:1,v8:true,midEngine:true,
+  dimensions:[4.38,1.99,1.11],wheelbase:2.69,wheelRadius:.326,mass:1085,power:645,torque:565,redline:9400,
+  ratios:[0,83,125,170,213,260,305,342],grip:1.11,traction:11.4,brake:16.5,shift:.049,gravel:.41,
+  bands:[1500,2850,4110,6830],gains:[.008,.025,.064,.053,.036],exhaust:.87,ignitionRate:1.13,
+  description:['Dirkalni prototip s sredinskim motorjem V8','Racing prototype with a mid-mounted V8',
+   'Rennprototyp mit V8-Mittelmotor','Prototipo da corsa con motore V8 centrale',
+   'Prototype de course à moteur V8 central','Prototipo de competición con motor V8 central']
  })
 ]
 
@@ -851,6 +950,11 @@ export function validateVehicle(v) {
  if (!ph || typeof ph !== 'object') {
   fail('missing physics')
  } else {
+  const sport = sportBuilders.has(v.model?.builder)
+  if ((sport || ph.wheelbase !== undefined) && (!finitePos(ph.wheelbase) || ph.wheelbase >= v.dimensions?.length)) fail('invalid physics.wheelbase')
+  if (sport || ph.wheelRadius !== undefined) {
+   if (!finitePos(ph.wheelRadius) || ph.wheelRadius >= v.dimensions?.height/2) fail('invalid physics.wheelRadius')
+  }
   if (!finitePos(ph.power)) fail('invalid physics.power')
   if (!finitePos(ph.top)) fail('invalid physics.top')
   if (!finitePos(ph.grip)) fail('invalid physics.grip')
@@ -899,6 +1003,7 @@ export function validateVehicle(v) {
  }
 
  if (!v.model || !KNOWN_BUILDERS.has(v.model.builder)) fail('unknown model.builder')
+ if (v.model?.aero !== undefined && !['rally','sprint'].includes(v.model.aero)) fail('invalid model.aero')
  if (v.model?.roofHeight !== undefined && !finitePos(v.model.roofHeight)) fail('invalid model.roofHeight')
  if (v.model?.rimColor !== undefined && (!Number.isInteger(v.model.rimColor) || v.model.rimColor < 0 || v.model.rimColor > 0xffffff)) fail('invalid model.rimColor')
  if (v.model?.paletteOverrides !== undefined) {

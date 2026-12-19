@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {
  vehicles,
@@ -13,6 +14,7 @@ import {
 } from './src/vehicles.mjs'
 import {
  STORAGE_KEY,
+ PREVIOUS_STORAGE_KEY,
  LEGACY_STORAGE_KEY,
  SCHEMA_VERSION,
  defaultCarColors,
@@ -35,8 +37,8 @@ const LEGACY_MAP = [
  [3, 'ferrari-458-italia'],
  [4, 'subaru-impreza-wrx-sti-2005']
 ]
-assert.equal(vehicles.length, 5)
-assert.deepEqual(vehicles.map(v => v.id), LEGACY_MAP.map(([, id]) => id))
+assert.equal(vehicles.length, 10)
+assert.deepEqual(vehicles.filter(v => v.legacyIndex !== undefined).map(v => v.id), LEGACY_MAP.map(([, id]) => id))
 for (const [legacyIdx, expectedId] of LEGACY_MAP) {
  assert.equal(parseVehicleRef(legacyIdx), expectedId)
  assert.equal(parseVehicleRef(String(legacyIdx)), expectedId)
@@ -47,7 +49,7 @@ for (const [legacyIdx, expectedId] of LEGACY_MAP) {
 assert.equal(parseVehicleRef(99), null)
 assert.equal(parseVehicleRef('../bad'), null)
 assert.equal(resolveVehicleId('unknown-car'), defaultVehicleId)
-assert.equal(EFFECT_KEYS.length, 38)
+assert.equal(EFFECT_KEYS.length, 44)
 
 // Reject invalid vehicle definitions (including digit-only IDs and runtime physics/audio fields)
 {
@@ -119,7 +121,7 @@ const blank = {
  const fresh = migrateProfile({}, blank, binds, basic)
  assert.equal(fresh.schemaVersion, SCHEMA_VERSION)
  assert.equal(fresh.car, 'peugeot-208-wrx')
- assert.deepEqual(fresh.owned, ['peugeot-208-wrx', 'ferrari-458-italia', 'subaru-impreza-wrx-sti-2005'])
+ assert.deepEqual(fresh.owned, ['peugeot-208-wrx', 'ferrari-458-italia', 'subaru-impreza-wrx-sti-2005', 'brin-s'])
  assert.equal(fresh.color, 0)
  assert.equal(fresh.carColors['ferrari-458-italia'], 2)
  assert.equal(fresh.carColors['subaru-impreza-wrx-sti-2005'], 6)
@@ -137,7 +139,7 @@ const blank = {
  }
  const migrated = migrateProfile(legacy06, blank, binds, basic)
  assert.equal(migrated.car, 'peugeot-208-wrx')
- assert.deepEqual(migrated.owned, ['peugeot-208-wrx', 'ferrari-458-italia', 'subaru-impreza-wrx-sti-2005', 'boreal-rx-4'])
+ assert.deepEqual(migrated.owned, ['peugeot-208-wrx', 'ferrari-458-italia', 'subaru-impreza-wrx-sti-2005', 'brin-s', 'boreal-rx-4'])
  assert.equal(migrated.color, 4)
  assert.equal(migrated.carColors['peugeot-208-wrx'], 4)
  assert.equal(migrated.carColors['boreal-rx-4'], 4)
@@ -174,7 +176,7 @@ const blank = {
  assert.ok(Array.isArray(safe.custom))
 }
 
-// Storage loading leaves legacy apex23-01 untouched (rollback safety), recovers from corrupt/empty apex23-02
+// Storage loading leaves legacy apex23-01 untouched (rollback safety), recovers from corrupt/empty apex23-03
 {
  const store = new Map([[LEGACY_STORAGE_KEY, JSON.stringify({car: 4, color: 1, balance: 1234, owned: [0, 3, 4]})]])
  const storage = {getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v)}
@@ -183,7 +185,7 @@ const blank = {
  assert.equal(loaded1.color, 1)
  assert.equal(loaded1.balance, 1234)
 
- // Corrupt JSON or empty/structurally incomplete apex23-02 falls back to valid apex23-01
+ // Corrupt JSON or empty/structurally incomplete apex23-03 falls back to valid apex23-01
  for (const bad of ['{broken json', '{}', '{"profile":0,"custom":null}', 'null', '[]']) {
   store.set(STORAGE_KEY, bad)
   const recovered = loadStoredProfile(storage, blank, binds, basic)
@@ -194,11 +196,51 @@ const blank = {
  // Null storage (e.g. blocked localStorage) returns safe defaults without throwing
  assert.equal(loadStoredProfile(null, blank, binds, basic).car, defaultVehicleId)
 
- // Valid apex23-02 takes precedence while leaving apex23-01 intact for Previous/Apex23.exe
+ // Valid apex23-03 takes precedence while leaving apex23-01 intact for Previous/Apex23.exe
  storage.setItem(STORAGE_KEY, JSON.stringify({...loaded1, car: 'ferrari-458-italia'}))
  assert.equal(JSON.parse(store.get(LEGACY_STORAGE_KEY)).car, 4)
  const loaded2 = loadStoredProfile(storage, blank, binds, basic)
  assert.equal(loaded2.car, 'ferrari-458-italia')
+}
+
+// A 0.9 profile must survive a rollback and purchases must persist in 0.10.
+{
+ const old=JSON.stringify({schemaVersion:2,lang:'fr',car:'vihar-rs',owned:['vihar-rs'],balance:3100,
+  carColors:{'vihar-rs':4},history:[{head:'Course',lines:['1:20']}]})
+ const store=new Map([['apex23-02',old],['apex23-01',JSON.stringify({car:0})]])
+ const load=()=>loadStoredProfile({getItem:k=>store.get(k)},blank,binds,basic)
+ assert.equal(PREVIOUS_STORAGE_KEY,'apex23-02')
+ assert.equal(STORAGE_KEY,'apex23-03')
+ const c=load()
+ assert.deepEqual([c.car,c.color,c.lang,c.history[0].head],['vihar-rs',4,'fr','Course'])
+ for(const [i,id] of ['brin-s','kras-t4','sava-touring','orion-gt','iskra-r'].entries()){
+  const v=getVehicle(id)
+  assert.equal(v.id,id)
+  assert.equal(parseVehicleRef(i+5),null)
+  assert.equal(v.physics.corneringGrip,14.8)
+  if(id==='orion-gt')assert.match(v.specs[1],/304 kilometre /)
+  if(id==='iskra-r')assert.match(v.specs[1],/342 kilometrov /)
+  for(const key of ['wheelbase','wheelRadius']){
+   const bad=structuredClone(v)
+   delete bad.physics[key]
+   assert.ok(validateVehicle(bad).some(e=>e.includes(key)))
+  }
+  assert.equal(c.carColors[id],v.visual.defaultColor)
+  assert.equal(buyOrSelectVehicle(c,id).bought,i>0)
+  assert.equal(buyOrSelectVehicle(c,id).bought,false)
+  setVehicleColor(c,i)
+  const peer=parsePeerMessage(encodeReady(2,id,i))
+  assert.deepEqual([peer.car,peer.color,peer.knownVehicle],[id,i,true])
+  store.set(STORAGE_KEY,JSON.stringify(c))
+  const saved=load()
+  assert.deepEqual([saved.car,saved.color,saved.balance],[id,i,c.balance])
+  assert.deepEqual(saved.owned,c.owned)
+  assert.deepEqual(saved.carColors,c.carColors)
+ }
+ assert.equal(c.balance,0)
+ assert.equal(store.get('apex23-02'),old)
+ store.set(STORAGE_KEY,'{}')
+ assert.equal(load().car,'vihar-rs')
 }
 
 // 3. Ownership purchase flow & independent per-vehicle colors
@@ -314,6 +356,45 @@ setCircuit(0)
  assert.equal(opponentSound('subaru-impreza-wrx-sti-2005', 0, 5000, rel).key, 'stiHigh')
  assert.equal(opponentSound('peugeot-208-wrx', 0, 5000, rel).key, 'roar')
  assert.equal(opponentSound('peugeot-208-wrx', 1, 5000, rel).key, 'high')
+}
+
+assert.equal(new Set(vehicles.filter(v=>v.physics.powertrain.kind==='sport').map(v=>v.audio.opponentKey)).size,5)
+
+// Geometry is real Three.js. Only the canvas used for decals is a stub.
+{
+ const {buildCar}=await import('./src/car.mjs')
+ const {disposeCar}=await import('./src/view.mjs')
+ const {Scene}=await import('./src/three.module.min.js')
+ const ctx=new Proxy({},{get:()=>()=>{}})
+ globalThis.document={createElement:()=>({getContext:()=>ctx})}
+ const scene=new Scene(),shapes=new Set()
+ for(const v of vehicles){
+  let full=0
+  for(const simple of [false,true]){
+   const model=buildCar(scene,{car:v.id},simple)
+   assert.equal(model.wheels.length,4)
+   assert.equal(model.doors.length,2)
+   let points=0
+   model.g.traverse(o=>{
+    if(!o.isMesh)return
+    const xyz=o.geometry.attributes.position
+    assert.ok(xyz.array.every(Number.isFinite),v.id)
+    points+=xyz.count
+   })
+   if(!simple){
+    full=points
+    const shape=createHash('sha256')
+    model.body.traverse(o=>{
+     if(o.isMesh&&!model.doors.includes(o.parent))shape.update(o.geometry.attributes.position.array)
+    })
+    shapes.add(shape.digest('hex'))
+   }else assert.ok(points<full,v.id)
+   scene.remove(model.g)
+   disposeCar(model)
+  }
+ }
+ assert.equal(shapes.size,vehicles.length)
+ delete globalThis.document
 }
 
 // 6. Race service recovery & AudioMix loop key replacement check

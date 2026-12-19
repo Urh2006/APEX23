@@ -280,7 +280,7 @@ export class Renderer{
   this.track=track(scene)
   this.dust=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({transparent:true,opacity:.082,depthWrite:false}),74)
   scene.add(this.dust)
-  this.enemy=[1,2,4].map((color,j)=>buildCar(scene,{name:['Nika','Jan','Leo'][j],num:[27,46,87][j],color},true))
+  this.enemy=[]
   const {sun,sky:skyDome,track:tr,dust,enemy}=this
   this.worlds[circuit]={circuit:scene,sun,sky:skyDome,track:tr,dust,enemy}
  }
@@ -386,6 +386,12 @@ export class Renderer{
    pose(world.guest,opp)
   }else{
    if(world.guest)world.guest.g.visible=false
+   // Solo practice and duels don't need the three grid models.
+   if(ai.length&&!this.enemy.length){
+    ai.forEach((bot,i)=>this.enemy.push(buildCar(this.circuit,{
+     car:bot.car,name:['Nika','Jan','Leo'][i],num:[27,46,87][i],color:[1,2,4][i]
+    },true)))
+   }
    this.enemy.forEach((e,i)=>pose(e,ai[i]))
   }
   const dust=this.dust

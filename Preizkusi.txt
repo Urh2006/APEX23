@@ -1,3 +1,15 @@
+APEX 23 — preizkusi različice 0.10.0 za Windows, 19. december 2026
+
+Samodejni preizkusi so zajeli 30 preverjanj zaganjalnika, 679 jezikovnih ključev v šestih jezikih in 90 krogov s pomagali brez trka v zid. Preverjeni so prenos profila iz 0.9.0, ohranitev starega zapisa, nakupi, barve, identifikatorji v dvoboju, različna geometrija karoserij, obe stopnji podrobnosti in zvočna mešanica. Meritve z dejanskimi posnetki ocenijo utišanje motorjev in vremena med govorom na približno 8 dB pred končno obdelavo.
+
+V Edgeu s preizkusnim profilom so s tipkovnico preverjeni F10, naključna izbira, izbira in nakup vozil, vrata, vžig, menjava perspektive poslušanja, prehod na dirko in vrnitev v garažo. Preizkus izrisa WebGL je zajel vseh deset modelov, vse tri proge in vse tri kamere, poškodbe in povratek v garažo. Število geometrij in tekstur v Three.js je po treh ponovitvah menjave vseh vozil ostalo enako. To ni meritev celotnega pomnilnika procesa.
+
+V pravem gostitelju WebView2 sta preverjena izbira Brina S s tipkovnico in zagon dirke. S simuliranim gostiteljem so preverjena besedila za bralnik ob menjavi in nakupu vozil.
+
+Za vseh pet novih vozil smo poslušali izhod mešalnika Web Audio po kompresiji z glasom Microsoft Lado pri hitrosti sovoznika, dežjem in tremi tekmeci. Vseh pet kratkih klicev je bilo razumljivih. Gre za simulacijo v Edgeu brez fizičnih slušalk.
+
+V živo niso preverjeni NVDA, JAWS, dvoboj na dveh računalnikih ali razumljivost govora med vožnjo s slušalkami.
+
 APEX 23 — preizkusi različice 0.9.0 za Windows, 18. december 2026
 
 Jeziki

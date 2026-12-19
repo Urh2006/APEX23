@@ -74,6 +74,7 @@ export function textMap(s,ink='#fff',bg='#121929',w=1024,h=128){
 export function buildCar(scene,{color=0,num='23',name='Miha',car=defaultVehicleId}={},simple=false){
  const vehicle=getVehicle(car)
  const col=normalizeColor(color,vehicle.visual.defaultColor)
+ if(shells[vehicle.model.builder])return sportModel(scene,vehicle,col,num,name,simple)
  if(vehicle.model.builder==='impreza-sedan')return impreza(scene,col,num,name,simple,vehicle)
  if(vehicle.model.builder==='italia-coupe')return italia(scene,col,num,name,simple,vehicle)
  const g=new T.Group();scene.add(g)
@@ -165,6 +166,21 @@ export function buildCar(scene,{color=0,num='23',name='Miha',car=defaultVehicleI
  box(body,dark,0,1.401,1.747,1.85,.069,.378).rotation.x=-.19
  box(body,blue,0,1.444,1.931,1.871,.052,.046)
  box(body,red,0,1.326,1.249,.565,.025,.022)
+ // The two RX derivatives keep their shared chassis but have distinct aero kits.
+ if(vehicle.model.aero==='rally'){
+  for(const x of [-.32,-.108,.108,.32]){
+   mesh(body,new T.CylinderGeometry(.098,.098,.097,16),dark,x,.695,-2.047).rotation.x=Math.PI/2
+   mesh(body,new T.CircleGeometry(.079,16),led,x,.695,-2.101).rotation.y=Math.PI
+  }
+  for(const s of [-1,1])box(body,metal,s*.56,top+.035,.51,.035,.057,1.22)
+ }else if(vehicle.model.aero==='sprint'){
+  for(const s of [-1,1]){
+   box(body,acid,s*.818,.25,-2.005,.27,.028,.33).rotation.x=.17
+   for(let j=0;j<3;j++)box(body,dark,s*.585,.85,-1.23+j*.096,.28,.036,.056)
+   box(body,blue,s*.93,.25,.725,.123,.23,.42).rotation.x=.34
+  }
+  box(body,dark,0,1.54,1.84,1.91,.039,.19).rotation.x=-.24
+ }
  const wheels=[]
  for(const x of [-1,1])for(const z of [-1.245,1.24]){
   const w=new T.Group();g.add(w);wheels.push(w);w.position.set(.888*x,.334,z)
@@ -459,3 +475,225 @@ function italia(scene,color,num,name,simple,vehicle){
 }
 
 
+
+// Body stations in metres, front at negative Z. The passenger cell and
+// wheel openings stay clear so the interior is visible with either door open.
+const shells={
+ // belt, windscreen foot, roof start/end, rear glass foot,
+ // roof half-width, nose and tail height, spokes, and sill clearance
+ roadster: [.76,-.66,-.16,.52,.78,.62,.48,.72,7,.13],
+ pickup: [1.09,-1.00,-.48,.44,.55,.81,.94,1.04,6,.26],
+ estate: [.94,-.96,-.37,1.65,2.06,.73,.68,.92,10,.16],
+ fastback: [.87,-.74,-.08,.54,1.82,.67,.67,.85,5,.135],
+ prototype: [.72,-0.95,-.51,.19,.91,.49,.32,.66,9,.085]
+}
+function sportModel(scene,vehicle,col,num,name,simple){
+ const kind=vehicle.model.builder,open=kind==='roadster',truck=kind==='pickup'
+ const wagon=kind==='estate',gt=kind==='fastback',proto=kind==='prototype'
+ const [belt,front,a,b,rear,roof,nose,tail,spokes,base]=shells[kind]
+ const {length,width,height:h}=vehicle.dimensions
+ const l=length/2,w=width/2,axle=vehicle.physics.wheelbase/2,r=vehicle.physics.wheelRadius
+ const g=new T.Group(),body=new T.Group(),doors=[],wheels=[]
+ scene.add(g);g.add(body)
+ const [colour,trim,accent]=palettes[col]
+ const paint=rgb(colour,.52,.24),stripe=rgb(trim,.36,.33),edge=rgb(accent,.24,.31)
+ const rubber=rgb(0x0b0c10,.04,.84),carbon=rgb(0x151c28,.42,.4),alloy=rgb(0xc2cddd,.76,.26)
+ const glass=rgb(0x142738,.4,.15),led=lit(0xe4f7ff),red=lit(0xf02629)
+ if(!simple){glass.transparent=true;glass.opacity=.61;glass.depthWrite=false}
+ const number=decal(textMap(num,'#ffffff','#131925',256,160)),tag=decal(nameTag(name))
+ const bar=(m,p,q,d)=>{
+  const u=new T.Vector3(...p),v=new T.Vector3(...q),dir=v.clone().sub(u)
+  const o=box(body,m,...u.lerp(v,.5).toArray(),d,dir.length(),d)
+  o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize())
+ }
+ // Longitudinal shoulders. Narrow the nose and tail, crown the bonnet
+ // and leave separate apertures for the cockpit and pickup bed.
+ const rearDeck=truck?rear+.09:rear
+ const stations=[
+  [-l,w*(proto?.73:.88),nose],[-l+.18,w*.97,nose+.06],
+  [-axle,w,belt], [front,w*.96,belt]
+ ]
+ stations.push([rearDeck,w*.96,belt])
+ if(!wagon)stations.push([l-.29,w,tail+.025])
+ stations.push([l,w*.91,tail])
+ const sill=belt-.054
+ for(let j=1;j<stations.length;j++){
+  const [z0,x0,y0]=stations[j-1],[z1,x1,y1]=stations[j]
+  const cut=z0===front||truck&&z0>=rearDeck
+  for(const s of [-1,1]){
+   const point=(x,y,z,t)=>[s*x*t,y-.07*t**3,z]
+   const strip=(m,u,v)=>quad(body,m,point(x0,y0,z0,u),point(x0,y0,z0,v),point(x1,y1,z1,v),point(x1,y1,z1,u))
+   if(!cut){
+    strip(paint,0,.24);strip(stripe,.24,.39);strip(edge,.39,.42);strip(paint,.42,.92)
+   }
+   strip(paint,.92,1)
+  }
+ }
+ box(body,carbon,0,base,0,width*.86,.085,length-.22)
+ const end=truck?.43:proto?.56:Math.min(.78,rear-.08)
+ const cabin=w*.91
+ quad(body,glass,[-cabin,belt,front],[cabin,belt,front],[roof,h-.035,a],[-roof,h-.035,a])
+ if(!open){
+  box(body,paint,0,h-.03,(a+b)/2,roof*2+.06,.06,b-a+.06)
+  box(body,stripe,0,h+.002,(a+b)/2,roof*.45,.008,b-a)
+  quad(body,glass,[-roof,h-.04,b],[roof,h-.04,b],[cabin,belt,rear],[-cabin,belt,rear])
+ }
+ box(body,carbon,0,sill-.08,front+.075,width*.85,.15,.22)
+ box(body,carbon,0,(base+belt)/2,rear,width*.91,belt-base,.07)
+ for(const s of [-1,1]){
+  const side=(x,y,z)=>[x*s,y,z]
+  bar(paint,side(cabin,belt,front),side(roof,h-.02,a),.061)
+  if(!open){
+   bar(paint,side(cabin,belt,rear),side(roof,h-.02,b),gt?.12:.079)
+   if(b>end)quad(body,glass,side(cabin,belt,end),side(cabin,belt,rear),side(roof,h-.04,b),side(roof,h-.04,end))
+   else if(rear>end)quad(body,glass,side(cabin,belt,end),side(cabin,belt,rear),side(roof,h-.04,b),side(cabin,belt,end))
+   if(wagon){
+    bar(carbon,side(cabin,belt,1.22),side(roof,h,1.22),.06)
+    bar(alloy,side(roof*.88,h+.035,a+.17),side(roof*.88,h+.035,b-.1),.038)
+   }
+  }
+  // Sills, wheel cut-outs, flared arches and body ends.
+  const clearance=r+.05
+  const sidePanel=(z1,z2,y1,y2,x1,x2)=>{
+   if(z1>=z2)return
+   quad(body,paint,side(x1,base,z1),side(x2,base,z2),side(x2,y2,z2),side(x1,y1,z1))
+  }
+  sidePanel(-l,-axle-clearance,nose-.06,sill,w*.88,w)
+  sidePanel(axle+clearance,l,sill,tail-.06,w,w*.91)
+  sidePanel(-axle+clearance,front,sill,sill,w,w*.96)
+  sidePanel(end,axle-clearance,sill,sill,w*.96,w)
+  box(body,carbon,s*w*.935,base+.048,0,.12,.12,2*(axle-clearance))
+  box(body,edge,s*w,base+.05,0,.014,.026,2*(axle-clearance))
+  const door=new T.Group();body.add(door);doors.push(door)
+  door.position.set(s*w*.96,0,front)
+  const span=end-front,dh=belt-base-.11
+  box(door,paint,0,base+.07+dh/2,span/2,.055,dh,span)
+  box(door,stripe,s*.03,base+.15,span/2,.012,.09,span)
+  panel(door,number,s*.04,base+dh*.6+.09,span*.52,.44,.263,s*Math.PI/2)
+  box(door,alloy,s*.042,belt-.11,span-.14,.03,.027,.135)
+  box(door,carbon,s*.09,belt+.054,.15,.23,.06,.105)
+  box(door,paint,s*.19,belt+.083,.15,.145,.096,.16)
+  const topEnd=Math.min(end,b)-front
+  const dp=(x,y,z)=>[s*(x-w*.96),y,z]
+  if(!open){
+   quad(door,glass,dp(cabin,belt,0),dp(cabin,belt,span),dp(roof,h-.045,topEnd),dp(roof,h-.045,a-front))
+   if(topEnd===span)quad(door,carbon,dp(cabin,belt,span-.052),dp(cabin,belt,span),dp(roof,h-.03,span),dp(roof,h-.03,span-.052))
+  }
+  const labelY=open?belt-.164:belt+.025
+  const tagX=open?w*.96+.04:cabin+.018
+  quad(door,tag,dp(tagX,labelY,span-.57),dp(tagX,labelY,span-.02),
+   dp(tagX-(open?0:.05),labelY+.105,span-.02),dp(tagX-(open?0:.05),labelY+.105,span-.57),s===1)
+  batch(door)
+  if(!simple){
+   const seat=s*w*.42,forward=proto?.23:truck?.135:0
+   box(body,carbon,seat,base+.19,.2-forward,.48,.13,.5)
+   box(body,carbon,seat,(belt+base)/2+.14,.45-forward,.48,belt-base,.118).rotation.x=.13
+   box(body,stripe,seat,belt+.138,.49-forward,.31,.205,.135)
+   for(const offset of [-.11,.11])box(body,edge,seat+offset,belt-.075,.378-forward,.037,.39,.03).rotation.x=.13
+   if(open){
+    for(const dx of [-.169,.169])box(body,alloy,seat+dx,belt+.15,.62,.048,.3,.05)
+    box(body,alloy,seat,belt+.30,.62,.38,.05,.05)
+   }
+  }
+  // Wheels are ordered left front, left rear, right front, right rear.
+  for(const z of [-axle,axle]){
+   const wheel=new T.Group();g.add(wheel);wheels.push(wheel)
+   wheel.position.set(s*(w-.12),r,z)
+   const disk=(rad,depth,offset,m)=>{
+    mesh(wheel,new T.CylinderGeometry(rad,rad,depth,simple?14:32),m,s*offset,0,0).rotation.z=Math.PI/2
+   }
+   disk(r,.218,0,rubber);disk(r*(truck?.59:.77),.022,.109,alloy)
+   disk(r*(truck?.51:.69),.022,.12,carbon)
+   if(!simple){
+    disk(.135,.011,.133,alloy)
+    for(let i=0;i<spokes;i++){
+     const angle=i*2*Math.PI/spokes
+     box(wheel,truck?stripe:alloy,s*.15,r*.38*Math.cos(angle),r*.38*Math.sin(angle),.027,r*(truck?.42:.65),proto?.024:.036).rotation.x=angle+.13
+    }
+    disk(.056,.026,.153,edge)
+   }
+   batch(wheel)
+   // A recessed liner closes the arch behind the spinning tyre.
+   const linerTop=Math.min(2*r,truck?belt-.42:belt-.06)
+   box(body,rubber,s*(w-.255),(base+linerTop)/2,z,.042,linerTop-base,.69)
+   for(const sign of [-1,1])box(body,carbon,s*(w-.092),(base+r)/2,z+sign*(r+.048),.17,r-base+.015,.035)
+   const steps=simple?7:16
+   const arch=(i,radius,x)=>{
+    const angle=Math.PI*i/steps
+    return side(x,r+Math.sin(angle)*radius,z+Math.cos(angle)*radius)
+   }
+   for(let j=0;j<steps;j++){
+    const p=arch(j,clearance,w),q=arch(j+1,clearance,w)
+    quad(body,paint,p,q,side(w*.96,Math.max(belt-.06,q[1]+.015),q[2]),side(w*.96,Math.max(belt-.06,p[1]+.015),p[2]))
+    quad(body,truck?carbon:paint,p,q,arch(j+1,clearance-.034,w+.047),arch(j,clearance-.034,w+.047))
+   }
+  }
+ }
+ if(!simple){
+  const steer=mesh(body,new T.TorusGeometry(.144,.019,7,24),rubber,-w*.42,belt-.065,front+.29)
+  steer.rotation.x=-.35
+  box(body,alloy,-w*.42,belt-.065,front+.29,.256,.023,.04)
+  box(body,carbon,0,base+.157,.11,.21,.23,.84)
+  box(body,alloy,0,base+.34,.06,.044,.18,.044)
+ }
+ // Separate lamp clusters, grilles and aero packages.
+ for(const dir of [-1,1]){
+  const y=dir<0?nose:tail
+  box(body,paint,0,(base+y-.035)/2,dir*(l-.045),width*(dir<0?(proto?.73:.88):.91),y-base-.035,.095)
+  box(body,carbon,0,base+.04,dir*(l-.04),width*.93,.096,.2)
+  box(body,edge,0,base+.023,dir*(l+.064),width*.93,.022,.015)
+ }
+ box(body,carbon,0,(base+nose)/2-.024,-l-.016,width*(truck?.59:.46),(nose-base)*.55,.044)
+ for(const s of [-1,1]){
+  const cx=s*w*(proto?.59:.67)
+  if(gt||open){
+   for(const dx of gt?[-.083,.083]:[0]){
+    mesh(body,new T.CylinderGeometry(.082,.082,.062,16),led,cx+dx,nose-.132,-l-.032).rotation.x=Math.PI/2
+    mesh(body,new T.TorusGeometry(.09,.015,6,16),carbon,cx+dx,nose-.132,-l-.06)
+   }
+  }else{
+   box(body,led,cx,nose-.094,-l-.026,truck?.24:.31,truck?.16:.042,.05).rotation.z=s*(proto?.18:.04)
+   if(proto)box(body,led,s*.78,.54,-axle-.42,.09,.04,.45).rotation.x=-.44
+  }
+  for(let i=0;i<(gt?3:1);i++){
+   box(body,red,s*(w*.64+i*.076),tail-(truck?.25:.14),l+.021,gt?.05:truck?.135:.37,truck?.39:gt?.16:.067,.045)
+  }
+  const pipe=mesh(body,new T.CylinderGeometry(.066,.066,.155,16),alloy,s*w*.62,base+.11,l)
+  pipe.rotation.x=Math.PI/2
+  mesh(body,new T.CircleGeometry(.051,16),rubber,s*w*.62,base+.11,l+.079)
+  if(proto){
+   box(body,carbon,s*.65,.81,l-.19,.035,.43,.115).rotation.x=.22
+   box(body,edge,s*.968,.994,l-.17,.029,.21,.4)
+   box(body,carbon,s*.95,.437,.756,.12,.33,.31).rotation.x=-.42
+  }
+ }
+ if(!simple&&!truck){
+  for(let i=0;i<4;i++)box(body,alloy,0,base+.075+i*(nose-base)*.10,-l-.041,width*.43,.009,.011)
+  for(const s of [-1,1]){
+   box(body,carbon,s*w*.68,base+.092,-l-.014,.26,.115,.04)
+   box(body,edge,s*w*.68,base+.073,-l-.039,.207,.019,.01)
+  }
+ }
+ if(proto){
+  box(body,carbon,0,.996,l-.17,1.93,.062,.36).rotation.x=-.16
+  for(let i=-4;i<=4;i++)box(body,carbon,i*.115,.176,l,.03,.164,.25)
+ }else if(truck){
+  box(body,carbon,0,belt-.39,(l+rear)/2,width*.84,.054,l-rear)
+  for(const s of [-1,1])box(body,paint,s*w*.889,belt-.215,(l+rear)/2,.122,.42,l-rear)
+  for(let j=0;j<4;j++)box(body,alloy,0,nose-.255-j*.074,-l-.043,1.1,.022,.02)
+ }else if(wagon){
+  box(body,paint,0,h-.03,b+.1,1.56,.075,.29)
+  box(body,red,0,h-.055,b+.25,.47,.031,.013)
+ }else if(gt){
+  box(body,carbon,0,tail+.047,l-.075,width*.87,.094,.145)
+  for(let i=0;i<5;i++)box(body,carbon,0,belt+.016,-axle+i*.075,.39,.034,.04)
+ }
+ panel(body,decal(textMap(vehicle.name.toUpperCase(),'#fff','#0a121b',512,112)),0,tail-.19,l+.021,.69,.147)
+ batch(body)
+ const halo=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(width+.21,h+.1,length+.2)),new T.LineBasicMaterial({color:0xffff00}))
+ g.add(halo);halo.position.y=h/2;halo.visible=false
+ const shadow=decal(draw(96,192,(c,w,h)=>{c.filter='blur(6px)';c.fillStyle='#030507';c.fillRect(10,11,w-20,h-22)}),true)
+ shadow.depthWrite=false
+ panel(g,shadow,0,.026,0,width*1.41,length*1.21).rotation.x=-Math.PI/2
+ return {g,body,red,doors,wheels,halo}
+}

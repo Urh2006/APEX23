@@ -22,7 +22,7 @@ Sledenje posameznim uporabniškim opravilom iz [vodiča Top Speed](https://githu
 | Top Speed (§10.2), Forza | Fizika, prestavna razmerja, mere trkov in zaviranje po posameznem vozilu | Izvedeno (0.7.0) | `v.physics` in `v.dimensions` v `src/vehicles.mjs` poganjata `src/sim.mjs` in `src/race.mjs` | Ohranjena popolna združljivost fizike obstoječih 5 vozil | `drive-test.mjs` (45 krogov), `vehicles-test.mjs` (trki, prestave, povratek iz servisa) |
 | Top Speed (§12, §16), Forza | Sinhronizacija izbranega vozila in videza med odjemalcema v dvoboju | Izvedeno (0.7.0) | `encodeReady` in `parsePeerMessage` v `src/peer.mjs` prenašata `ready|proga|id-vozila|barva` med usklajenima odjemalcema 0.7.0+; `src/view.mjs` izriše pravo vozilo in barvo tekmeca | Dvoboj zahteva različico 0.7.0+ na obeh računalnikih (različica 0.6.0 zavrne besedilni ID; razčlenjevalnik 0.7.0 ohranja le vhodno branje `0..4`) | `vehicles-test.mjs` (usklajen dvoboj 0.7.0 in preverjanje nezdružljivosti z 0.6.0) |
 | Top Speed (§16), Forza | Preverjanje veljavnosti definicij vozil (priprava na 100 vozil in pakete) | Izvedeno (0.7.0) | `validateVehicle` in `validateVehicles` v `src/vehicles.mjs` ter JSDoc tipi za vozila, dvoboj in zvok | Ročni vnos zunanjih paketov vozil sledi v Enoti 10 | `vehicles-test.mjs` (zavrnitev neveljavnih definicij) |
-| Top Speed (§11.6, §23) | Naključna izbira vozila | Načrtovano (Enota 5) | Podprto na ravni registra `vehicles` | Čaka na večji vozni park | — |
+| Top Speed (§11.6, §23) | Naključna izbira vozila | Izvedeno v 0.10.0 | F10 | Samo vozila v lasti | Tipkovnica v Edgeu |
 | Forza | Predelave delov, nastavitve podvozja, gum in menjalnika | Načrtovano (Enota 7–8) | Fizikalni parametri so zdaj ločeni v `v.physics` | Podvozje, gume in nakup delov sledijo v Enoti 7 in 8 | — |
 | Top Speed (§16) | Lastni podatkovni paketi vozil in izmenjava med igralci | Načrtovano (Enota 10) | Trajni ID in shema `validateVehicle` sta osnova | Varno nalaganje zunanjih paketov sledi v Enoti 10 | — |
 
@@ -40,10 +40,18 @@ Popis vseh besedil, postopek za nove jezike in kontrolni seznam po jeziku so v [
 | Forza Dostopnost | Trinajst dodatnih jezikov | Delno (0.9.0: nemščina, italijanščina, francoščina, španščina; ostalih devet v naslednjih paketih) | Postopek in kontrolni seznam v `JEZIKI.md`, preglednica `i18n-inventory.mjs --tsv` | — | — |
 | Forza Dostopnost | Preverjanje z NVDA in JAWS v živo | Odprto | — | V 0.8.0 in 0.9.0 ni preverjeno | — |
 
+## Enota 5 · Garaža (prvi paket, 0.10.0)
+
+| Vir | Uporabniško opravilo | Stanje v APEX 23 | Lastna izvedba | Razlike | Preizkus |
+|---|---|---|---|---|---|
+| Forza | Ogled vozila, odpiranje vrat in poslušanje motorja | Izvedeno za 10 vozil | Lastne karoserije, kabine, animirana kolesa, luči in poškodbe | Dve stopnji podrobnosti za igralca in tekmeca | Garaža, dirka, vrnitev, poraba pomnilnika |
+| Top Speed (§11.6, §23) | Naključna izbira avtomobila | Izvedeno | F10, samo iz lastne garaže | Brez porabe točk | Tipkovnica, barva in besedilo za govor |
+| Forza Dostopnost | Primerjava vozil brez slike | Izvedeno | Tehnični podatki v šestih jezikih in tri zvočne perspektive | Ista tipka za plin kot v dirki | Besedilo, mešalnik, vse proge in kamere |
+
 ## Prihajajoče enote (dopolnitev pred izvedbo)
 
 - **Enota 4 (nadaljevanje):** hrvaščina, srbščina, portugalščina, poljščina, češčina, slovaščina, madžarščina, nizozemščina in romunščina
-- **Enota 5:** Garaža do 100 vozil (3D-modeli, več stopenj podrobnosti, zvok in dinamika)
+- **Enota 5:** Širitev garaže z 10 do 100 vozil (3D-modeli, več stopenj podrobnosti, zvok in dinamika)
 - **Enota 6:** Učenje vožnje (Forza Blind Driving Assists & One-Touch Driving; Top Speed §10, §18)
 - **Enota 7:** Fizika in strategija (Top Speed §10.6; Forza pnevmatike, gorivo, nastavitve, boksi)
 - **Enota 8:** Tekmovanja (Forza kariera, kvalifikacije, pravila, AI, telemetrija)
