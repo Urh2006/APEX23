@@ -1,0 +1,81 @@
+name: Build and publish APEX 23 for Windows 0.11.0
+on:
+  push:
+    branches:
+      - release/windows-0.11.0
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'Urh2006/APEX23'
+    runs-on: windows-2025
+    timeout-minutes: 12
+    env:
+      GAME_SHA: ca2afcf26b6001800e3e0b5fecc3c166190b5367
+    steps:
+      - name: Fetch and verify the published game source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git init --quiet .
+          git config core.autocrlf true
+          git remote add origin https://github.com/Urh2006/APEX23.git
+          git fetch --no-tags --depth=1 origin main
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse FETCH_HEAD) -ne $env:GAME_SHA) { throw 'Unexpected source commit' }
+          git checkout --quiet --detach $env:GAME_SHA
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse 'HEAD^{tree}') -ne '80526580eb72e00d5a24e7fcf27523e6d0b8026e') { throw 'Unexpected source tree' }
+          if ((Get-Content VERSION -Raw).Trim() -ne '0.11.0') { throw 'Unexpected version' }
+      - name: Test the launcher, game, languages and audio
+        shell: pwsh
+        run: .\build.ps1 -Test
+      - name: Build Windows ZIP
+        shell: pwsh
+        run: .\build.ps1
+      - name: Publish stable v0.11.0 with the Windows package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $latest = gh api repos/Urh2006/APEX23/releases/latest --jq .tag_name
+          if ($LASTEXITCODE -ne 0 -or $latest -ne 'v0.10.0') { throw 'Latest release changed' }
+          $main = gh api repos/Urh2006/APEX23/commits/main --jq .sha
+          if ($LASTEXITCODE -ne 0 -or $main -ne $env:GAME_SHA) { throw 'Main changed' }
+          $notes = @'
+          ## APEX 23 za Windows 0.11.0
+
+          - V Hitri dirki in Karieri izberi od enega do pet tekmecev. Privzeto so trije. V Startni vrsti pred dirko preveri, kdo vozi kateri avtomobil.
+          - Niki, Janu in Leu se pridružita Sara in Rok. Vsak vozi drugačen avto. Pri zaviranju in prehitevanju lahko naredijo napako, zdrsnejo ali trčijo. Pri vključenih poškodbah so mogoči predrta guma, servis in vrnitev na stezo.
+          - Tipka T prebere imena, avtomobile, smer, razdaljo in težave. Za napredovanje proti enemu tekmecu potrebuješ zmago.
+          - V meniju Zvok in glasba so Navijaške fanfare takoj pod Navijači. Začetna glasnost je 45 odstotkov. Pri ničli še vedno slišiš običajno navijanje.
+          - V Garaži odpri Izbira vozila. Mercedes-AMG GT R iz leta 2017 z motorjem V8 stane 1000 točk kariere. Enter potrdi nakup.
+          - Spremembe so na voljo v vseh šestih jezikih. Igra ohrani stari profil in prenese napredek v nov zapis.
+
+          Za posodobitev zaženi Apex23.exe v glavni mapi. Za prvo namestitev prenesi APEX23-Windows-0.11.0.zip in ga v celoti razširi v prazno mapo. Za dvoboj z Mercedesom oba posodobita igro.
+
+          ## English
+
+          Choose one to five opponents and review their cars on the starting grid. Rivals can make mistakes, crash, puncture a tyre and return after repairs. Press T for traffic. Crowd horns have their own volume control. The 2017 Mercedes-AMG GT R costs 1000 career points. Update both games before a duel with the new car.
+
+          ## Deutsch
+
+          Wähle einen bis fünf Gegner mit unterschiedlichen Autos. Fahrfehler, Unfälle, Reifenpannen und Reparaturen sind möglich. T meldet die Positionen. Die Fantröten haben einen eigenen Lautstärkeregler. Der Mercedes-AMG GT R kostet 1000 Karrierepunkte.
+
+          ## Italiano
+
+          Scegli da uno a cinque avversari con auto diverse. I piloti possono sbagliare, urtare le barriere, forare e fermarsi per le riparazioni. Premi T per le posizioni. Le trombe dei tifosi hanno un volume separato. La Mercedes-AMG GT R costa 1000 punti carriera.
+
+          ## Français
+
+          Choisissez un à cinq adversaires avec des voitures différentes. Les pilotes peuvent commettre des erreurs, percuter les barrières, crever et passer aux stands. Appuyez sur T pour connaître les positions. Le volume des trompes du public se règle séparément. La Mercedes-AMG GT R coûte 1000 points de carrière.
+
+          ## Español
+
+          Elige entre uno y cinco rivales con coches distintos. Los pilotos pueden cometer errores, chocar, pinchar y parar para reparar el coche. Pulsa T para conocer las posiciones. Las bocinas del público tienen un volumen independiente. El Mercedes-AMG GT R cuesta 1000 puntos de carrera.
+          '@
+          $path = Join-Path $env:RUNNER_TEMP 'release.md'
+          Set-Content -LiteralPath $path -Value $notes -Encoding utf8NoBOM
+          gh release create v0.11.0 APEX23-Windows-0.11.0.zip --repo Urh2006/APEX23 --target $env:GAME_SHA --title "APEX 23 za Windows 0.11.0" --notes-file $path --latest
+          if ($LASTEXITCODE -ne 0) { throw 'Release failed' }
