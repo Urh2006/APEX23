@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {smoothLoop} from './src/loop.mjs'
 import {bands,Lift,opponentSound,perspective,sampleRpm} from './src/engine-sound.mjs'
-import {half} from './src/track.mjs'
+import {half,stands,L} from './src/track.mjs'
 import {relative} from './src/traffic.mjs'
 import {newCar, vehicles} from './src/sim.mjs'
 
@@ -60,7 +60,7 @@ const audio=new AudioMix(config)
 await audio.ready
 const garage={on:false,view:0}
 const game={p:{...newCar(),rpm:5100,v:42,gas:1},rain:1,go:true,
- ai:vehicles.slice(0,3).map((v,i)=>({...newCar(3*i-2,3,v.id),rpm:5200,v:40}))}
+ ai:vehicles.slice(0,5).map((v,i)=>({...newCar(3*i-2,3,v.id),rpm:5200,v:40}))}
 function step(){
  audio.ctx.currentTime+=.02
  audio.update(true,game,garage,false,false)
@@ -78,7 +78,7 @@ for(const v of vehicles){
  game.p.shift=0;game.p.gas=0;step()
  assert.ok(audio.filter.frequency.value<bright)
  game.p.gas=1;step()
- const ids=['wind','rain','wiper','bot0roar','bot1high','bot2roar',engine]
+ const ids=['wind','rain','wiper','bot0roar','bot1high','bot2roar','bot3gtHigh','bot4stiHigh',engine]
  const before=ids.map(gain)
  if(v.id==='subaru-impreza-wrx-sti-2005')assert.ok(gain('stiTop')>0)
  const road=gain('road0'),edge=audio.edgeBus.gain.value,guide=audio.assist.gain.value
@@ -138,6 +138,43 @@ audio.update(false,game,garage,false,false)
 assert.equal(lifts,1)
 garage.on=false;config.cam=1
 step()
+// Dedicated crowd bus, one opportunity per pass, no horns over instructions.
+Object.assign(game,{time:6,sayUntil:0,exitUntil:0,fanRandom:()=>0})
+game.p.s=stands[0].s-8
+audio.attention=0
+audio.say('Straight ahead.', 'pilot')
+step()
+assert.ok(!audio.horn)
+audio.stopSpeech()
+config.hornVol=0;audio.apply();step()
+assert.ok(!audio.horn)
+close(audio.spectator.gain.value,.65)
+config.hornVol=45;audio.apply();step()
+close(audio.horns.gain.value,.45)
+const horn=audio.horn
+assert.ok(horn.g.gain.value>0&&horn.p.pan.value<0&&horn.space.positionZ.value<0)
+const approach=horn.s.playbackRate.value
+game.p.s+=16;step()
+assert.ok(horn.space.positionZ.value>0&&horn.s.playbackRate.value<approach)
+audio.attention=audio.ctx.currentTime+.2;step()
+close(horn.g.gain.value,0)
+audio.attention=0;audio.stopHorn()
+game.time=7;game.p.s=stands[1].s-5;step()
+assert.ok(!audio.horn)
+game.time=27;step()
+assert.ok(!audio.horn)
+game.p.s=L+stands[1].s-6;step()
+assert.ok(audio.horn.p.pan.value>0)
+audio.update(true,game,garage,true,false)
+assert.ok(!audio.horn)
+game.p.s=0
+Object.assign(game.ai[4],{puncture:1,skid:.77})
+step()
+assert.ok(gain('bot4flat')>0&&gain('bot4slide')>0)
+for(const kind of ['wall','flat','contact'])audio.incident(game.p,game.ai[4],kind)
+game.ai[4].service=8;step()
+close(gain('bot4flat'),0)
+Object.assign(game.ai[4],{puncture:0,skid:0,service:0})
 console.log('Audio mix passed:',vehicles.length,'cars, full wet grid, speech, shifts, lift and Doppler')
 
 // Optional signal checks use the shipped recordings. This sums independent

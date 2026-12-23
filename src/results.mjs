@@ -27,6 +27,7 @@ export function resultData(g, c, extra) {
   v: RESULT_VERSION,
   mode: g.mode, circuit: extra.circuit, lesson: g.school ? c.lesson : -1,
   rank: g.ai.length && !g.duel ? g.rank : 0,
+  starters: g.ai.length && !g.duel ? g.ai.length+1 : 0,
   time: g.time + g.penalty,
   career: !!g.career, award: extra.award, balance: c.balance, promoted: extra.promoted,
   best: isFinite(g.best) ? g.best : null, elapsed: g.elapsed, max: g.max,
@@ -56,6 +57,7 @@ export function resultText(d) {
  const head = [known('mode.' + d.mode) + '.', known('track.' + circuit + '.label') + '.',
   school ? corner(finite(d.lesson)) + '.' : d.rank ? t('result.rank', {rank: finite(d.rank)}) : '', fmt(finite(d.time))].filter(Boolean).join(' ')
  const lines = []
+ if(d.rank && Number.isInteger(d.starters) && d.starters>=2 && d.starters<=6) lines.push(t('result.opponents',{total:d.starters}))
  if (d.career) {
   if (d.promoted !== null && d.promoted !== undefined) lines.push(d.promoted ? t('result.promoted', {stage: known('stage.' + finite(d.promoted))}) : t('result.season'))
   lines.push(t('result.points', {n: finite(d.award), balance: finite(d.balance)}))

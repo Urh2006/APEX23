@@ -13,31 +13,31 @@ Enota 4 razvojnega načrta. Različica 0.8.0 uvede jezikovno ogrodje ter popolno
 
 ## Popis izgovorjenih in prikazanih dogodkov
 
-`node i18n-inventory.mjs` izpiše povzetek po področjih. `node i18n-inventory.mjs --tsv de > de.tsv` pripravi preglednico vseh ključev s slovenskim in angleškim besedilom ter prazen stolpec za nov jezik. Stanje 0.10.0:
+`node i18n-inventory.mjs` izpiše povzetek po področjih. `node i18n-inventory.mjs --tsv de > de.tsv` pripravi preglednico vseh ključev s slovenskim in angleškim besedilom ter prazen stolpec za nov jezik. Tabela prikazuje stanje v 0.11.0.
 
 | Področje | Kje | Kanal | Ključi |
 |---|---|---|---:|
 | `call.` | Sovoznik med vožnjo | govor (sovoznik) | 22 |
 | `race.` | Stanje vožnje, servis, trki, krogi | govor in prikaz | 42 |
-| `traffic.` | Položaj tekmecev | govor (sovoznik, tipka T) | 16 |
+| `traffic.` | Položaj tekmecev | govor (sovoznik, tipka T) | 23 |
 | `hud.` | Merilniki med vožnjo | prikaz | 16 |
-| `result.` | Povzetek vožnje in analiza | govor in prikaz | 12 |
+| `result.` | Povzetek vožnje in analiza | govor in prikaz | 13 |
 | `track.` | Proge, ovinki in opisi | govor in prikaz | 79 |
 | `surface.` | Podlaga | govor in prikaz | 4 |
 | `cues.` | Zvočni znaki F9 | govor in prikaz | 22 |
-| `help.` | Pomoč F1 | govor in prikaz | 11 |
+| `help.` | Pomoč F1 | govor in prikaz | 12 |
 | `net.` | Dvoboj in povezava | govor in prikaz | 39 |
 | `speech.` | Govor, bralnik in glas | govor in prikaz | 28 |
-| `unit.` | Enote in množina | govor in prikaz | 10 |
+| `unit.` | Enote in množina | govor in prikaz | 11 |
 | `key.` | Imena tipk | govor in prikaz | 15 |
 | `bind.` | Dejanja tipk | govor in prikaz | 24 |
 | `notify.` | Kratka obvestila | govor in prikaz | 9 |
-| ostalo | Meniji, nastavitve, garaža, kariera, trgovina, premor | govor in prikaz | 330 |
-| Skupaj | | | 679 |
+| ostalo | Meniji, nastavitve, garaža, kariera, trgovina, premor | govor in prikaz | 338 |
+| Skupaj | | | 697 |
 
 Zunaj katalogov so še:
 
-- tehnični podatki desetih vozil v `src/vehicles.mjs` (`text.en`, `text.de`, `text.it`, `text.fr`, `text.es`),
+- tehnični podatki enajstih vozil v `src/vehicles.mjs` (`text.en`, `text.de`, `text.it`, `text.fr`, `text.es`),
 - 24 sporočil zunanjega zaganjalnika v `Launcher.cs` v šestih jezikih, vključno s ponudbo in potekom posodobitve,
 - navodila `Navodila.txt` (slovensko) in `Instructions.txt` (angleško),
 - napisi in plakati ob progi v `src/view.mjs`, ki ostanejo del prizorišča in se ne prevajajo,

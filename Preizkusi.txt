@@ -1,3 +1,13 @@
+APEX 23 — preizkusi različice 0.11.0 za Windows, 23. december 2026
+
+V samodejnih preizkusih smo preverili 30 primerov zaganjalnika, 697 jezikovnih ključev v šestih jezikih in 99 krogov s pomagali brez trka v ograjo. Preizkus 1980 startnih vrst je preveril od enega do pet različnih tekmecev za vseh 11 vozil. Pri prenosu preizkusnega profila 0.10.0 smo preverili tudi tipke, barve, zgodovino, lastništvo, točke, nakup in ločen stari zapis.
+
+V 27 simulacijah po dva kroga s petimi tekmeci smo kombinirali tri proge, tri vremenske nastavitve in tri stopnje. Igralčevo vozilo je vozilo z vsemi pomagali. Med 135 tekmeci smo našteli 21 trkov v ograjo, 23 medsebojnih stikov in 8 predrtih gum. Tekmeci so opravili 8 popravil. Število dogodkov je odvisno od sestave dirke. Na ravnem suhem preskusnem odseku je Mercedes pri polnem plinu in samodejnem prestavljanju dosegel 100 km/h po 3,60 sekunde in največ 318 km/h.
+
+V ločenem profilu brskalnika smo z WebGL preverili garažo, nakup, menije v šestih jezikih, vseh 56 učinkov, skladnost startne vrste z dirko in menjave števila tekmecev. S tipkovnico smo odprli seznam petih tekmecev, prebrali poročilo T in spremenili glasnost fanfar. Preizkus mešalnika preverja stran tribune, približevanje in oddaljevanje, presledek med fanfarami, utišanje med govorom in opozorili, poškodbe ter premor.
+
+Ločeno je treba v tej izdaji preveriti še govor z dejanskima bralnikoma JAWS in NVDA, fizični volan, razumljivost med dirko na slušalkah ter dvoboj na dveh računalnikih.
+
 APEX 23 — preizkusi različice 0.10.0 za Windows, 19. december 2026
 
 Samodejni preizkusi so zajeli 30 preverjanj zaganjalnika, 679 jezikovnih ključev v šestih jezikih in 90 krogov s pomagali brez trka v zid. Preverjeni so prenos profila iz 0.9.0, ohranitev starega zapisa, nakupi, barve, identifikatorji v dvoboju, različna geometrija karoserij, obe stopnji podrobnosti in zvočna mešanica. Meritve z dejanskimi posnetki ocenijo utišanje motorjev in vremena med govorom na približno 8 dB pred končno obdelavo.

@@ -1,6 +1,7 @@
 import {Spotter,describeCars,nearby} from './traffic.mjs'
 import {L,bounds,cornerSpeed,clamp,wrap,road,half,limit,gravel,next,corners,surfaces,recommendation,guide} from './track.mjs'
-import {newCar,change,drive,recover,bot,contact,damageCar} from './sim.mjs'
+import {newCar,change,drive,recover,contact,damageCar} from './sim.mjs'
+import {lineUp,startRival,runRival,randomStream} from './rivals.mjs'
 import {getVehicle,normalizeColor,resolveVehicleId} from './vehicles.mjs'
 import {t,getLanguage} from './i18n.mjs'
 const $=s=>document.getElementById(s)
@@ -16,7 +17,7 @@ export const stageNames=named('stage.',[0,1,2])
 // Names of the bound keys, set by the menu before a drive so spoken hints match custom controls.
 export const keyLabels={}
 export class Race{
- constructor(c,mode,audio,link,vibrate){
+ constructor(c,mode,audio,link,vibrate,seed=Math.floor(Math.random()*4294967296)){
   Object.assign(this,{c,mode,audio,link,vibrate})
   this.school=mode==='school';this.practice=mode==='free';this.duel=mode==='duel';this.career=mode==='career'
   this.comp=mode==='race'||this.career
@@ -29,7 +30,15 @@ export class Race{
   this.resetCues()
   const vehicle=getVehicle(c.car)
   this.p=newCar(0,this.comp?-2.65:this.duel?(link.host?-2.5:2.5):0,vehicle.id)
-  this.ai=this.comp?[newCar(0,2.77),newCar(-8,-2.77),newCar(-8,2.77)]:this.duel?[link.other]:[]
+  this.ai=this.comp?lineUp(c,this.weather,seed).map((driver,i)=>startRival(driver,seed,i)):this.duel?[link.other]:[]
+  this.field=[this.p,...this.ai]
+  this.fanRandom=randomStream(seed^0x5821a6)
+  this.cheerUntil=0
+  this.onIncident=(kind,b)=>{
+   // The sound and visual effects belong to this car, never shake the player's wheel.
+   if(kind==='wall'){b.sparkUntil=this.time+.34;b.wallUntil=this.time+3}
+   if(Math.abs(wrap(b.s-this.p.s+L/2)-L/2)<82)this.audio.incident?.(this.p,b,kind)
+  }
   if(this.duel){
    const opp=getVehicle(link.remoteCar)
    Object.assign(link.other,newCar(0,link.host?2.5:-2.5,opp.id),{time:0,color:normalizeColor(link.remoteColor,opp.visual.defaultColor)})
@@ -59,10 +68,10 @@ export class Race{
    if(k==='over'&&this.time>=this.flatUntil)this.alert(t('race.overRev'),1.1)
   }
  }
- get traffic(){return describeCars(this.p,this.ai,this.duel)}
+ get traffic(){return describeCars(this.p,this.ai,this.duel,this.time)}
  reportTraffic(){
   this.spotter.next=this.time+5
-  this.reportUntil=this.time+Math.min(5,this.ai.length*1.65)
+  this.reportUntil=this.time+Math.min(14,this.ai.length*3.1)
   return this.traffic
  }
  get flatMessage(){return t(this.p.puncture<0?'race.flatLeft':'race.flatRight',{key:this.repairKey||'P'})}
@@ -258,12 +267,29 @@ export class Race{
    this.notes(dt,before,u)
   }
   if(this.comp){
-   this.ai.forEach((b,i)=>{
-    const pace=(this.career?[.81,.879,.933][c.level]:[.804,.894,.976][c.difficulty])-i*.026
-    if(!b.done){bot(b,dt,this.rain,pace,[p,...this.ai],i);contact(p,b,this.event,c);if(b.s>=L*this.laps)b.done=this.time}
-   })
+   const level=this.career?c.level:c.difficulty
+   const pace=(this.career?[.87,.947,1.005]:[.837,.942,1.017])[level]??.94
+   for(const b of this.ai){
+    if(b.done)continue
+    runRival(b,dt,this.rain,pace,this.field,level,c.damage,L*this.laps-b.s,this.onIncident)
+    contact(p,b,this.event,c)
+    if(b.s>=L*this.laps)b.done=this.time
+   }
    for(let i=0;i<this.ai.length;i++)for(let j=i+1;j<this.ai.length;j++){
-    if(!this.ai[i].done)contact(this.ai[i],this.ai[j],()=>{},c)
+    const a=this.ai[i],b=this.ai[j]
+    if(!a.done&&contact(a,b,()=>{},c))this.onIncident('contact',a)
+   }
+   for(const b of this.ai){
+    if(b.puncture&&!b.hadFlat)this.onIncident('flat',b)
+    b.hadFlat=!!b.puncture
+    if(b.service||b.ghost||b.done||p.service||p.ghost){b.wasAhead=null;continue}
+    const gap=b.s-p.s
+    if(gap>3&&gap<22)b.wasAhead=true
+    if(gap< -3&&gap> -22)b.wasAhead=false
+    if(Math.abs(gap)<3&&b.wasAhead!=null&&((gap<0)===b.wasAhead)&&this.time>4){
+     this.cheerUntil=this.time+3.1
+     b.wasAhead=null
+    }
    }
   }
   if(this.duel&&this.link.host){

@@ -157,3 +157,9 @@ Zanke sportLow, sportMid, sportHigh, eightLow, eightTruck in eightGT so izvirna 
 Pri umerjanju smo za referenco poslušali BOOM Library CARS – Everyday Cars (BMW 318i) in Cars – V8 Standard Edition (GT500). Pri štirivaljniku smo ocenili 1395, 2910 in 4290 vrtljajev na minuto ter pri V8 960 vrtljajev na minuto. V igri ni izsekov teh posnetkov.
 
 Brin S in Sava Touring si delita spodnji zanki. Kras T4, Orion GT in Iskra R uporabljajo skupni prosti tek eightLow ter obstoječo zanko gtMid in učinek zagona gtIgnition. Vsak od petih avtomobilov ima drugačen zvok pri visokih vrtljajih. Prehodi, poudarki harmonikov, jakost izpuha in omejitve vrtljajev se razlikujejo po modelu.
+
+APEX 23 0.11.0 · tribune, poškodbe in Mercedes-AMG GT R
+
+Učinke trobelj, žvižga in motorja V8 smo ustvarili za igro z orodjem OpenAI Sound. Posnetka smo razrezali, prilagodili višino in glasnost ter pripravili zanke s prelivanjem. To je zvočna upodobitev motorja V8. Vozilo ni bilo posneto v živo.
+
+hornOne, hornTwo, hornTrio, hornCrowd in fanWhistle so kratki odzivi s tribun. amgStart in amgPop sta zagon in izpuh ob spustu plina. amgIdle, amgMid in amgHigh so zanke za 900, 3000 in 5700 vrtljajev na minuto. Učinka flatBeat in metalSlide sestavljajo predelani izseki učinkov shift, grit, skid in bang iz obstoječe zbirke igre.

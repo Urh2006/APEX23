@@ -313,7 +313,7 @@ export class Renderer{
   cam.position.set(Math.sin(a)*rad,1.85+Math.cos(a)*.12+(settings.demo&&settings.view===1?camCfg.garageEngineHeightOffset:0),-Math.cos(a)*rad)
   cam.lookAt(0,.66,0);cam.setViewOffset(this.w,this.h,servicing?0:-this.w*(wide?.205:.215),0,this.w,this.h)
   car.doors.forEach((o,j)=>o.rotation.y=(settings.open?1:0)*(j?1:-1)*1.01)
-  car.body.rotation.set(0,0,0);car.wheels.forEach(w=>w.rotation.set(0,0,0))
+  car.body.rotation.set(0,0,0);car.wheels.forEach(w=>{w.rotation.set(0,0,0);w.scale.setScalar(1)})
   const wheel=car.wheels[settings.side<0?1:3]
   const x=wheel.position.x
   if(servicing&&settings.side&&!c.still){
@@ -361,9 +361,13 @@ export class Renderer{
    if(!a.g.visible)return
    deformation(a,b.damage,b.impactZone)
    const r=road(b.s,b.d)
-   a.g.position.set(r.x,r.y+.061,r.z)
+   a.g.position.set(r.x,r.y+.061-(b.puncture?.031:0),r.z)
    a.g.rotation.set(r.grade,-r.h-b.yaw-b.drift*.52,0,'YXZ')
    a.wheels.forEach((o,j)=>o.rotation.set(-b.wind,j%2==0?-b.wheel*.4:0,0,'YXZ'))
+   a.wheels.forEach((wheel,j)=>{
+    const flat=b.puncture&&Math.sign(j-1.5)===b.puncture&&j%2===0
+    wheel.scale.y=wheel.scale.z=flat?.81:1
+   })
    a.red.color.setHex(b.brake>.15?0xff8069:0xcf0620)
    a.body.rotation.x=-b.acc*.0036;a.body.rotation.z=b.lat*.006-(b.puncture||0)*.05
    a.doors.forEach(o=>o.rotation.y=0)
@@ -386,13 +390,22 @@ export class Renderer{
    pose(world.guest,opp)
   }else{
    if(world.guest)world.guest.g.visible=false
-   // Solo practice and duels don't need the three grid models.
-   if(ai.length&&!this.enemy.length){
-    ai.forEach((bot,i)=>this.enemy.push(buildCar(this.circuit,{
-     car:bot.car,name:['Nika','Jan','Leo'][i],num:[27,46,87][i],color:[1,2,4][i]
-    },true)))
+   // Each circuit owns its meshes. Replace stale models when the grid changes.
+   while(this.enemy.length>ai.length){
+    const old=this.enemy.pop()
+    old.g.removeFromParent();disposeCar(old)
    }
-   this.enemy.forEach((e,i)=>pose(e,ai[i]))
+   ai.forEach((bot,i)=>{
+    const {name,num,color}=bot.driver
+    const key=bot.car+':'+num+':'+color
+    let e=this.enemy[i]
+    if(e?.gridKey!==key){
+     if(e){e.g.removeFromParent();disposeCar(e)}
+     e=this.enemy[i]=buildCar(this.circuit,{car:bot.car,name,num,color},true)
+     e.gridKey=key
+    }
+    pose(e,bot)
+   })
   }
   const dust=this.dust
   if(!game.go)this.particles.length=0
@@ -400,12 +413,24 @@ export class Renderer{
    const v=road(p.s-Math.sign(p.v)*1.6,p.d+(rand()>.5?1:-1)*.96)
    this.particles.unshift({...v,age:0});this.particles.length=Math.min(74,this.particles.length)
   }
-  this.particles=this.particles.filter(pt=>(pt.age+=dt)<1.02)
-  dust.count=this.particles.length;dust.material.color.setHex(rain>.3?0xdde8fa:p.tyres[0]?0xcba376:0xf5f8ff)
+  if(dt>0&&!c.less)for(const b of ai){
+   if(b.done||b.service||b.ghost||Math.abs(wrap(b.s-p.s+L/2)-L/2)>130)continue
+   const spark=game.time<b.sparkUntil
+   if(!spark&&(b.v<7||(!b.tyres[0]&&!b.tyres[1]&&b.skid<.57&&rain<.4)||rand()>.42))continue
+   const pt=road(b.s-1.75,b.d+(spark?Math.sign(b.d)*.9:(rand()-.5)*1.75))
+   this.particles.unshift({...pt,age:0,spark,dirt:b.tyres.includes(2)||b.tyres.includes(1)})
+   this.particles.length=Math.min(74,this.particles.length)
+  }
+  this.particles=this.particles.filter(pt=>(pt.age+=dt)<(pt.spark?.34:1.02))
+  dust.count=this.particles.length;dust.material.color.setHex(0xffffff)
   this.particles.forEach((v,i)=>{
    this.tmp.position.set(v.x,v.y+.18+v.age*.62,v.z);this.tmp.scale.setScalar((.103+Math.sin(v.age*3.02)*.51)*(p.rev?.56:1));this.tmp.updateMatrix()
+   if(v.spark){this.tmp.scale.set(.034,.033,.25);this.tmp.updateMatrix()}
+   this.particleColor??=new T.Color()
+   this.particleColor.setHex(v.spark?0xffad27:rain>.3?0xdde8fa:(v.dirt??p.tyres[0])?0xcba376:0xf5f8ff)
+   dust.setColorAt(i,this.particleColor)
    dust.setMatrixAt(i,this.tmp.matrix)
-  });dust.frustumCulled=false;dust.instanceMatrix.needsUpdate=true
+  });if(dust.instanceColor)dust.instanceColor.needsUpdate=true;dust.frustumCulled=false;dust.instanceMatrix.needsUpdate=true
   this.r.render(this.circuit,cam)
  }
 }

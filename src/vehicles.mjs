@@ -18,7 +18,7 @@
  * @property {number} highSpeedScale
  *
  * @typedef {Object} VehiclePowertrain
- * @property {'rallycross' | 'gt-na' | 'turbo-boxer' | 'sport'} kind
+ * @property {'rallycross' | 'gt-na' | 'turbo-boxer' | 'biturbo-v8' | 'sport'} kind
  * @property {number} maxAccelGrip
  * @property {number} [peakTorqueNm]
  * @property {number} [efficiency]
@@ -67,7 +67,7 @@
  * @property {number} garageEngineHeightOffset
  *
  * @typedef {Object} VehicleModel
- * @property {'rx-hatch' | 'italia-coupe' | 'impreza-sedan' | 'roadster' | 'pickup' | 'estate' | 'fastback' | 'prototype'} builder
+ * @property {'rx-hatch' | 'italia-coupe' | 'impreza-sedan' | 'roadster' | 'pickup' | 'estate' | 'fastback' | 'prototype' | 'green-hell'} builder
  * @property {'rally' | 'sprint'} [aero]
  * @property {number} [roofHeight]
  * @property {number} [rimColor]
@@ -166,15 +166,15 @@ export const paints = ['grafitna', 'bela', 'rdeča', 'smaragdna', 'oranžna', 'v
 
 export const VEHICLE_ID_PATTERN = /^(?=.*[a-z])[a-z0-9][a-z0-9-]{0,47}$/
 
-const sportBuilders = new Set(['roadster', 'pickup', 'estate', 'fastback', 'prototype'])
+const sportBuilders = new Set(['roadster', 'pickup', 'estate', 'fastback', 'prototype', 'green-hell'])
 export const KNOWN_BUILDERS = new Set(['rx-hatch', 'italia-coupe', 'impreza-sedan', ...sportBuilders])
-export const KNOWN_POWERTRAINS = new Set(['rallycross', 'gt-na', 'turbo-boxer', 'sport'])
+export const KNOWN_POWERTRAINS = new Set(['rallycross', 'gt-na', 'turbo-boxer', 'biturbo-v8', 'sport'])
 export const KNOWN_CATEGORIES = new Set(['rallycross', 'gt', 'rally-street'])
 export const KNOWN_LEGACY_GROUPS = new Set(['rxColor', 'gtColor', 'stiColor'])
-export const EFFECT_KEYS = 'sportLow sportMid sportHigh eightLow eightTruck eightGT stiIdle stiMid stiHigh stiPop idle idle2 mid roar high start gravel stones grass road wet pebbles grit tyre skid shift gear turbo rain wiper crowd fans open close bang wind gtIdle gtMid gtHigh gtIgnition clap cheer roarFans stadium'.split(' ')
+export const EFFECT_KEYS = 'hornOne hornTwo hornTrio hornCrowd fanWhistle flatBeat metalSlide amgStart amgPop amgIdle amgMid amgHigh sportLow sportMid sportHigh eightLow eightTruck eightGT stiIdle stiMid stiHigh stiPop idle idle2 mid roar high start gravel stones grass road wet pebbles grit tyre skid shift gear turbo rain wiper crowd fans open close bang wind gtIdle gtMid gtHigh gtIgnition clap cheer roarFans stadium'.split(' ')
 export const KNOWN_EFFECT_KEYS = new Set(EFFECT_KEYS)
 export const KNOWN_ENGINE_LOOPS = new Set(
- 'sportLow sportMid sportHigh eightLow eightTruck eightGT idle idle2 mid roar high stiIdle stiMid stiHigh gtIdle gtMid gtHigh'.split(' ')
+ 'amgIdle amgMid amgHigh sportLow sportMid sportHigh eightLow eightTruck eightGT idle idle2 mid roar high stiIdle stiMid stiHigh gtIdle gtMid gtHigh'.split(' ')
 )
 
 // Canadian STi 6MT, 225/45 R17, final drive 3.9. Speed at the simulated rev limiter.
@@ -849,6 +849,93 @@ export const vehicles = [
   description:['Dirkalni prototip s sredinskim motorjem V8','Racing prototype with a mid-mounted V8',
    'Rennprototyp mit V8-Mittelmotor','Prototipo da corsa con motore V8 centrale',
    'Prototype de course à moteur V8 central','Prototipo de competición con motor V8 central']
+ }),
+ defineVehicle({
+  id:'mercedes-amg-gt-r-2017', name:'Mercedes-AMG GT R', price:1000,
+  meta:{badge:'V8 BITURBO · RWD',drivetrainSpeech:'zadnji pogon.',category:'gt',fictional:false,year:2017},
+  dimensions:{length:4.551,width:2.007,height:1.284},
+  model:{builder:'green-hell',paletteOverrides:{3:0x72bc35}},
+  visual:{defaultColor:3,legacyColorGroup:'gtColor'},
+  camera:{cockpitHeight:1.018,garageSpan:8.38,garageEngineAngle:.14,garageEngineHeightOffset:.23},
+  physics:{
+   ...rxPhysicsBase,power:585,top:318,grip:1.045,gears:7,redline:7000,
+   idleRpm:850,garageIdleRpm:900,shiftTime:.074,gravelPenalty:.36,
+   mass:1555,wheelbase:2.63,wheelRadius:.3515,rwd:true,
+   // C190, 325/30 ZR20. Nominal circumference, 3.88 final drive.
+   ratios:[0,...[3.08,2.19,1.63,1.29,1.03,.84,.69].map(r=>Math.PI*.703*7000*.06/(3.88*r))],
+   upshiftRatio:.965,downshiftRatio:.74,clutchSlipSpeed:36,clutchSlipRpm:2750,
+   brakeAccel:13.12,corneringGrip:14.9,coachDecel:10.45,rollingDrag:.186,aeroDrag:.000309,
+   autoBrake:{gravelSpeedScale:.925,highSpeedThreshold:35,highSpeedLookahead:.53,highSpeedScale:.94},
+   powertrain:{kind:'biturbo-v8',peakTorqueNm:700,efficiency:.902,maxAccelGrip:8.01}
+  },
+  audio:{
+   ignition:{key:'amgStart',raceRate:1,garageRate:1},shift:{style:'dct'},
+   lift:{threshold:3850,style:'pop',key:'amgPop',gain:.29,backGain:.43,rate:1,pan:.08},
+   bands:[1360,2340,3670,4990],opponentKey:'amgHigh',
+   layers:[
+    {id:'amgIdle',key:'amgIdle',band:'low',gain:.86,backGain:.98,pan:-.06},
+    {id:'amgCruise',key:'amgMid',band:'mid',gain:.84,cabinGain:.71,backGain:1,pan:.06},
+    {id:'amgPower',key:'amgHigh',band:'high',gain:.97,backGain:1.08,powerBase:.52,powerScale:.48,pan:-.04}
+   ],
+   harmonics:{orders:[1.5,2,4,8,12],gains:[.029,.054,.072,.034,.013],powerBase:.4,powerScale:.6,shiftScale:.42},
+   whine:{baseFreq:810,rpmSpan:2290,speedFactor:2,gain:.008}
+  },
+  specs:[
+   "Mercedes-AMG GT R. Dvosedežni kupe iz leta 2017 z zadnjim pogonom.",
+   "Osemvaljnik V8 z dvema turbopolnilnikoma in prostornino 3.982 kubičnih centimetrov.",
+   "585 konjskih moči pri 6.250 vrtljajih na minuto. Navor 700 njutonmetrov od 1.900 do 5.500 vrtljajev na minuto.",
+   "Sedemstopenjski menjalnik z dvojno sklopko je pri zadnji osi. Avto ima tudi krmiljenje zadnjih koles.",
+   "Po tovarniških podatkih od 0 do 100 kilometrov na uro v 3,6 sekunde. Največja hitrost je 318 kilometrov na uro.",
+   "Dolžina 4.551, širina 2.007, višina 1.284 in medosna razdalja 2.630 milimetrov. Masa brez voznika po standardu DIN je 1.555 kilogramov.",
+   "V igri so vozne lastnosti, zvok in videz približki."
+  ],
+  text:{
+   en:{drivetrainSpeech:"rear-wheel drive.",specs:[
+    "Mercedes-AMG GT R. Two-seat coupé from 2017 with rear-wheel drive.",
+    "Twin-turbo V8 with a displacement of 3,982 cubic centimetres.",
+    "585 metric horsepower at 6,250 revolutions per minute. Torque of 700 newton metres from 1,900 to 5,500 revolutions per minute.",
+    "The seven-speed dual-clutch gearbox sits at the rear axle. The car also has rear-wheel steering.",
+    "Factory figures. Zero to 100 kilometres per hour in 3.6 seconds. Top speed of 318 kilometres per hour.",
+    "Length 4,551, width 2,007, height 1,284 and wheelbase 2,630 millimetres. DIN weight without the driver is 1,555 kilograms.",
+    "Handling, sound and appearance are approximations in the game."
+   ]},
+   de:{drivetrainSpeech:"Hinterradantrieb.",specs:[
+    "Mercedes-AMG GT R. Zweisitziges Coupé von 2017 mit Hinterradantrieb.",
+    "V8-Biturbomotor mit 3.982 Kubikzentimetern Hubraum.",
+    "585 PS bei 6.250 Umdrehungen pro Minute. 700 Newtonmeter von 1.900 bis 5.500 Umdrehungen pro Minute.",
+    "Das Siebengang-Doppelkupplungsgetriebe sitzt an der Hinterachse. Auch die Hinterräder lenken mit.",
+    "Werksangaben. Von 0 auf 100 Kilometer pro Stunde in 3,6 Sekunden. Höchstgeschwindigkeit 318 Kilometer pro Stunde.",
+    "Länge 4.551, Breite 2.007, Höhe 1.284 und Radstand 2.630 Millimeter. Leergewicht nach DIN ohne Fahrer 1.555 Kilogramm.",
+    "Fahrverhalten, Klang und Aussehen sind im Spiel angenähert."
+   ]},
+   it:{drivetrainSpeech:"trazione posteriore.",specs:[
+    "Mercedes-AMG GT R. Coupé a due posti del 2017 a trazione posteriore.",
+    "Motore V8 biturbo da 3.982 centimetri cubi.",
+    "585 cavalli a 6.250 giri al minuto. Coppia di 700 newton metri da 1.900 a 5.500 giri al minuto.",
+    "Il cambio a doppia frizione a sette rapporti è sull’asse posteriore. Anche le ruote posteriori sono sterzanti.",
+    "Dati di fabbrica. Da 0 a 100 chilometri orari in 3,6 secondi. Velocità massima di 318 chilometri orari.",
+    "Lunghezza 4.551, larghezza 2.007, altezza 1.284 e passo 2.630 millimetri. Massa a vuoto secondo la norma DIN, senza conducente, 1.555 chilogrammi.",
+    "Nel gioco il comportamento su strada, il suono e l’aspetto sono approssimativi."
+   ]},
+   fr:{drivetrainSpeech:"propulsion arrière.",specs:[
+    "Mercedes-AMG GT R. Coupé deux places de 2017 à propulsion arrière.",
+    "Moteur V8 biturbo de 3 982 centimètres cubes.",
+    "585 chevaux à 6 250 tours par minute. Couple de 700 newtons-mètres de 1 900 à 5 500 tours par minute.",
+    "La boîte à double embrayage à sept rapports est montée sur l’essieu arrière. Les roues arrière sont directrices.",
+    "Données constructeur. De 0 à 100 kilomètres par heure en 3,6 secondes. Vitesse maximale de 318 kilomètres par heure.",
+    "Longueur 4 551, largeur 2 007, hauteur 1 284 et empattement 2 630 millimètres. Masse à vide selon la norme DIN, sans conducteur, 1 555 kilogrammes.",
+    "La conduite, le son et l’apparence sont reproduits de façon approximative dans le jeu."
+   ]},
+   es:{drivetrainSpeech:"tracción trasera.",specs:[
+    "Mercedes-AMG GT R. Cupé biplaza de 2017 con tracción trasera.",
+    "Motor V8 biturbo de 3.982 centímetros cúbicos.",
+    "585 caballos a 6.250 revoluciones por minuto. Par de 700 newton metro entre 1.900 y 5.500 revoluciones por minuto.",
+    "La caja de siete marchas y doble embrague va en el eje trasero. Las ruedas traseras también son direccionales.",
+    "Datos de fábrica. De 0 a 100 kilómetros por hora en 3,6 segundos. Velocidad máxima de 318 kilómetros por hora.",
+    "Longitud 4.551, anchura 2.007, altura 1.284 y distancia entre ejes 2.630 milímetros. Peso sin conductor según la norma DIN, 1.555 kilogramos.",
+    "El comportamiento, el sonido y el aspecto del coche en el juego son aproximados."
+   ]}
+  }
  })
 ]
 

@@ -6,6 +6,16 @@ Dostopna dirkaška igra za Windows x64. Igro lahko voziš po zvoku, z grafičnim
 
 **[Prenesi različico za Windows](https://github.com/Urh2006/APEX23/releases/latest)** in med prilogami izberi ZIP, ki se začne z APEX23-Windows. Razširi ga v prazno mapo s pravico pisanja. Zaženi **Apex23.exe** v glavni mapi. Potrebuješ .NET Framework 4.8 in Microsoft Edge WebView2 Runtime. Za sistemski govor v slovenščini priporočamo glas Microsoft Lado.
 
+## Dirke v 0.11.0
+
+V **Hitri dirki** s puščicama levo in desno v četrti vrstici izberi od enega do pet tekmecev. Privzeto so trije. Pojdi eno vrstico niže in odpri **Startno vrsto**. Vsak tekmec vozi drug avtomobil, tudi tvojega v seznamu ni. Tipka **T** med vožnjo prebere imena, avtomobile, položaj, razdaljo in težave. Nika, Jan, Leo, Sara in Rok se različno odločajo pri zaviranju in prehitevanju. Ob napaki lahko zdrsnejo ali trčijo. S poškodbami so mogoče tudi predrte gume in servis. V Karieri proti enemu tekmecu napreduješ z zmago, sicer tudi z drugim mestom.
+
+V **Nastavitvah** je število tekmecev v meniju **Pomoč pri vožnji** za Stopnjo. Pod **Zvok in glasba** je za Navijači ločena glasnost fanfar. Privzeta glasnost je 45 odstotkov. Fanfare se občasno oglasijo s strani tribune. Med napovedmi in opozorili se umaknejo.
+
+**Mercedes-AMG GT R (2017)** je enajsti avto. V Garaži odpri Izbiro vozila. Enter na Mercedesu porabi 1000 točk kariere. Za dvoboj z njim oba uporabita vsaj 0.11.0. Profil se prenese v `apex23-04`. Zapis iz 0.10.0 ostane na voljo za povratek.
+
+[Mercedes-Benz, tehnični podatki GT R](https://presse.mercedes-benz.at/news-mercedes-amg-gt-familie?id=53608&l=deutsch&menueid=0) so podlaga za mere, maso DIN, navor, moč, prestavna razmerja in zmogljivosti. Pri omejitvi na 7000 vrtljajev na minuto smo se oprli na [ameriško specifikacijo modelnega leta 2019](https://media.mbusa.com/news/2019-mercedes-amg-gt-r-coupe-specifications). Oprijem, zaviranje, zračni upor, zvočni posnetki in 3D-model so igralni približki.
+
 ## Garaža v 0.10.0
 
 Med desetimi vozili je pet novih izvirnih modelov. Brin S dobiš brezplačno. V garaži lahko s točkami kariere kupiš še Kras T4 (300), Savo Touring (500), Orion GT (800) in Iskro R (1500). Enter na vozilu s ceno takoj potrdi nakup. F10 omogoča tudi naključno izbiro drugega vozila, ki ga že imaš.
@@ -44,10 +54,11 @@ Za gradnjo v Windows PowerShell potrebuješ prevajalnik C# iz .NET Framework 4.8
 - `node i18n-test.mjs` preveri vse jezikovne kataloge, uporabo vseh ključev, množino, decimalna števila, proge, tekmece, podatke vozil in povzetke vožnje v vseh jezikih. `node i18n-inventory.mjs` izpiše popis besedil.
 - `node vehicles-test.mjs` preveri trajne identifikatorje, preverjanje registra, migracijo profilov iz 0.4–0.6, lastništvo, ločene barve, zgodovino, povratek iz servisa, menjavo zvočne zanke in dvoboj med usklajenima odjemalcema.
 - `./build.ps1 -Test -Archive` preizkusi omrežno povezavo s prenosom starega paketa 0.5.0 brez namestitve.
-- `node mix-test.mjs --recordings` z nameščenim FFmpeg preveri 17 motornih zank in tri vremenske posnetke ter oceni spremembo ravni motorjev in vremena med govorom. Ocena uporablja ciljne glasnosti pred filtri, prostorsko obdelavo in kompresijo. Razumljivost govora preveri še s slušalkami v dežju s tremi tekmeci.
+- `node rivals-test.mjs` preveri izbiro vozil in zvokov, napredovanje, prenos profila iz 0.10.0, zmogljivosti Mercedesa, trk, servis in govorna opozorila.
+- `node mix-test.mjs --recordings` z nameščenim FFmpeg preveri 20 motornih zank in tri vremenske posnetke ter oceni spremembo ravni motorjev in vremena med govorom. Ocena uporablja ciljne glasnosti pred filtri, prostorsko obdelavo in kompresijo. Razumljivost govora preveri še s slušalkami v dežju s petimi tekmeci.
 - `node loop-test.mjs --recordings` z nameščenim FFmpeg preveri stike zank motorja Subaru in spremembo povprečne ravni zvoka.
 - `./build.ps1` pripravi prenosni ZIP iz sledene vsebine in novega zaganjalnika v Launcher.cs. Pred izdajo uskladi VERSION, meni O igri, nogo in navodila. Nove datoteke najprej dodaj v Git.
-- Objavi stabilno oznako oblike v0.10.0 s priponko APEX23-Windows-0.10.0.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
+- Objavi stabilno oznako oblike v0.11.0 s priponko APEX23-Windows-0.11.0.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
 - `./build.ps1 -Test -Live` po objavi dodatno preveri prenos z GitHuba in kontrolno vsoto.
 
 [Navodila](Navodila.txt) · [Instructions](Instructions.txt) · [Jeziki](JEZIKI.md) · [Avtorji in licence posnetkov](Posnetki.txt) · [Razvojni načrt](ROADMAP.md) · [Preglednica funkcij](FEATURES.md)

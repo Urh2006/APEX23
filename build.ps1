@@ -14,6 +14,8 @@ if ($Test) {
         if ($LASTEXITCODE) { throw 'Launcher checks failed' }
         node .\vehicles-test.mjs
         if ($LASTEXITCODE) { throw 'Vehicle registry and profile checks failed' }
+        node .\rivals-test.mjs
+        if ($LASTEXITCODE) { throw 'Opponent and service checks failed' }
         node .\i18n-test.mjs
         if ($LASTEXITCODE) { throw 'Language checks failed' }
         node .\drive-test.mjs

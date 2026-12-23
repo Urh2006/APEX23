@@ -37,7 +37,7 @@ const LEGACY_MAP = [
  [3, 'ferrari-458-italia'],
  [4, 'subaru-impreza-wrx-sti-2005']
 ]
-assert.equal(vehicles.length, 10)
+assert.equal(vehicles.length, 11)
 assert.deepEqual(vehicles.filter(v => v.legacyIndex !== undefined).map(v => v.id), LEGACY_MAP.map(([, id]) => id))
 for (const [legacyIdx, expectedId] of LEGACY_MAP) {
  assert.equal(parseVehicleRef(legacyIdx), expectedId)
@@ -49,7 +49,8 @@ for (const [legacyIdx, expectedId] of LEGACY_MAP) {
 assert.equal(parseVehicleRef(99), null)
 assert.equal(parseVehicleRef('../bad'), null)
 assert.equal(resolveVehicleId('unknown-car'), defaultVehicleId)
-assert.equal(EFFECT_KEYS.length, 44)
+assert.equal(EFFECT_KEYS.length, 56)
+assert.equal(new Set(EFFECT_KEYS).size, EFFECT_KEYS.length)
 
 // Reject invalid vehicle definitions (including digit-only IDs and runtime physics/audio fields)
 {
@@ -176,7 +177,7 @@ const blank = {
  assert.ok(Array.isArray(safe.custom))
 }
 
-// Storage loading leaves legacy apex23-01 untouched (rollback safety), recovers from corrupt/empty apex23-03
+// Storage loading leaves legacy apex23-01 untouched (rollback safety), recovers from corrupt/empty apex23-04
 {
  const store = new Map([[LEGACY_STORAGE_KEY, JSON.stringify({car: 4, color: 1, balance: 1234, owned: [0, 3, 4]})]])
  const storage = {getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v)}
@@ -185,7 +186,7 @@ const blank = {
  assert.equal(loaded1.color, 1)
  assert.equal(loaded1.balance, 1234)
 
- // Corrupt JSON or empty/structurally incomplete apex23-03 falls back to valid apex23-01
+ // Corrupt JSON or empty/structurally incomplete apex23-04 falls back to valid apex23-01
  for (const bad of ['{broken json', '{}', '{"profile":0,"custom":null}', 'null', '[]']) {
   store.set(STORAGE_KEY, bad)
   const recovered = loadStoredProfile(storage, blank, binds, basic)
@@ -196,7 +197,7 @@ const blank = {
  // Null storage (e.g. blocked localStorage) returns safe defaults without throwing
  assert.equal(loadStoredProfile(null, blank, binds, basic).car, defaultVehicleId)
 
- // Valid apex23-03 takes precedence while leaving apex23-01 intact for Previous/Apex23.exe
+ // Valid apex23-04 takes precedence while leaving apex23-01 intact for Previous/Apex23.exe
  storage.setItem(STORAGE_KEY, JSON.stringify({...loaded1, car: 'ferrari-458-italia'}))
  assert.equal(JSON.parse(store.get(LEGACY_STORAGE_KEY)).car, 4)
  const loaded2 = loadStoredProfile(storage, blank, binds, basic)
@@ -210,7 +211,7 @@ const blank = {
  const store=new Map([['apex23-02',old],['apex23-01',JSON.stringify({car:0})]])
  const load=()=>loadStoredProfile({getItem:k=>store.get(k)},blank,binds,basic)
  assert.equal(PREVIOUS_STORAGE_KEY,'apex23-02')
- assert.equal(STORAGE_KEY,'apex23-03')
+ assert.equal(STORAGE_KEY,'apex23-04')
  const c=load()
  assert.deepEqual([c.car,c.color,c.lang,c.history[0].head],['vihar-rs',4,'fr','Course'])
  for(const [i,id] of ['brin-s','kras-t4','sava-touring','orion-gt','iskra-r'].entries()){

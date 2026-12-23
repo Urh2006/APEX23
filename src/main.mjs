@@ -1,7 +1,8 @@
 import {AudioMix,songNames,post} from './audio.mjs'
 import {Renderer} from './view.mjs'
 import {vehicles,defaultVehicleId,getVehicle,starterVehicleIds,vehicleText} from './vehicles.mjs'
-import {STORAGE_KEY,PREVIOUS_STORAGE_KEY,LEGACY_STORAGE_KEY,defaultCarColors,loadStoredProfile,selectVehicle,setVehicleColor,buyOrSelectVehicle} from './profile.mjs'
+import {lineUp,advances} from './rivals.mjs'
+import {STORAGE_KEY,GARAGE10_KEY,PREVIOUS_STORAGE_KEY,LEGACY_STORAGE_KEY,defaultCarColors,loadStoredProfile,selectVehicle,setVehicleColor,buyOrSelectVehicle} from './profile.mjs'
 import {corners,L,clamp,courses,circuit,setCircuit} from './track.mjs'
 import {Race,dashboard,fmt,tracks,modes,camNames,stageNames,keyLabels} from './race.mjs'
 import {Link} from './peer.mjs'
@@ -9,7 +10,7 @@ import {t,list,LANGUAGES,setLanguage,getLanguage,detectLanguage} from './i18n.mj
 import {resultData,resultText,driverText} from './results.mjs'
 const $=s=>document.getElementById(s)
 const key=STORAGE_KEY
-const GAME_VERSION='Demo 0.10.0'
+const GAME_VERSION='Demo 0.11.0'
 const profileName=i=>i>=0&&i<3?t('profile.'+i):''
 const presets=[
  {speak:true,navigator:true,coach:true,traffic:true,exitCue:0,sayGround:true,guide:true,edge:true,size:100,hud:100,theme:0,edges:false,line:false,outline:false,dim:false,still:false,glare:true,shake:true,less:false,solid:false,bold:false,stroke:2},
@@ -26,14 +27,14 @@ const binds=[
 ].map(([id,k])=>[id,'',k])
 const actionName=id=>t('bind.'+id)
 const basic=Object.fromEntries(binds.map(([id,n,k])=>[id,k]))
-const blank={...presets[0],lang:detectLanguage(globalThis.navigator?.languages||[]),voiceNames:{},profile:-1,circuit:0,keyAssist:true,progressive:true,uiVol:65,fansVol:65,sceneMusic:true,custom:[],color:0,carColors:defaultCarColors(),num:'23',name:'Miha',car:defaultVehicleId,owned:starterVehicleIds(),level:0,wins:0,balance:0,reader:'auto',
+const blank={...presets[0],lang:detectLanguage(globalThis.navigator?.languages||[]),voiceNames:{},profile:-1,circuit:0,keyAssist:true,progressive:true,uiVol:65,fansVol:65,hornVol:45,opponents:3,sceneMusic:true,custom:[],color:0,carColors:defaultCarColors(),num:'23',name:'Miha',car:defaultVehicleId,owned:starterVehicleIds(),level:0,wins:0,balance:0,reader:'auto',
  engine:74,turnPan:60,tyre:67,groundVol:70,edgeVol:90,exitVol:78,enemies:46,voice:96,copilot:100,amb:64,effects:72,music:45,lastMusic:45,song:0,beacon:74,rate:115,
  interval:0,automatic:true,autoBrake:true,autoSteer:true,difficulty:0,laps:3,weather:0,damage:true,cam:0,fov:57,eco:false,opacity:95,
  edgeColor:'#f6ff19',ink:'#ffffff',paper:'#132236',history:[],bindings:{...basic},lesson:0,vibration:true,wheel:false,turnAxis:0,gasAxis:2,brakeAxis:3,invert:true}
 let storage=null
 try{storage=localStorage}catch{}
 let firstStart=true
-try{firstStart=![STORAGE_KEY,PREVIOUS_STORAGE_KEY,LEGACY_STORAGE_KEY].some(k=>storage?.getItem(k))}catch{}
+try{firstStart=![STORAGE_KEY,GARAGE10_KEY,PREVIOUS_STORAGE_KEY,LEGACY_STORAGE_KEY].some(k=>storage?.getItem(k))}catch{}
 let c=loadStoredProfile(storage,blank,binds,basic)
 setLanguage(c.lang);c.lang=getLanguage()
 // Show the startup screen in the profile's language while init waits for the host, voices and keyboard.
@@ -226,18 +227,23 @@ function paintEdit(label,k){
  },false,6),t('edit.colorHint'),c[k])
 }
 const quick=(m)=>{mode=m;go('setup')}
+let gridSeed=Math.floor(Math.random()*4294967296),gridMode='race'
 function createMenu(){
  let v=getVehicle(c.car),prior=c.car,track=courses[circuit];detail=''
  const changeCar=()=>{selectVehicle(c,c.car,prior)}
  const back_=act(t('ui.back'),back)
  const selection=sub(t('menu.selection'),'selection',t('menu.selectionHint',{track:track.name,car:v.name}))
+ const countRow=()=>range(t('setup.opponents'),'opponents',1,5,1,n=>t('unit.opponents',{n}),t('setup.opponentsHint'))
+ const gridRow=m=>act(t('setup.grid'),()=>{gridMode=m;go('grid')},'',t('unit.opponents',{n:c.opponents}))
+ const paintNames=list('paint')
+ if(v.model.builder==='green-hell')paintNames[3]=t('paint.amgGreen')
  const driverSub=()=>sub(t('menu.driver'),'driver',driverState())
  switch(current){
  case 'welcome':
   title=t('welcome.title');detail=t('welcome.detail');rows=[...profileRows(true),languageRow()];break
  case 'home':
   title=t('home.title');rows=[
-   act(t('home.race'),()=>quick('race'),t('home.raceHint')),
+   act(t('home.race'),()=>quick('race'),t('home.raceHint',{n:c.opponents})),
    act(t('home.free'),()=>quick('free'),t('home.freeHint')),
    act(t('home.clock'),()=>quick('clock'),t('home.clockHint')),
    sub(t('home.school'),'school',t('home.schoolHint')),
@@ -252,8 +258,13 @@ function createMenu(){
   title=modes[mode];detail=track.name+'  ·  '+track.desc+'  ·  '+v.name
   rows=[act(t('setup.start'),()=>launch(mode),t('setup.startHint',{gas:bound('gas'),reverse:bound('reverse')})),
    option(t('setup.weather'),'weather',[...tracks],t('setup.weatherHint')),
-   ...(mode==='race'?[range(t('setup.laps'),'laps',1,8,1,'')]:[]),
+   ...(mode==='race'?[range(t('setup.laps'),'laps',1,8,1,''),countRow(),gridRow('race')]:[]),
    driverSub(),selection,sub(t('menu.track'),'track'),sub(t('menu.access'),'access'),back_];break
+ case 'grid':
+  title=t('setup.grid')
+  detail=t('unit.opponents',{n:c.opponents})
+  rows=lineUp(c,gridMode==='career'?c.level:c.weather,gridSeed).map(d=>note(t('setup.gridEntry',{name:d.name,car:getVehicle(d.car).name})))
+  rows.push(back_);break
  case 'selection':
   title=t('menu.selection');detail=t('selection.detail')
   rows=[option(t('selection.track'),'circuit',courses.map(x=>x.name+' · '+x.desc),t('selection.trackHint'),null,()=>{setCircuit(c.circuit);c.lesson=0}),
@@ -271,21 +282,21 @@ function createMenu(){
   rows=corners.map((o,i)=>act(o.name,()=>{c.lesson=i;launch('school')},t('school.cornerHint',{hint:o.hint,key:bound('rewind')})))
   rows.push(selection,driverSub(),sub(t('menu.track'),'track'),back_);break
  case 'garage':
-  title=t('menu.garage');detail=t('garage.detail',{car:v.name,paint:t('paint.'+c.color),num:c.num,name:c.name})
+  title=t('menu.garage');detail=t('garage.detail',{car:v.name,paint:paintNames[c.color],num:c.num,name:c.name})
   rows=[act(t(garage.on?'garage.engineOff':'garage.engineOn'),()=>{
    garage.on=!garage.on;if(garage.on)audio.ignition(c.car,'garage');refresh();toast(t(garage.on?'garage.running':'garage.stopped'))
   },t('garage.engineHint')),
   act(t(garage.open?'garage.doorClose':'garage.doorOpen'),()=>{garage.open=!garage.open;audio.play(garage.open?'open':'close','sfx',.86,1,-.28);refresh();toast(t(garage.open?'garage.doorOpened':'garage.doorClosed'))}),
   null,
-  option(t('garage.color'),'color',list('paint'),'',null,()=>{setVehicleColor(c,c.color)}),act(t('garage.number'),()=>setText(t('garage.number'),'num',2,/^[0-9]{1,2}$/),t('garage.numberHint'),c.num),
+  option(t('garage.color'),'color',paintNames,'',null,()=>{setVehicleColor(c,c.color)}),act(t('garage.number'),()=>setText(t('garage.number'),'num',2,/^[0-9]{1,2}$/),t('garage.numberHint'),c.num),
   act(t('garage.driver'),()=>setText(t('garage.driver'),'name',14,/^[\p{L}\p{M} .'-]{1,14}$/u),t('garage.driverHint'),c.name),sub(t('menu.specs'),'specs'),sub(t('garage.shop'),'shop'),back_]
   rows[2]=act(t('garage.listen'),()=>listen(1),t('garage.listenHint'),t('garage.view.'+garage.view),listen);break
  case 'specs':
   title=v.name;rows=[...vehicleText(v,'specs',getLanguage()).map(note),back_];break
  case 'career':
   title=t('career.title');detail=t('career.detail',{balance:c.balance,wins:c.wins})
-  rows=[act(stageNames[c.level],()=>launch('career'),t('career.hint'),(c.level+1)+' / 3'),
-   note(t('career.level.'+c.level)),selection,sub(t('career.shop'),'shop'),driverSub(),back_];break
+  rows=[act(stageNames[c.level],()=>launch('career'),c.opponents===1?t('career.oneOpponent'):t('career.hint'),(c.level+1)+' / 3'),
+   note(t('career.level.'+c.level)),countRow(),gridRow('career'),selection,sub(t('career.shop'),'shop'),driverSub(),back_];break
  case 'shop':
   title=t('shop.title');detail=t('shop.detail',{balance:c.balance})
   rows=vehicles.map(item=>act(item.name,()=>{
@@ -300,7 +311,7 @@ function createMenu(){
   title=t('driver.title');detail=driverState()
   rows=[option(t('driver.level'),'difficulty',list('driver.level'),t('driver.levelHint'),null,()=>{
    c.autoBrake=c.difficulty===0;c.autoSteer=c.difficulty===0;c.automatic=c.difficulty<2
-  }),toggle(t('driver.autoSteer'),'autoSteer',t('driver.autoSteerHint')),
+  }),countRow(),toggle(t('driver.autoSteer'),'autoSteer',t('driver.autoSteerHint')),
   toggle(t('driver.autoBrake'),'autoBrake',t('driver.autoBrakeHint')),toggle(t('driver.automatic'),'automatic',t('driver.automaticHint',{key:bound('trans')})),
   toggle(t('driver.keyAssist'),'keyAssist',t('driver.keyAssistHint')),
   toggle(t('driver.damage'),'damage',t('driver.damageHint',{key:bound('repair')})),
@@ -347,7 +358,7 @@ function createMenu(){
    option(t('audio.song'),'song',songNames,t('audio.songHint',{house:bound('house'),song:bound('song')}),null,()=>{if(!c.music)c.music=c.lastMusic}),
    range(t('audio.music'),'music',0,100,5,' %',t('audio.musicHint',{quieter:bound('quieter'),louder:bound('louder')}),()=>{if(c.music)c.lastMusic=c.music}),
    range(t('audio.engine'),'engine'),range(t('audio.turnPan'),'turnPan',0,100,5,' %',t('audio.turnPanHint')),range(t('audio.tyre'),'tyre',0,100,5,' %',t('audio.tyreHint')),range(t('audio.ground'),'groundVol',0,100,5,' %',t('audio.groundHint')),range(t('audio.enemies'),'enemies'),range(t('audio.amb'),'amb'),range(t('audio.effects'),'effects'),
-   range(t('audio.fans'),'fansVol'),range(t('audio.ui'),'uiVol'),toggle(t('audio.sceneMusic'),'sceneMusic',t('audio.sceneMusicHint')),
+   range(t('audio.fans'),'fansVol'),range(t('audio.fanHorns'),'hornVol',0,100,5,' %',t('audio.fanHornsHint')),range(t('audio.ui'),'uiVol'),toggle(t('audio.sceneMusic'),'sceneMusic',t('audio.sceneMusicHint')),
    range(t('audio.copilot'),'copilot',5,100),range(t('audio.beacon'),'beacon',5,100),range(t('audio.edge'),'edgeVol',5,100),range(t('audio.exit'),'exitVol',5,100,5,' %',t('audio.exitHint')),sub(t('menu.speech'),'speech'),back_];break
  case 'video':
   title=t('video.title');rows=[option(t('video.cam'),'cam',[...camNames]),range(t('video.fov'),'fov',40,90,5,t('unit.deg')),toggle(t('vision.shake'),'shake'),
@@ -371,6 +382,7 @@ function createMenu(){
   title=t('help.title');detail=t('help.detail')
   rows=[...[0,1,2,3,4].map(i=>note(t('help.'+i))),
    note(t('help.5',{traffic:bound('traffic'),repair:bound('repair')})),
+   note(t('help.rivals')),
    note(t('help.6',{reverse:bound('reverse')})),
    note(t('help.7')),
    ...binds.map(([k])=>note(t('help.binding',{key:bound(k),action:actionName(k)}))),back_];break
@@ -460,7 +472,8 @@ function launch(m){
  current='drive'
  audio.sceneMusic('race');save();audio.wake()
  keyLabels.gas=bound('gas');keyLabels.rewind=bound('rewind')
- race=new Race(c,m,audio,link,vibrate)
+ race=new Race(c,m,audio,link,vibrate,gridSeed)
+ if(race.comp)gridSeed=Math.floor(Math.random()*4294967296)
  race.repairKey=bound('repair')
  // Prepare the windshield, steering wheel and text on the 2D layer before the countdown.
  dashboard(race,{...c,cam:1},0)
@@ -488,7 +501,7 @@ function finish(){
  if(g.career){
   award=g.rank===1?500:g.rank===2?300:100
   c.balance+=award;if(g.rank===1)c.wins++
-  if(g.rank<=2){c.level=(c.level+1)%3;promoted=c.level}
+  if(advances(g.rank,g.ai.length)){c.level=(c.level+1)%3;promoted=c.level}
  }
  if(g.duel)duelStatus=duelResult()
  const data=resultData(g,c,{circuit,award,promoted,worst:corners.findIndex(x=>x.a===g.worstA)})

@@ -13,11 +13,12 @@ import {
 } from './vehicles.mjs'
 import {isLanguage, SOURCE_LANGUAGE} from './i18n.mjs'
 
-// 0.7–0.9 discard unknown cars when saving. Keep their profile intact on rollback.
-export const STORAGE_KEY = 'apex23-03'
+// Older releases discard unknown cars on save. Preserve all prior records on rollback.
+export const STORAGE_KEY = 'apex23-04'
+export const GARAGE10_KEY = 'apex23-03'
 export const PREVIOUS_STORAGE_KEY = 'apex23-02'
 export const LEGACY_STORAGE_KEY = 'apex23-01'
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 /** @returns {Record<string, number>} */
 export function defaultCarColors() {
@@ -111,6 +112,8 @@ export function migrateProfile(stored, blank, binds, basicBindings) {
  const data = stored && typeof stored === 'object' ? stored : {}
 
  Object.assign(c, data)
+ c.opponents = Number.isInteger(data.opponents) ? Math.min(5, Math.max(1, data.opponents)) : 3
+ c.hornVol = Number.isFinite(data.hornVol) ? Math.min(100, Math.max(0, data.hornVol)) : 45
  if (data.profile === 2) {
   c.traffic = data.traffic ?? false
   c.coach = data.coach ?? false
@@ -168,7 +171,7 @@ export function migrateProfile(stored, blank, binds, basicBindings) {
 function isUsableStoredProfile(candidate, storageKey) {
  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return false
  if (storageKey !== LEGACY_STORAGE_KEY) {
-  const version = storageKey === STORAGE_KEY ? SCHEMA_VERSION : 2
+  const version = storageKey === STORAGE_KEY ? SCHEMA_VERSION : storageKey === GARAGE10_KEY ? 3 : 2
   return candidate.schemaVersion === version && typeof candidate.car === 'string' && Array.isArray(candidate.owned)
  }
  return Object.keys(candidate).length > 0
@@ -183,7 +186,7 @@ function isUsableStoredProfile(candidate, storageKey) {
  */
 export function loadStoredProfile(storage, blank, binds, basicBindings) {
  let parsed = {}
- for (const storageKey of [STORAGE_KEY, PREVIOUS_STORAGE_KEY, LEGACY_STORAGE_KEY]) {
+ for (const storageKey of [STORAGE_KEY, GARAGE10_KEY, PREVIOUS_STORAGE_KEY, LEGACY_STORAGE_KEY]) {
   let raw = null
   try {
    raw = storage?.getItem(storageKey)

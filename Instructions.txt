@@ -1,7 +1,19 @@
 APEX 23 — RALLYCROSS
-Game demo for Windows x64, version 0.10.0
+Game demo for Windows x64, version 0.11.0
 
 The complete Slovenian manual is in Navodila.txt. This file covers the essentials in English.
+
+NEW IN 0.11.0
+
+Open Quick race and press Down three times. Number of opponents follows the lap count. Use Left and Right to select one to five drivers. The default is three. Press Down and Enter to open Starting grid. Read the names and cars with Up and Down. Escape returns to race setup. The same setting appears in Career and in Settings under Driving assists.
+
+Nika attacks, Jan leaves more space, Leo is unpredictable, Sara is precise and Rok takes risks. Each uses a different car, excluding yours. Drivers can miss a braking point, slide, hit barriers or make contact. With damage enabled they can puncture a tyre and stop for eight seconds of repairs if far enough from the finish. Press T for names, cars, positions, distances and incidents. Traffic calls warn of slow cars ahead when there is time between directions. To advance in Career, beat a single opponent or place in the top two against a larger field.
+
+Occasional horns and whistles follow you past the stands. Cheering builds after close passes. Under Settings, Sound and music, find Air horns in the crowd directly after Crowd. Use Left and Right in steps of five percent. The default is 45 percent. Set it to zero to keep only the cheering.
+
+The eleventh car is a matte green 2017 Mercedes-AMG GT R. In Garage, open Choose car. Pressing Enter on the Mercedes spends 1000 career points immediately. Start its V8 in the first garage row, hold Right to rev and release it to hear the exhaust. Technical data follows the driver name.
+
+Both players need 0.11.0 or later for a duel with the Mercedes. The game copies your profile to apex23-04 and retains the previous save for rollback. Progress in each version stays separate.
 
 TEN CARS IN VERSION 0.10.0
 
@@ -17,7 +29,7 @@ Menus and information are read by your screen reader when one is running. NVDA a
 
 INSTALLING AND UPDATING
 
-Extract the whole APEX23-Windows-0.10.0.zip into its own empty folder that you can write to. Run Apex23.exe in the main folder. The game needs Microsoft Edge WebView2 Runtime and .NET Framework 4.8. On start the launcher checks GitHub for a newer stable release. If there is one, use Tab and Enter to choose Yes to download, verify and install it, or No to play the current version. Escape cancels a download. Without a connection the game starts locally. Use the --offline parameter to skip the check.
+Extract the whole APEX23-Windows-0.11.0.zip into its own empty folder that you can write to. Run Apex23.exe in the main folder. The game needs Microsoft Edge WebView2 Runtime and .NET Framework 4.8. On start the launcher checks GitHub for a newer stable release. If there is one, use Tab and Enter to choose Yes to download, verify and install it, or No to play the current version. Escape cancels a download. Without a connection the game starts locally. Use the --offline parameter to skip the check.
 
 The game files are in the Game folder. Do not change files in Game or Previous, and do not keep your own files there. After an update you can run the previous version from the Previous folder. Automatic updates replace only the Game folder. A new outer launcher comes only with a new complete ZIP from https://github.com/Urh2006/APEX23/releases/latest.
 

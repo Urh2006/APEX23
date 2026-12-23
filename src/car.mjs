@@ -479,6 +479,7 @@ function italia(scene,color,num,name,simple,vehicle){
 // Body stations in metres, front at negative Z. The passenger cell and
 // wheel openings stay clear so the interior is visible with either door open.
 const shells={
+ 'green-hell':[.826,-.52,.087,.729,1.73,.655,.623,.795,10,.112],
  // belt, windscreen foot, roof start/end, rear glass foot,
  // roof half-width, nose and tail height, spokes, and sill clearance
  roadster: [.76,-.66,-.16,.52,.78,.62,.48,.72,7,.13],
@@ -490,13 +491,14 @@ const shells={
 function sportModel(scene,vehicle,col,num,name,simple){
  const kind=vehicle.model.builder,open=kind==='roadster',truck=kind==='pickup'
  const wagon=kind==='estate',gt=kind==='fastback',proto=kind==='prototype'
+ const amg=kind==='green-hell'
  const [belt,front,a,b,rear,roof,nose,tail,spokes,base]=shells[kind]
  const {length,width,height:h}=vehicle.dimensions
  const l=length/2,w=width/2,axle=vehicle.physics.wheelbase/2,r=vehicle.physics.wheelRadius
  const g=new T.Group(),body=new T.Group(),doors=[],wheels=[]
  scene.add(g);g.add(body)
  const [colour,trim,accent]=palettes[col]
- const paint=rgb(colour,.52,.24),stripe=rgb(trim,.36,.33),edge=rgb(accent,.24,.31)
+ const paint=rgb(vehicle.model.paletteOverrides?.[col]??colour,amg?.34:.52,amg?.52:.24),stripe=rgb(trim,.36,.33),edge=rgb(accent,.24,.31)
  const rubber=rgb(0x0b0c10,.04,.84),carbon=rgb(0x151c28,.42,.4),alloy=rgb(0xc2cddd,.76,.26)
  const glass=rgb(0x142738,.4,.15),led=lit(0xe4f7ff),red=lit(0xf02629)
  if(!simple){glass.transparent=true;glass.opacity=.61;glass.depthWrite=false}
@@ -524,7 +526,8 @@ function sportModel(scene,vehicle,col,num,name,simple){
    const point=(x,y,z,t)=>[s*x*t,y-.07*t**3,z]
    const strip=(m,u,v)=>quad(body,m,point(x0,y0,z0,u),point(x0,y0,z0,v),point(x1,y1,z1,v),point(x1,y1,z1,u))
    if(!cut){
-    strip(paint,0,.24);strip(stripe,.24,.39);strip(edge,.39,.42);strip(paint,.42,.92)
+    if(amg){strip(paint,0,.59);strip(paint,.59,.79);strip(paint,.79,.92)}
+    else{strip(paint,0,.24);strip(stripe,.24,.39);strip(edge,.39,.42);strip(paint,.42,.92)}
    }
    strip(paint,.92,1)
   }
@@ -534,8 +537,8 @@ function sportModel(scene,vehicle,col,num,name,simple){
  const cabin=w*.91
  quad(body,glass,[-cabin,belt,front],[cabin,belt,front],[roof,h-.035,a],[-roof,h-.035,a])
  if(!open){
-  box(body,paint,0,h-.03,(a+b)/2,roof*2+.06,.06,b-a+.06)
-  box(body,stripe,0,h+.002,(a+b)/2,roof*.45,.008,b-a)
+  box(body,amg?carbon:paint,0,h-.03,(a+b)/2,roof*2+.06,.06,b-a+.06)
+  if(!amg)box(body,stripe,0,h+.002,(a+b)/2,roof*.45,.008,b-a)
   quad(body,glass,[-roof,h-.04,b],[roof,h-.04,b],[cabin,belt,rear],[-cabin,belt,rear])
  }
  box(body,carbon,0,sill-.08,front+.075,width*.85,.15,.22)
@@ -572,7 +575,7 @@ function sportModel(scene,vehicle,col,num,name,simple){
   panel(door,number,s*.04,base+dh*.6+.09,span*.52,.44,.263,s*Math.PI/2)
   box(door,alloy,s*.042,belt-.11,span-.14,.03,.027,.135)
   box(door,carbon,s*.09,belt+.054,.15,.23,.06,.105)
-  box(door,paint,s*.19,belt+.083,.15,.145,.096,.16)
+  box(door,amg?carbon:paint,s*.19,belt+.083,.15,.145,.096,.16)
   const topEnd=Math.min(end,b)-front
   const dp=(x,y,z)=>[s*(x-w*.96),y,z]
   if(!open){
@@ -585,7 +588,7 @@ function sportModel(scene,vehicle,col,num,name,simple){
    dp(tagX-(open?0:.05),labelY+.105,span-.02),dp(tagX-(open?0:.05),labelY+.105,span-.57),s===1)
   batch(door)
   if(!simple){
-   const seat=s*w*.42,forward=proto?.23:truck?.135:0
+   const seat=s*w*.42,forward=amg?-.138:proto?.23:truck?.135:0
    box(body,carbon,seat,base+.19,.2-forward,.48,.13,.5)
    box(body,carbon,seat,(belt+base)/2+.14,.45-forward,.48,belt-base,.118).rotation.x=.13
    box(body,stripe,seat,belt+.138,.49-forward,.31,.205,.135)
@@ -598,19 +601,22 @@ function sportModel(scene,vehicle,col,num,name,simple){
   // Wheels are ordered left front, left rear, right front, right rear.
   for(const z of [-axle,axle]){
    const wheel=new T.Group();g.add(wheel);wheels.push(wheel)
-   wheel.position.set(s*(w-.12),r,z)
+   const wr=amg&&z<0?.33755:r
+   wheel.position.set(s*(amg?(z<0?.8465:.8415):w-.12),wr,z)
    const disk=(rad,depth,offset,m)=>{
     mesh(wheel,new T.CylinderGeometry(rad,rad,depth,simple?14:32),m,s*offset,0,0).rotation.z=Math.PI/2
    }
-   disk(r,.218,0,rubber);disk(r*(truck?.59:.77),.022,.109,alloy)
-   disk(r*(truck?.51:.69),.022,.12,carbon)
+   disk(wr,amg?(z<0?.275:.325):.218,0,rubber)
+   disk(wr*(truck?.59:.77),.022,amg?.144:.109,amg?carbon:alloy)
+   disk(wr*(truck?.51:.69),.022,amg?.155:.12,carbon)
    if(!simple){
-    disk(.135,.011,.133,alloy)
+    disk(amg?(z<0?.195:.18):.135,.011,amg?.17:.133,alloy)
+    if(amg)box(body,rgb(0xffbf02),s*(w+.025),wr,z+Math.sign(z)*.14,.026,.188,.076)
     for(let i=0;i<spokes;i++){
      const angle=i*2*Math.PI/spokes
-     box(wheel,truck?stripe:alloy,s*.15,r*.38*Math.cos(angle),r*.38*Math.sin(angle),.027,r*(truck?.42:.65),proto?.024:.036).rotation.x=angle+.13
+     box(wheel,amg?rubber:truck?stripe:alloy,s*(amg?.197:.15),r*.38*Math.cos(angle),r*.38*Math.sin(angle),.027,r*(truck?.42:.65),proto?.024:.036).rotation.x=angle+.13
     }
-    disk(.056,.026,.153,edge)
+    disk(.056,.026,amg?.204:.153,edge)
    }
    batch(wheel)
    // A recessed liner closes the arch behind the spinning tyre.
@@ -667,7 +673,35 @@ function sportModel(scene,vehicle,col,num,name,simple){
    box(body,carbon,s*.95,.437,.756,.12,.33,.31).rotation.x=-.42
   }
  }
- if(!simple&&!truck){
+ if(amg){
+  // Wide tapered grille, tucked headlamps, heat outlets, double diffuser.
+  const black=rgb(0x080c10,.48,.29)
+  quad(body,black,[-.49,.19,-l-.051],[.49,.19,-l-.051],[.554,.57,-l-.047],[-.554,.57,-l-.047])
+  for(let i=-7;i<=7;i++){
+   const x=i*.068
+   box(body,alloy,x,.379,-l-.059,.015,.356-.062*(i/7)**4,.015).rotation.z=-i*.012
+  }
+  mesh(body,new T.TorusGeometry(.098,.011,6,24),alloy,0,.383,-l-.083)
+  for(const s of [-1,1]){
+   box(body,black,s*.707,.316,-l-.034,.307,.185,.054)
+   box(body,led,s*.791,.563,-l+.009,.071,.021,.214).rotation.x=.12
+   box(body,black,s*.707,.265,-l-.074,.276,.021,.038)
+   box(body,carbon,s*.52,belt+.002,-axle,.203,.022,.343).rotation.x=.06
+   for(let j=0;j<4;j++)box(body,black,s*.524,belt+.019,-axle-.12+j*.077,.191,.018,.036)
+   box(body,carbon,s*(w-.018),.547,-.716,.04,.194,.314).rotation.x=.1
+   box(body,alloy,s*w,.58,-.716,.023,.024,.314)
+   bar(paint,[s*.562,tail,l-.34],[s*.562,1.031,l-.176],.069)
+   box(body,black,s*.858,1.054,l-.194,.033,.122,.263)
+   box(body,red,s*.68,tail-.09,l+.024,.397,.021,.038)
+  }
+  box(body,black,0,1.042,l-.188,1.735,.044,.251).rotation.x=-.13
+  box(body,black,0,.185,l+.01,1.15,.174,.141)
+  for(const x of [-.49,-.33,.33,.49])box(body,carbon,x,.164,l+.055,.02,.152,.213)
+  box(body,alloy,0,.221,l+.112,.394,.121,.052)
+  box(body,rubber,0,.221,l+.142,.361,.095,.037)
+  box(body,alloy,0,.221,l+.168,.013,.103,.015)
+ }
+ if(!simple&&!truck&&!amg){
   for(let i=0;i<4;i++)box(body,alloy,0,base+.075+i*(nose-base)*.10,-l-.041,width*.43,.009,.011)
   for(const s of [-1,1]){
    box(body,carbon,s*w*.68,base+.092,-l-.014,.26,.115,.04)

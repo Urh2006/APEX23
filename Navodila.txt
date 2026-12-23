@@ -1,9 +1,23 @@
 APEX 23 — RALLYCROSS
-Igralni demo za Windows x64, različica 0.10.0
+Igralni demo za Windows x64, različica 0.11.0
+
+NOVO V RAZLIČICI 0.11.0
+
+V Hitri dirki je prva vrstica Na start. Trikrat pritisni dol. Za Številom krogov je Število tekmecev. Z levo in desno puščico izberi od enega do pet, privzeto so trije. Pritisni dol in nato Enter za Startno vrsto. S puščicama gor in dol preglej imena in avtomobile. Escape te vrne v pripravo dirke. Enako nastavitev najdeš v Karieri in v Nastavitvah pod Pomoč pri vožnji takoj za Stopnjo.
+
+Nika rada prehiteva, Jan si pusti več prostora, Leo je manj predvidljiv, Sara je hitra in natančna, Rok pa pogosto tvega. Vsak vozi drugačen avto. Izbrani avto igralca je vedno izločen iz nabora. Ob prepoznem zaviranju lahko tekmec zdrsne, zadene ograjo ali drugega voznika. Pri vključenih poškodbah lahko prebode gumo. Če je do cilja še dovolj daleč, se ustavi na servisu za osem sekund. Med popravilom te ne ovira.
+
+S tipko T preveri imena, avtomobile, smer, razdaljo in morebitne težave. Na bližnji počasnejši avto pred teboj te ob prostem trenutku opozori sovoznik, če je vključena možnost Položaj tekmecev. Za napredovanje v Karieri proti enemu tekmecu potrebuješ zmago. Pri dveh do petih tekmecih zadostuje tudi drugo mesto.
+
+Ob nekaterih tribunah zaslišiš troblje ali žvižg. Po prehitevanju se navijanje v bližini okrepi. V Nastavitvah izberi Zvok in glasba. Takoj pod Navijači so Navijaške fanfare. Začetna glasnost je 45 odstotkov. Levo in desno jo spremeniš po pet odstotkov. Pri ničli ostanejo običajni glasovi s tribun.
+
+Enajsti avto je Mercedes-AMG GT R iz leta 2017. V Garaži izberi Izbira vozila. Enter na Mercedesu porabi 1000 točk kariere in ga izbere. V garaži je sprva mat zelene barve s črnim krilom. Tehnične podatke najdeš za imenom voznika. Na prvi vrstici z Enter zaženi motor V8. Drži desno puščico, nato jo pri visokih vrtljajih spusti in prisluhni izpuhu.
+
+Za dvoboj z Mercedesom oba uporabita vsaj različico 0.11.0. Igra prekopira obstoječi profil v apex23-04 in ohrani stari zapis. Napredek po vrnitvi na starejšo različico ostane ločen.
 
 NOVO V RAZLIČICI 0.10.0
 
-V garaži je deset vozil. Za prvo vožnjo z odprtim dvosedom Brin S pritisni F10, enkrat dol in s puščicama levo ali desno izberi Brin S. Je brezplačen. Predzadnja vrstica menija F10 naključno izbere drug avto, ki ga že imaš. Točk ne porabi.
+Različica 0.10.0 je razširila garažo na deset vozil. Za prvo vožnjo z odprtim dvosedom Brin S pritisni F10, enkrat dol in s puščicama levo ali desno izberi Brin S. Je brezplačen. Predzadnja vrstica menija F10 naključno izbere drug avto, ki ga že imaš. Točk ne porabi.
 
 V garaži odpri izbiro vozil. Enter na vozilu s ceno ga takoj kupi s točkami kariere. Poltovornjak Kras T4 stane 300 točk, karavan Sava Touring 500, kupe Orion GT 800 in prototip Iskra R 1500. Escape te vrne v garažo. Na prvi vrstici z Enter zaženi motor in drži desno puščico za plin. Na vrstici Poslušaj s puščicama primerjaj kabino, motor in izpuh.
 
@@ -41,7 +55,7 @@ Popravljeno je preverjanje posodobitev v sistemu Windows. Če uporabljaš preizk
 
 POSODOBITVE OD RAZLIČICE 0.5.1
 
-Razširi celoten paket APEX23-Windows-0.10.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
+Razširi celoten paket APEX23-Windows-0.11.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
 
 Datoteke igre so v mapi Game. V njej in v mapi Previous ne spreminjaj datotek in vanju ne shranjuj svojih posnetkov. Po posodobitvi lahko prejšnjo različico ročno zaženeš iz mape Previous z Apex23.exe. Pred tem zapri igro. Za posodobitev samega zunanjega zaganjalnika ali prehod z 0.4 prenesi nov celoten ZIP na https://github.com/Urh2006/APEX23/releases/latest.
 
@@ -179,7 +193,7 @@ V glavnem meniju je na levi seznam, na desni pa garaža z avtomobilom. Izbrana v
 
 Med dirko je prikaz mesta in kroga zgoraj levo, smeri na sredini in časa zgoraj desno. Na koncu ovinka se na sredini zgoraj za približno pol sekunde prikažeta puščica navzgor in beseda RAVNO. Spodaj so zemljevid na levi, podlaga na sredini in merilniki hitrosti, vrtljajev ter prestave na desni.
 
-Hitra dirka ima tri računalniške nasprotnike. Prosti trening traja, dokler ga ne končaš. Vožnja na čas meri en krog. Šola omogoča ponavljanje štirih ovinkov na Lydden Hillu, desetih v Spielbergu in petih na Kraškem krogu. V karieri sta za napredovanje dovolj prvi dve mesti. Točke porabiš za nakup dveh dodatnih izmišljenih izvedb na isti osnovi. Igra shrani zadnjih 20 končanih voženj ter napredek v lokalni uporabniški mapi Windows za APEX 23.
+V Hitri dirki lahko izbereš od enega do pet računalniških tekmecev. Prosti trening traja, dokler ga ne končaš. Vožnja na čas meri en krog. Šola omogoča ponavljanje štirih ovinkov na Lydden Hillu, desetih v Spielbergu in petih na Kraškem krogu. V Karieri napreduješ z zmago ali z drugim mestom, če imaš vsaj dva tekmeca. Točke porabiš za nakup dodatnih vozil. Igra shrani zadnjih 20 končanih voženj ter napredek v lokalni uporabniški mapi Windows za APEX 23.
 
 DVOBOJ IN PRENOS
 

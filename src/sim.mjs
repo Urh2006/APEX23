@@ -29,7 +29,7 @@ export function recover(p) {
  })
 }
 
-export function drive(p, u, c, rain, dt, emit) {
+export function drive(p, u, c, rain, dt, emit, rival = null) {
  const car = getVehicle(c.car), ph = car.physics, topGear = ph.ratios, maxRpm = ph.redline
  p.car = car.id; p.ghost = Math.max(0, p.ghost - dt)
  const r = road(p.s), v = Math.abs(p.v), a = Math.sign(p.v), left = surface(p.s + 1, p.d - .84), right = surface(p.s + 1, p.d + .84)
@@ -56,9 +56,14 @@ export function drive(p, u, c, rain, dt, emit) {
   if (ph.autoBrake.highSpeedThreshold > 0 && v > ph.autoBrake.highSpeedThreshold) {
    target = Math.min(target, limit(p.s + v * ph.autoBrake.highSpeedLookahead, rain) * ph.autoBrake.highSpeedScale)
   }
+  if (rival) {
+   target = Math.min(ph.top / 3.6, target * rival.speedScale, rival.cap)
+   gas = Math.min(gas, rival.gasLimit)
+  }
   gas = Math.min(gas, clamp((target - v) * .29 + .21))
   if (v > target + .16) { brake = Math.max(brake, clamp((v - target) * .36)); gas = 0 }
  }
+ if (rival?.lock) brake = 1
  if (brake > .05) gas = 0
  p.gas = follow(p.gas, gas, gas ? .095 : .049, dt)
  p.brake = follow(p.brake, brake, .068, dt)
@@ -83,6 +88,12 @@ export function drive(p, u, c, rain, dt, emit) {
   const force = torqueNm * maxRpm * Math.PI / 30 / (red / 3.6)
   const watts = ph.power * 735.5
   engine = Math.min(pt.maxAccelGrip * grip, Math.min(force, watts / Math.max(1, v)) * pt.efficiency / ph.mass)
+ } else if (pt.kind === 'biturbo-v8') {
+  // Flat boost plateau, then fall off towards the measured peak power.
+  const rpm = Math.max(p.rpm, p.gear === 1 ? 2200 : 900)
+  const torqueRatio = 1 - .38 * clamp((1900-rpm)/1050) - .17 * clamp((rpm-5500)/1500)**1.35
+  const force = pt.peakTorqueNm * torqueRatio * maxRpm * Math.PI / (30 * red / 3.6)
+  engine = Math.min(pt.maxAccelGrip * grip, Math.min(force, 430000 / Math.max(1,v)) * pt.efficiency / ph.mass)
  } else if (pt.kind === 'gt-na') {
   // Torque envelope, traction cap for the driven rear axle and power at the wheels.
   const rpm = p.rpm, torqueRatio = .82 + .18 * clamp(rpm / 5800) - .16 * clamp((rpm - 6100) / 2900)
@@ -127,12 +138,16 @@ export function drive(p, u, c, rain, dt, emit) {
   else requested *= .71
  }
  if (c.autoSteer && !p.rev && !u.hand) {
-  const aim = line(p.s) + p.wheel * 3.1
+  const aim = rival ? rival.aim : line(p.s) + p.wheel * 3.1
   const look = clamp(v * .6 + 4, 7, 30)
   requested = (road(p.s + v * .115).k + 2 * (aim - p.d) / (look * look) - 2.15 * p.yaw / look)
  }
+ if (rival) {
+  if (rival.lock) requested *= .045
+  p.wheel = clamp(requested / steerPower, -1, 1)
+ }
  // Account for loose-surface lag and avoid losing all steering authority while trail braking.
- const traction = maxCurve * (1 - .14 * p.brake - .38 * u.hand)
+ const traction = maxCurve * (1 - .14 * p.brake - .38 * u.hand) * (rival?.lock ? .19 : 1)
  p.load = follow(p.load, Math.abs(requested) / Math.max(.00001, traction), .088, dt)
  const curve = clamp(requested, -traction, traction)
  const bend = curve + (p.puncture * .0018)
@@ -140,7 +155,7 @@ export function drive(p, u, c, rain, dt, emit) {
  p.lat = v * p.spin
  const excess = clamp((Math.abs(requested) / Math.max(.00001, traction) - .82) * 1.6)
  p.slip = follow(p.slip, clamp(excess + u.hand * .9 + .32 * p.brake) * clamp(v / 11), .12, dt)
- p.skid = clamp(p.slip + .22 * p.brake)
+ p.skid = rival?.lock ? 1 : clamp(p.slip + .22 * p.brake)
  p.drift = follow(p.drift, (p.spin * .055 + p.slip * Math.sign(requested) * .065 + u.hand * p.wheel * .42) * clamp(v / 8), .13, dt)
  const ds = p.v * Math.cos(p.yaw - p.drift) * dt / Math.max(.55, 1 - p.d * r.k)
  p.s += ds; p.d += p.v * Math.sin(p.yaw - p.drift) * dt
@@ -156,35 +171,6 @@ export function drive(p, u, c, rain, dt, emit) {
    emit('hit', side)
   }
  }
-}
-
-export function bot(b, dt, rain, pace, others, i) {
- const car = getVehicle(b.car), topGear = car.physics.ratios, maxRpm = car.physics.redline
- b.impact = Math.max(0, b.impact - 4 * dt)
- let t = Math.min(topGear.at(-1) / 3.6, limit(b.s + Math.abs(b.v) * .37, rain)) * pace * (1 - b.damage * .003) * (b.puncture ? .66 : 1)
- let lane = [2.92, -3.15, .62][i] + line(b.s) * .39 + .42 * Math.sin(b.s * .033 + i)
- for (let o of others) {
-  if (o.service || o.ghost || o.done) continue
-  if (o == b) continue
-  let gap = wrap(o.s - b.s + L / 2) - L / 2
-  if (gap > 0 && gap < 21 && Math.abs(b.d - o.d) < 2.1) {
-   lane = clamp(o.d + (o.d > 0 ? -2.8 : 2.8), -4, 4)
-   if (gap < 6.2) t = Math.min(t, Math.max(0, o.v - 1))
-  }
- }
- // Keep room for the player while running alongside or being overtaken.
- const p = others[0], distance = wrap(p.s - b.s + L / 2) - L / 2
- if (!p.service && !p.ghost && distance > -14 && distance < 11 && Math.abs(p.d - b.d) < 3.7) {
-  const dir = Math.sign(b.d - p.d) || 1
-  const to = clamp(p.d + dir * 2.83, -5, 5)
-  lane = dir > 0 ? Math.max(lane, to) : Math.min(lane, to)
- }
- b.d = follow(b.d, lane, .46, dt)
- b.v = clamp(t, b.v - dt * 13, b.v + dt * clamp(295 / (b.v + 9), 3.7, 12.7) * pace)
- b.s += dt * b.v; b.gear = topGear.findIndex(k => k >= b.v * 3.9); if (b.gear < 1) b.gear = topGear.length - 1
- b.rpm = Math.min(maxRpm, 1350 + (maxRpm - 1360) * b.v * 3.6 / topGear[b.gear])
- b.wind += dt * b.v / (car.physics.wheelRadius ?? .32); b.brake = b.v > t + 1 ? 1 : 0
- b.wheel = clamp(road(b.s).k * 20, -1, 1); b.drift = b.wheel * .12; b.tyres = [surface(b.s, b.d), surface(b.s, b.d)]
 }
 
 const contacts = new WeakMap()

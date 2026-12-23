@@ -22,6 +22,7 @@ import {getVehicle} from './vehicles.mjs'
 // manufacturer's rev limit. The four-cylinder loops carry two pulses per turn.
 /** @type {Record<string, number>} */
 export const sampleRpm = {
+ amgIdle: 900, amgMid: 3000, amgHigh: 5700,
  sportLow: 1395, sportMid: 2910, sportHigh: 4290, eightLow: 960, eightTruck: 4680, eightGT: 5820,
  idle: 1500, idle2: 1695, mid: 3770, roar: 4900, high: 6620,
  stiIdle: 2470, stiMid: 2470, stiHigh: 5370, gtIdle: 1230, gtMid: 3000, gtHigh: 8850

@@ -1,5 +1,14 @@
 # Preglednica funkcij APEX 23
 
+## Novosti v 0.11.0
+
+| Opravilo | Dostop | Preverjanje |
+|---|---|---|
+| Izberi od enega do pet tekmecev | Hitra dirka, Kariera ali Pomoč pri vožnji | Isti seznam pred startom in med dirko, brez podvojenih avtomobilov |
+| Poišči tekmeca in njegove težave | Startna vrsta, med vožnjo tipka T | Položaj, razdalja, trk, predrta guma, servis in varna vrnitev |
+| Nastavi navijaške fanfare | Zvok in glasba, vrstica za Navijači | Utišanje pri ničli, med govorom in ob opozorilih |
+| Kupi Mercedes-AMG GT R | Garaža, Izbira vozila | 1000 točk, barva, podatki v šestih jezikih, zagon in vožnja |
+
 Sledenje posameznim uporabniškim opravilom iz [vodiča Top Speed](https://github.com/diamondStar35/top_speed/blob/main/docs/en/game-guide.md), [opisa Forza Motorsport](https://forza.net/motorsport) in [vodiča po dostopnosti Forza Motorsport](https://support.forza.net/hc/en-us/articles/46524064744851-Forza-Motorsport-Accessibility-Support). Vsaka funkcija je prilagojena igri APEX 23 z lastno kodo, zvoki, modeli, besedilom in vmesnikom. Preglednico dopolnjujemo pred vsako tematsko enoto.
 
 ## Enota 1 in 2: Posodobitve in zvok vozil (0.5.1–0.6.0)
