@@ -57,7 +57,10 @@ export function drive(p, u, c, rain, dt, emit, rival = null) {
    target = Math.min(target, limit(p.s + v * ph.autoBrake.highSpeedLookahead, rain) * ph.autoBrake.highSpeedScale)
   }
   if (rival) {
-   target = Math.min(ph.top / 3.6, target * rival.speedScale, rival.cap)
+   target = Math.min(ph.top / 3.6, target * rival.speedScale)
+   // Distinguish braking for traffic from the normal braking point for a bend.
+   rival.clearSpeed = target
+   target = Math.min(target, rival.cap)
    gas = Math.min(gas, rival.gasLimit)
   }
   gas = Math.min(gas, clamp((target - v) * .29 + .21))

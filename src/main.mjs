@@ -10,7 +10,7 @@ import {t,list,LANGUAGES,setLanguage,getLanguage,detectLanguage} from './i18n.mj
 import {resultData,resultText,driverText} from './results.mjs'
 const $=s=>document.getElementById(s)
 const key=STORAGE_KEY
-const GAME_VERSION='Demo 0.11.0'
+const GAME_VERSION='Demo 0.12.0'
 const profileName=i=>i>=0&&i<3?t('profile.'+i):''
 const presets=[
  {speak:true,navigator:true,coach:true,traffic:true,exitCue:0,sayGround:true,guide:true,edge:true,size:100,hud:100,theme:0,edges:false,line:false,outline:false,dim:false,still:false,glare:true,shake:true,less:false,solid:false,bold:false,stroke:2},
@@ -22,13 +22,13 @@ const binds=[
  ['gas','ArrowUp'],['brake','ArrowDown'],['left','ArrowLeft'],['right','ArrowRight'],
  ['up','KeyA'],['down','KeyZ'],['reverse','KeyV'],['hand','Space'],
  ['traffic','KeyT'],['speed','KeyS'],['gear','KeyD'],['where','KeyF'],['camera','KeyC'],
- ['reset','KeyR'],['repair','KeyP'],['rewind','KeyB'],['trans','KeyG'],
+ ['reset','KeyR'],['repair','KeyP'],['horn','KeyK'],['rewind','KeyB'],['trans','KeyG'],
  ['quieter','Comma'],['louder','Period'],['mute','KeyM'],['song','KeyN'],['house','KeyH'],['note','KeyO'],['read','KeyI']
 ].map(([id,k])=>[id,'',k])
 const actionName=id=>t('bind.'+id)
 const basic=Object.fromEntries(binds.map(([id,n,k])=>[id,k]))
 const blank={...presets[0],lang:detectLanguage(globalThis.navigator?.languages||[]),voiceNames:{},profile:-1,circuit:0,keyAssist:true,progressive:true,uiVol:65,fansVol:65,hornVol:45,opponents:3,sceneMusic:true,custom:[],color:0,carColors:defaultCarColors(),num:'23',name:'Miha',car:defaultVehicleId,owned:starterVehicleIds(),level:0,wins:0,balance:0,reader:'auto',
- engine:74,turnPan:60,tyre:67,groundVol:70,edgeVol:90,exitVol:78,enemies:46,voice:96,copilot:100,amb:64,effects:72,music:45,lastMusic:45,song:0,beacon:74,rate:115,
+ engine:74,turnPan:60,tyre:67,groundVol:70,edgeVol:90,exitVol:78,enemies:46,carHornVol:55,voice:96,copilot:100,amb:64,effects:72,music:45,lastMusic:45,song:0,beacon:74,rate:115,
  interval:0,automatic:true,autoBrake:true,autoSteer:true,difficulty:0,laps:3,weather:0,damage:true,cam:0,fov:57,eco:false,opacity:95,
  edgeColor:'#f6ff19',ink:'#ffffff',paper:'#132236',history:[],bindings:{...basic},lesson:0,vibration:true,wheel:false,turnAxis:0,gasAxis:2,brakeAxis:3,invert:true}
 let storage=null
@@ -133,7 +133,7 @@ function paint(){
   const o=document.createElement('button');o.type='button';o.role='menuitem';o.tabIndex=-1;o.className='row'+(r.info?' info':'')
   o.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small><span>'+esc(r.label)+'</span>'+(r.value?'<em>'+esc(r.value)+'</em>':'')+'<b class="go">'+(r.adjust?'‹ ›':'›')+'</b>'
   o.setAttribute('aria-label',describe(i));o.onmousedown=e=>e.preventDefault()
-  o.onclick=()=>{audio.wake();cursor=i;select(false);if(current!=='cues')audio.click(r.run===back?'back':'ok');r.run()}
+  o.onclick=()=>{audio.wake();cursor=i;select(false);activateRow(r)}
   div.append(o)
  })
  div.scrollTop=old;select(false);renderRequired=true
@@ -330,7 +330,10 @@ function createMenu(){
    sub(t('menu.audio'),'audio'),back_];break
  case 'cues':
   title=t('cues.title');detail=t('cues.detail')
-  rows=['exit','left','right','gravel','grassL','grassR','guide','grip','traffic'].map(id=>act(t('cues.'+id),()=>{if(id==='traffic'&&!c.enemies||id==='grip'&&!c.tyre||['gravel','grassL','grassR'].includes(id)&&!c.groundVol)notify(t('cues.muted'));else audio.preview(id)},t('cues.'+id+'Hint')))
+  rows=['exit','left','right','gravel','grassL','grassR','guide','grip','traffic','trafficRight','horn'].map(id=>act(t('cues.'+id),()=>{
+   if((id==='traffic'||id==='trafficRight')&&!c.enemies||id==='horn'&&!c.carHornVol||id==='grip'&&!c.tyre||['gravel','grassL','grassR'].includes(id)&&!c.groundVol)notify(t('cues.muted'))
+   else audio.preview(id)
+  },t('cues.'+id+'Hint')))
   rows.push(sub(t('menu.audio'),'audio',t('cues.audioHint')),back_);break
  case 'profiles':
   title=t('access.profile');rows=profileRows(false);rows.push(act(t('profiles.reset'),()=>{Object.assign(c,presets[c.profile]);modify()},t('profiles.resetHint')),back_);break
@@ -357,7 +360,9 @@ function createMenu(){
   title=t('audio.title');rows=[
    option(t('audio.song'),'song',songNames,t('audio.songHint',{house:bound('house'),song:bound('song')}),null,()=>{if(!c.music)c.music=c.lastMusic}),
    range(t('audio.music'),'music',0,100,5,' %',t('audio.musicHint',{quieter:bound('quieter'),louder:bound('louder')}),()=>{if(c.music)c.lastMusic=c.music}),
-   range(t('audio.engine'),'engine'),range(t('audio.turnPan'),'turnPan',0,100,5,' %',t('audio.turnPanHint')),range(t('audio.tyre'),'tyre',0,100,5,' %',t('audio.tyreHint')),range(t('audio.ground'),'groundVol',0,100,5,' %',t('audio.groundHint')),range(t('audio.enemies'),'enemies'),range(t('audio.amb'),'amb'),range(t('audio.effects'),'effects'),
+   range(t('audio.engine'),'engine'),range(t('audio.turnPan'),'turnPan',0,100,5,' %',t('audio.turnPanHint')),range(t('audio.tyre'),'tyre',0,100,5,' %',t('audio.tyreHint')),range(t('audio.ground'),'groundVol',0,100,5,' %',t('audio.groundHint')),
+   range(t('audio.enemies'),'enemies'),range(t('audio.carHorns'),'carHornVol',0,100,5,' %',t('audio.carHornsHint',{key:bound('horn')})),
+   range(t('audio.amb'),'amb'),range(t('audio.effects'),'effects'),
    range(t('audio.fans'),'fansVol'),range(t('audio.fanHorns'),'hornVol',0,100,5,' %',t('audio.fanHornsHint')),range(t('audio.ui'),'uiVol'),toggle(t('audio.sceneMusic'),'sceneMusic',t('audio.sceneMusicHint')),
    range(t('audio.copilot'),'copilot',5,100),range(t('audio.beacon'),'beacon',5,100),range(t('audio.edge'),'edgeVol',5,100),range(t('audio.exit'),'exitVol',5,100,5,' %',t('audio.exitHint')),sub(t('menu.speech'),'speech'),back_];break
  case 'video':
@@ -383,6 +388,7 @@ function createMenu(){
   rows=[...[0,1,2,3,4].map(i=>note(t('help.'+i))),
    note(t('help.5',{traffic:bound('traffic'),repair:bound('repair')})),
    note(t('help.rivals')),
+   note(t('help.horn',{key:bound('horn')})),
    note(t('help.6',{reverse:bound('reverse')})),
    note(t('help.7')),
    ...binds.map(([k])=>note(t('help.binding',{key:bound(k),action:actionName(k)}))),back_];break
@@ -452,6 +458,7 @@ function networkMenu(){
 }
 function network(k,data){
  if(k==='impact'&&active())race.receiveImpact(data)
+ if(k==='horn'&&active()&&race.duel)race.honk(true)
  if(k==='connected')netMsg(t('net.connected'))
  if(k==='ready')startBoth()
  if(k==='go'&&!link.host&&link.me&&link.active&&!race){setCircuit(link.remoteCircuit);launch('duel')}
@@ -558,6 +565,11 @@ function setMusic(delta){
  }
  volumeTimer=setTimeout(announce,220)
 }
+function activateRow(row){
+ if(row?.run===back)audio.click('back')
+ else if(current!=='cues')audio.click('ok')
+ row?.run()
+}
 function action(k){
  if(current==='cues')audio.stopPreview()
  if(current==='access')++stereoId
@@ -575,7 +587,7 @@ function action(k){
    el.scrollBy(0,(k==='PageUp'?-1:1)*el.clientHeight*.78);return
   }
   if(k==='ArrowLeft'||k==='ArrowRight'){if(rows[cursor]?.adjust){audio.click(k==='ArrowLeft'?'left':'right');rows[cursor].adjust(k==='ArrowLeft'?-1:1)}return}
-  if(['Enter','Space','NumpadEnter'].includes(k)){if(current!=='cues')audio.click(rows[cursor]?.run===back?'back':'ok');rows[cursor]?.run();return}
+  if(['Enter','Space','NumpadEnter'].includes(k)){activateRow(rows[cursor]);return}
  }
  const a=Object.keys(c.bindings).find(id=>c.bindings[id]===k)
  if(a==='mute'||a==='song'||a==='house'){ 
@@ -596,6 +608,7 @@ function action(k){
   case 'camera':c.cam=(c.cam+1)%3;toast(camNames[c.cam]);save();break
   case 'reset':race.reset();break
   case 'repair':race.service();break
+  case 'horn':race.honk();break
   case 'rewind':race.rewindCar();break
  }
 }

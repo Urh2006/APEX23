@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto'
+import {statSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {
  vehicles,
@@ -49,8 +50,9 @@ for (const [legacyIdx, expectedId] of LEGACY_MAP) {
 assert.equal(parseVehicleRef(99), null)
 assert.equal(parseVehicleRef('../bad'), null)
 assert.equal(resolveVehicleId('unknown-car'), defaultVehicleId)
-assert.equal(EFFECT_KEYS.length, 56)
+assert.equal(EFFECT_KEYS.length, 63)
 assert.equal(new Set(EFFECT_KEYS).size, EFFECT_KEYS.length)
+for(const key of EFFECT_KEYS)assert.ok(statSync(new URL('./src/data/'+key+'.ogg',import.meta.url)).size>0,key)
 
 // Reject invalid vehicle definitions (including digit-only IDs and runtime physics/audio fields)
 {

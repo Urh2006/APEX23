@@ -114,6 +114,7 @@ export function migrateProfile(stored, blank, binds, basicBindings) {
  Object.assign(c, data)
  c.opponents = Number.isInteger(data.opponents) ? Math.min(5, Math.max(1, data.opponents)) : 3
  c.hornVol = Number.isFinite(data.hornVol) ? Math.min(100, Math.max(0, data.hornVol)) : 45
+ c.carHornVol = Number.isFinite(data.carHornVol) ? Math.min(100, Math.max(0, data.carHornVol)) : 55
  if (data.profile === 2) {
   c.traffic = data.traffic ?? false
   c.coach = data.coach ?? false

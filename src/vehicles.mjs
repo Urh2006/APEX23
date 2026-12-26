@@ -171,7 +171,7 @@ export const KNOWN_BUILDERS = new Set(['rx-hatch', 'italia-coupe', 'impreza-seda
 export const KNOWN_POWERTRAINS = new Set(['rallycross', 'gt-na', 'turbo-boxer', 'biturbo-v8', 'sport'])
 export const KNOWN_CATEGORIES = new Set(['rallycross', 'gt', 'rally-street'])
 export const KNOWN_LEGACY_GROUPS = new Set(['rxColor', 'gtColor', 'stiColor'])
-export const EFFECT_KEYS = 'hornOne hornTwo hornTrio hornCrowd fanWhistle flatBeat metalSlide amgStart amgPop amgIdle amgMid amgHigh sportLow sportMid sportHigh eightLow eightTruck eightGT stiIdle stiMid stiHigh stiPop idle idle2 mid roar high start gravel stones grass road wet pebbles grit tyre skid shift gear turbo rain wiper crowd fans open close bang wind gtIdle gtMid gtHigh gtIgnition clap cheer roarFans stadium'.split(' ')
+export const EFFECT_KEYS = 'uiUp uiDown uiAdjust uiAccept uiBack carHorn carDouble hornOne hornTwo hornTrio hornCrowd fanWhistle flatBeat metalSlide amgStart amgPop amgIdle amgMid amgHigh sportLow sportMid sportHigh eightLow eightTruck eightGT stiIdle stiMid stiHigh stiPop idle idle2 mid roar high start gravel stones grass road wet pebbles grit tyre skid shift gear turbo rain wiper crowd fans open close bang wind gtIdle gtMid gtHigh gtIgnition clap cheer roarFans stadium'.split(' ')
 export const KNOWN_EFFECT_KEYS = new Set(EFFECT_KEYS)
 export const KNOWN_ENGINE_LOOPS = new Set(
  'amgIdle amgMid amgHigh sportLow sportMid sportHigh eightLow eightTruck eightGT idle idle2 mid roar high stiIdle stiMid stiHigh gtIdle gtMid gtHigh'.split(' ')

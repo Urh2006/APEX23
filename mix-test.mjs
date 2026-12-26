@@ -219,3 +219,79 @@ if(process.argv.includes('--recordings')){
   audio.stopSpeech()
  }
 }
+
+// A rival crossing behind a puncture announcement and while the player is in service.
+// Use fresh mixers to keep the simulated five-car recording bench above independent.
+const tests={...config,car:vehicles[0].id,enemies:46,carHornVol:55,guide:false,edge:false}
+const m=new AudioMix(tests)
+await m.ready
+const p={...newCar(180,0),v:8,gas:.3,gear:2,tyres:[1,1],puncture:1,rpm:2550}
+const b={...newCar(160,-3,vehicles.at(-1).id),v:31,rpm:5400}
+const scene={p,ai:[b],go:true,time:6,rain:0,sayUntil:0,exitUntil:0,fanRandom:()=>1}
+function frame(paused=false){
+ m.ctx.currentTime+=.02
+ m.update(true,scene,garage,paused,false)
+}
+const rival=()=>m.loops['bot0'+vehicles.at(-1).audio.opponentKey]
+m.say('Predrta guma.','pilot')
+frame()
+const rear=rival().g.gain.value
+assert.ok(rear>.25&&rival().space.positionZ.value>0)
+const high=rival().s.playbackRate.value
+b.s=p.s;frame()
+const beside=rival().g.gain.value
+assert.ok(beside>1&&beside>rear*2&&rival().p.pan.value<-.6)
+assert.ok(m.loops.bot0air.g.gain.value>0)
+assert.ok(m.off>m.ctx.currentTime)
+b.d=3;frame()
+close(rival().g.gain.value,beside)
+assert.ok(rival().p.pan.value>.6)
+b.s+=20;frame()
+assert.ok(rival().space.positionZ.value<0&&rival().s.playbackRate.value<high)
+close(rival().g.gain.value,rear)
+m.stopSpeech()
+p.service=8;p.v=0;b.s=p.s;frame()
+assert.ok(rival().g.gain.value>1)
+b.service=2;frame()
+close(rival().g.gain.value,0)
+p.service=b.service=0;p.v=b.v;frame()
+close(m.loops.bot0air.g.gain.value,0)
+b.s=L+179;frame()
+assert.ok(rival().space.positionZ.value>0)
+tests.enemies=0;m.apply();frame()
+close(m.other.gain.value,0)
+close(rival().g.gain.value,0)
+tests.enemies=46;m.apply()
+for(const [id,side] of [['traffic',-1],['trafficRight',1]]){
+ m.preview(id);m.previewFrame(m.demo.start+2)
+ assert.ok(m.loops.previewCarroar.p.pan.value*side>.6)
+ m.stopPreview()
+}
+b.s=p.s-8
+m.signalCar(scene,b,true);frame()
+assert.ok(m.signal.g.gain.value>0&&m.signal.s.buffer===m.buffers.carDouble)
+assert.ok(m.signal.p.pan.value>0&&m.signal.space.positionZ.value>0)
+b.d=-3;frame()
+assert.ok(m.signal.p.pan.value<0)
+m.say('Zavri.','pilot');frame()
+close(m.signal.g.gain.value,0)
+m.stopSpeech();frame()
+close(m.signal.g.gain.value,0)
+frame(true)
+assert.ok(!m.signal)
+m.signalCar(scene,p);frame()
+assert.ok(m.signal.s.buffer===m.buffers.carHorn&&m.signal.g.gain.value>0)
+tests.carHornVol=0;m.apply();frame()
+m.signalCar(scene,b);frame()
+assert.ok(!m.signal)
+close(m.carHorns.gain.value,0);close(m.horns.gain.value,.45)
+for(const [kind,key,pan] of [['up','uiUp',0],['down','uiDown',0],['left','uiAdjust',-1],['right','uiAdjust',1],['ok','uiAccept',0],['back','uiBack',0]]){
+ const prev=m.menuClick
+ m.click(kind)
+ if(prev)close(prev.g.gain.value,0)
+ assert.equal(m.menuClick.s.buffer,m.buffers[key])
+ assert.equal(Math.sign(m.menuClick.p.pan.value),pan)
+}
+tests.uiVol=0;m.apply();m.click('up')
+assert.ok(!m.menuClick)
+console.log('Passes on both sides, speech, pit stop, horn priority and menu sounds passed')

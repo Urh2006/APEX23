@@ -45,8 +45,8 @@ for (const f of srcFiles) {
 const computed = [
  ...[0, 1, 2].flatMap(i => ['profile.' + i, 'profile.hint.' + i, 'profile.switched.' + i, 'weather.' + i, 'cam.' + i, 'stage.' + i, 'garage.view.' + i, 'career.level.' + i, 'driver.level.' + i]),
  ...['race', 'free', 'clock', 'school', 'career', 'duel'].map(m => 'mode.' + m),
- ...['gas', 'brake', 'left', 'right', 'up', 'down', 'reverse', 'hand', 'traffic', 'speed', 'gear', 'where', 'camera', 'reset', 'repair', 'rewind', 'trans', 'quieter', 'louder', 'mute', 'song', 'house', 'note', 'read'].map(b => 'bind.' + b),
- ...['exit', 'left', 'right', 'gravel', 'grassL', 'grassR', 'guide', 'grip', 'traffic'].flatMap(c => ['cues.' + c, 'cues.' + c + 'Hint']),
+ ...['gas', 'brake', 'left', 'right', 'up', 'down', 'reverse', 'hand', 'traffic', 'speed', 'gear', 'where', 'camera', 'reset', 'repair', 'horn', 'rewind', 'trans', 'quieter', 'louder', 'mute', 'song', 'house', 'note', 'read'].map(b => 'bind.' + b),
+ ...['exit', 'left', 'right', 'gravel', 'grassL', 'grassR', 'guide', 'grip', 'traffic', 'trafficRight', 'horn'].flatMap(c => ['cues.' + c, 'cues.' + c + 'Hint']),
  ...['beside', 'besideLeft', 'besideRight', 'ahead', 'behind', 'aheadLeft', 'aheadRight', 'behindLeft', 'behindRight'].map(p => 'traffic.pos.' + p),
  ...['select', 'confirm', 'back', 'help', 'speech'].map(k => 'ui.footer.' + k),
  ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => 'help.' + i), ...[0, 1, 2, 3].map(i => 'about.' + i),

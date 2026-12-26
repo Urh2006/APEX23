@@ -1,12 +1,19 @@
 import {bands,Lift,opponentSound,perspective,sampleRpm} from './engine-sound.mjs'
 import {relative} from './traffic.mjs'
 import {smoothLoop} from './loop.mjs'
-import {clamp,mix,wrap,L,guide,surface,edgeWarning,stands,road} from './track.mjs'
+import {clamp,mix,smooth,wrap,L,guide,surface,edgeWarning,stands,road} from './track.mjs'
 import {EFFECT_KEYS,defaultVehicleId,getVehicle,smoothLoopKeys} from './vehicles.mjs'
 import {getLanguage,languageInfo,SOURCE_LANGUAGE} from './i18n.mjs'
 export const songNames=['Pure Raceway','Hella Bumps','Funky House','Arbitrary','Still','Fever Stadium','Hot Roadway','Cool Highway','Neon Sign Circuit','Liquid Flame','Bouncer']
 const songs=['pure-raceway.ogg','hella-bumps-menu-music.mp3','funky-house.mp3','arbitrary.mp3','still.mp3','fever-stadium.ogg','hot-roadway.ogg','cool-highway-remake.ogg','neon-sign-circuit.ogg','liquid.mp3','bouncer.mp3']
 const effects=EFFECT_KEYS
+const menuCues={
+ up:['uiUp',1,0],down:['uiDown',1,0],
+ left:['uiAdjust',.88,-.54],right:['uiAdjust',1.14,.54],
+ ok:['uiAccept',1,0],back:['uiBack',1,0]
+}
+const hornRate=car=>clamp(1.02+(1.85-getVehicle(car).dimensions.width)*.68,.87,1.14)
+const distanceGain=dist=>clamp(1-dist/120)/(1+(dist/19)**1.35)
 const host=window.chrome?.webview
 export const post=s=>host?.postMessage(s)
 // Lado reads a numeral before a unit as an ordinal in some short phrases.
@@ -77,7 +84,7 @@ export class AudioMix{
    return Math.abs(x)<.68?x:Math.sign(x)*(.68+.25*Math.tanh((Math.abs(x)-.68)/.25))
   })
   comp.connect(this.main).connect(a.destination)
-  for(const name of ['music','motor','other','surface','ground','crowd','spectator','horns','ui','sfx','assist','edgeBus','exitBus','speech','pilot']){
+  for(const name of ['music','motor','other','surface','ground','crowd','spectator','horns','carHorns','ui','sfx','assist','edgeBus','exitBus','speech','pilot']){
    this[name]=a.createGain();this[name].connect(['ui','assist','edgeBus','exitBus','speech','pilot'].includes(name)?this.private:this.program)
   }
   this.lift=new Lift()
@@ -135,6 +142,7 @@ export class AudioMix{
  set(param,v,t=.042){if(!Number.isFinite(v))return;if(param.last===v)return;param.last=v;param.setTargetAtTime(v,this.ctx.currentTime,t)}
  apply(){
   for(const [name,key] of Object.entries({sfx:'effects',surface:'tyre',motor:'engine',other:'enemies',crowd:'amb',spectator:'fansVol',horns:'hornVol',ui:'uiVol',assist:'beacon',ground:'groundVol',edgeBus:'edgeVol',exitBus:'exitVol',speech:'voice',pilot:'copilot'}))this.set(this[name].gain,(this.c[key]??(key==='hornVol'?45:0))/100)
+  this.set(this.carHorns.gain,(this.c.carHornVol??55)/100)
  }
  stream(index){
   if(this.sender){this.program.disconnect(this.sender);this.sender.disconnect();this.sender.onaudioprocess=null;this.sender=null}
@@ -258,7 +266,7 @@ export class AudioMix{
   const a=this.ctx,s=a.createBufferSource(),g=a.createGain(),p=a.createStereoPanner()
   s.buffer=b;s.loop=loop;g.gain.value=vol;p.pan.value=clamp(pan,-1,1);s.playbackRate.value=rate
   s.connect(g).connect(p).connect(this[channel]);s.start(0,loop?Math.random()*b.duration:0)
-  if(this.demo&&!loop&&channel==='ground')this.demoSounds.push(s)
+  if(this.demo&&!loop&&(channel==='ground'||channel==='carHorns'))this.demoSounds.push(s)
   return {s,g,p}
  }
  loop(id,key,channel,vol,rate=1,pan=0){
@@ -271,7 +279,10 @@ export class AudioMix{
   if(!o&&vol>.0004&&this.buffers[key]){o=this.loops[id]=this.play(key,channel,0,rate,pan,true);if(o)o.key=key}
   if(o){
    o.active=true
-   this.set(o.g.gain,clamp(vol,0,2),.052);this.set(o.s.playbackRate,clamp(rate,.25,3),.038);this.set(o.p.pan,clamp(pan,-1,1))
+   const fast=channel==='other'
+   this.set(o.g.gain,clamp(vol,0,2),fast?.024:.052)
+   this.set(o.s.playbackRate,clamp(rate,.25,3),fast?.019:.038)
+   this.set(o.p.pan,clamp(pan,-1,1),fast?.018:.042)
   }
  }
  tone(freq,duration,vol,pan=0,ch='assist',end=freq,delay=0,sustain=0){
@@ -353,10 +364,13 @@ export class AudioMix{
   }else if(d.id==='grip'){
    this.tyreLoad(clamp(1-Math.abs(x-1.6)/1.4),.6,1,1)
    if(x>3.1)this.stopPreview()
-  }else if(d.id==='traffic'){
-   const along=(x-2)*12
-   this.opponent('previewCar',{rpm:4750,car:defaultVehicleId},0,{along,across:-3.5,range:Math.hypot(along,3.5),closing:-12*Math.sign(along)},1)
+  }else if(d.id==='traffic'||d.id==='trafficRight'){
+   const along=(x-2)*16,across=d.id==='traffic'?-3.5:3.5
+   this.opponent('previewCar',{rpm:4750,car:defaultVehicleId,v:35},0,{along,across,range:Math.hypot(along,across),closing:-16*Math.sign(along)},1,16)
    if(x>4)this.stopPreview()
+  }else if(d.id==='horn'){
+   if(!d.played){this.play('carHorn','carHorns',.92,hornRate(this.c.car));d.played=true}
+   if(x>.6)this.stopPreview()
   }else if(d.id==='guide'){
    if(x>=(d.at||0)){
     this.guidePulse(x<.84?-.81:x<1.53?0:.81);d.at=x+.32
@@ -373,8 +387,21 @@ export class AudioMix{
   this.tone(716+m*332,.165,.074+m*.119,clamp(pos*1.35,-1,1),'assist',657+m*194)
  }
  click(kind='ok'){
-  // Short, harmonically related UI sounds. Navigation chimes use a different register.
-  const pan=kind==='left'?-.42:kind==='right'?.42:0
+  const [key,rate,pan]=menuCues[kind]
+  if(this.menuClick){
+   // Fade the previous tail at key repeat speed, without delaying the next click.
+   this.set(this.menuClick.g.gain,0,.003)
+   this.menuClick.s.stop(this.ctx.currentTime+.016)
+   this.menuClick=null
+  }
+  if(!this.c.uiVol)return
+  const o=this.play(key,'ui',.76,rate,pan)
+  if(o){
+   this.menuClick=o
+   o.s.onended=()=>{o.p.disconnect();if(this.menuClick===o)this.menuClick=null}
+   return
+  }
+  // Keep the first menu accessible while the compressed assets decode.
   if(kind==='back'){
    this.tone(429,.21,.128,0,'ui',272,0,.026)
    this.tone(216,.15,.087,-.12,'ui',145,.016,.03)
@@ -426,6 +453,29 @@ export class AudioMix{
   this.horn=null
   s.stop();p.disconnect();space?.disconnect()
  }
+ signalCar(game,b,twice=false){
+  if(this.signal||!this.c.carHornVol||!game.go||game.done||b.done||b.time||b.service)return
+  if(b!==game.p&&relative(game.p,b).range>=52)return
+  const o=this.play(twice?'carDouble':'carHorn','carHorns',0,hornRate(b.car))
+  if(!o)return
+  this.signal=Object.assign(o,{game,b})
+  o.s.onended=()=>{if(this.signal===o)this.signal=null;o.p.disconnect();o.space?.disconnect()}
+ }
+ updateSignal(game,warning){
+  const o=this.signal
+  if(!o)return
+  const b=o.b
+  if(o.game!==game||b.service||b.done||b.time||!this.c.carHornVol){
+   this.signal=null;o.s.stop();o.p.disconnect();o.space?.disconnect();return
+  }
+  if(b===game.p){this.set(o.g.gain,warning?.32:.92,.009);return}
+  // Follow the car throughout a double tap. Never replay a missed signal after a warning.
+  const r=relative(game.p,b)
+  if(warning||game.p.service||this.horn)o.silent=true
+  this.spatial(o,r,'carHorns')
+  this.set(o.p.pan,clamp(r.across*.84/Math.max(3,r.range),-.66,.66),.018)
+  this.set(o.g.gain,o.silent?0:1.28*clamp(1-r.range/52)/(1+r.range/28),.008)
+ }
  spectators(g,game,t,duck,cabin,warning){
   if(this.venue!==game||game.time<this.fanTime){
    this.stopHorn()
@@ -434,7 +484,7 @@ export class AudioMix{
   this.fanTime=game.time
   const excited=game.time<game.cheerUntil
   const clear=game.go&&!warning&&game.time>=game.sayUntil&&game.time>=game.exitUntil&&
-   !g.service&&!g.rev&&g.v>3&&(this.c.hornVol??45)>0
+   !g.service&&!g.rev&&g.v>3&&!this.signal&&(this.c.hornVol??45)>0
   if(this.horn)this.set(this.horn.g.gain,0,.025)
   const me=road(g.s,g.d),dir=me.h+g.yaw+(g.rev?Math.PI:0),sin=Math.sin(dir),cos=Math.cos(dir)
   for(const [i,p] of stands.entries()){
@@ -533,15 +583,49 @@ export class AudioMix{
   const level=clamp((load-.57)/.43)*roll
   this.loop('scrub','skid','surface',level*(.27+.16*squeal),.78+.48*level,-.18*steer)
  }
- opponent(id,b,i,r,duck){
-  // HRTF binaural placement with independent front/rear filtering for headphones.
+ trafficMix(p,ai,go,duck){
+  if(!this.c.enemies)return 0
+  // Count energy, not cars. A distant field should never drown out a pass at the door.
+  const cars=[]
+  let energy=0,peak=0
+  ai.forEach((b,i)=>{
+   if(b.done||b.time||b.service)return
+   const r=relative(p,b)
+   if(r.range>=120)return
+   const speed=Math.abs(b.v-p.v)
+   const near=1-smooth(r.range,5,28)
+   const pass=near*smooth(speed,2,11)
+   const weight=distanceGain(r.range)
+   energy+=weight*weight
+   peak=Math.max(peak,pass)
+   cars.push({i,b,r,speed,weight,pass})
+  })
+  for(const {i,b,r,speed,weight,pass} of cars){
+   const others=energy-weight*weight
+   const headroom=1/Math.sqrt(1+others*(.82-.55*pass))
+   // A puncture announcement can span an entire overtake. Keep the moving source
+   // while making space in the player's engine, music, wind and crowd instead.
+   const speech=duck+(1-duck)*pass*.33
+   const level=go?speech*(p.service?.76:1):duck*.48
+   this.opponent('bot'+i,b,i,r,headroom*level,speed,weight)
+  }
+  return go?peak*clamp(this.c.enemies/46):0
+ }
+ opponent(id,b,i,r,duck,speed,weight=distanceGain(r.range)){
   const {key,rate}=opponentSound(b.car,i,b.rpm,r)
-  const dist=r.range,behind=clamp(-r.along/5)
-  const gain=(1.03-.09*behind)*duck*clamp(1-dist/96)/(1+dist/12)
+  const dist=r.range,near=1-smooth(dist,5,28)
+  const rush=near*smooth(speed,2,16)
+  const gain=(1.73+.27*rush)*duck*weight
   const tag=id+key
-  const pan=clamp(r.across*.52/Math.max(3,dist),-.48,.48)
+  const pan=clamp(r.across*.97/Math.max(2.4,dist*.72),-.72,.72)
   this.loop(tag,key,'other',gain,rate,pan)
   this.spatial(this.loops[tag],r)
+  // Air displaced by a fast pass peaks at the side. No rush at matched speeds.
+  if(rush>.01){
+   const air=id+'air'
+   this.loop(air,'wind','other',gain*.36*rush,.93+clamp(speed/43)*.74+clamp(r.closing/180,-.22,.22),pan)
+   this.spatial(this.loops[air],r)
+  }
   if(b.skid>.15&&b.v>4){
    this.loop(id+'slide','skid','other',gain*.42*b.skid,.76+clamp(b.v/50)*.42,pan)
    this.spatial(this.loops[id+'slide'],r)
@@ -568,9 +652,10 @@ export class AudioMix{
    o.low=this.ctx.createBiquadFilter();o.low.type='lowpass';o.low.Q.value=.4
    o.g.disconnect();o.p.disconnect();o.g.connect(o.low).connect(o.space).connect(o.p).connect(this[bus])
   }
-  this.set(o.space.positionX,r.across*1.65,.035)
-  this.set(o.space.positionZ,-r.along,.035)
-  this.set(o.low.frequency,13500-10900*behind,.045)
+  const follow=bus==='horns'?.035:.017
+  this.set(o.space.positionX,r.across*1.65,follow)
+  this.set(o.space.positionZ,-r.along,follow)
+  this.set(o.low.frequency,13500-10900*behind,follow)
  }
  effect(k,n){
   if(k==='mechanic'){
@@ -590,7 +675,11 @@ export class AudioMix{
   const edge=run&&c.edge&&game.go?edgeWarning(g):null
   const focus=t<this.attention||!!edge
   const isLow=t<this.off&&!this.isLevel
-  this.set(this.music.gain,c.music/100*(this.demo?0:isLow?.26:focus?.46:paused?.24:run?1.08:.48)*[1,1.07,.53,.62,.65,.9,.72,.91,1.26,.49,.465][Math.max(this.musicId,0)],isLow||focus||this.demo?.025:.19)
+  const pilot=isLow&&this.pilotNow
+  const duck=pilot?.39:isLow?.47:focus?.77:1
+  const pass=run?this.trafficMix(g,game.ai,game.go,duck):0
+  this.updateSignal(run?game:null,isLow||focus)
+  this.set(this.music.gain,c.music/100*(1-.48*pass)*(this.demo?0:isLow?.26:focus?.46:paused?.24:run?1.08:.48)*[1,1.07,.53,.62,.65,.9,.72,.91,1.26,.49,.465][Math.max(this.musicId,0)],isLow||focus||this.demo||pass>.1?.025:.19)
   if(c.music>0&&this.musicId!==c.song)this.changeSong(c.song)
   if(c.music===0&&this.player)this.changeSong(-1)
   if(this.player?.paused&&this.ctx.state==='running')this.player.play().catch(()=>{})
@@ -599,8 +688,7 @@ export class AudioMix{
   this.set(this.motorPan.pan,rotation*c.turnPan*.0068,.105)
   this.set(this.echo.gain,run?.028+.14*clamp((Math.abs(g.d)-1.5)/7):.11)
   const vehicle=getVehicle(c.car)
-  const pilot=isLow&&this.pilotNow
-  const du=pilot?.39:isLow?.47:focus?.77:1
+  const du=duck*(1-.31*pass)
   if(!eng||!vehicle.audio.harmonics)this.silenceHarmonics()
   if(!eng||this.lastEngine!==vehicle.id||this.wasRacing!==run)this.lift.reset()
   this.lastEngine=vehicle.id;this.wasRacing=run
@@ -624,7 +712,7 @@ export class AudioMix{
   if(run){
    const v=Math.abs(g.v),wind=clamp(v/48),roll=clamp(v/12),r=game.rain,here=wrap(g.s)
    // Make room for the co-driver, but keep road and guidance signals intact.
-   const ambience=pilot?.42:isLow?.55:1
+   const ambience=(pilot?.42:isLow?.55:1)*(1-.35*pass)
    this.loop('wind','wind','crowd',wind*ambience*(cabin?.16:.36),.77+wind*.68)
    this.loop('rain','rain','crowd',r*ambience*(cabin?.38:.31),1)
    this.loop('wiper','wiper','crowd',r*ambience*(cabin?.42:.134),1.1)
@@ -635,9 +723,6 @@ export class AudioMix{
    this.loop('tyre','tyre','surface',g.skid*roll*.49*squeal*(focus?.73:1),.85+wind*.18,g.wheel*-.32)
    this.loop('brakes','skid','surface',g.brake*roll*.28*squeal,.53+.26*wind)
    if(g.puncture&&v>2&&t>(this.flat||0)){this.play('shift','surface',.39,.66,g.puncture*.83);this.flat=t+2.42/v}
-   game.ai.forEach((b,i)=>{
-    if(!b.done&&!b.time&&!b.service&&!g.service)this.opponent('bot'+i,b,i,relative(g,b),du)
-   })
    const pos=guide(g),m=Math.abs(pos)
    if(c.guide&&!g.service&&!g.rev&&t>=this.lastGuide&&game.go&&v>.66){
     this.guidePulse(pos)

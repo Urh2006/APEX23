@@ -34,7 +34,17 @@ export class Race{
   this.field=[this.p,...this.ai]
   this.fanRandom=randomStream(seed^0x5821a6)
   this.cheerUntil=0
+  this.nextRivalHorn=5;this.nextLocalHorn=0;this.nextPeerHorn=0
   this.onIncident=(kind,b)=>{
+   if(kind==='horn'){
+    if(this.time>=this.nextRivalHorn&&!this.p.service&&!this.p.ghost&&
+       this.time>=this.flatUntil&&this.time>=this.exitUntil&&
+       Math.abs(wrap(b.s-this.p.s+L/2)-L/2)<52){
+     this.nextRivalHorn=this.time+18
+     this.audio.signalCar?.(this,b,b.driver.risk>.8)
+    }
+    return
+   }
    // The sound and visual effects belong to this car, never shake the player's wheel.
    if(kind==='wall'){b.sparkUntil=this.time+.34;b.wallUntil=this.time+3}
    if(Math.abs(wrap(b.s-this.p.s+L/2)-L/2)<82)this.audio.incident?.(this.p,b,kind)
@@ -69,6 +79,15 @@ export class Race{
   }
  }
  get traffic(){return describeCars(this.p,this.ai,this.duel,this.time)}
+ honk(remote=false){
+  if(!this.go||this.done||remote&&!this.duel)return
+  const b=remote?this.ai[0]:this.p
+  const timer=remote?'nextPeerHorn':'nextLocalHorn'
+  if(b.service||b.done||b.time||this.time<this[timer])return
+  this[timer]=this.time+1.5
+  this.audio.signalCar?.(this,b)
+  if(this.duel&&!remote)this.link.send('horn')
+ }
  reportTraffic(){
   this.spotter.next=this.time+5
   this.reportUntil=this.time+Math.min(14,this.ai.length*3.1)

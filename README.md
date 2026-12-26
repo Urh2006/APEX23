@@ -6,6 +6,14 @@ Dostopna dirkaška igra za Windows x64. Igro lahko voziš po zvoku, z grafičnim
 
 **[Prenesi različico za Windows](https://github.com/Urh2006/APEX23/releases/latest)** in med prilogami izberi ZIP, ki se začne z APEX23-Windows. Razširi ga v prazno mapo s pravico pisanja. Zaženi **Apex23.exe** v glavni mapi. Potrebuješ .NET Framework 4.8 in Microsoft Edge WebView2 Runtime. Za sistemski govor v slovenščini priporočamo glas Microsoft Lado.
 
+## Zvok v 0.12.0
+
+Tekmece jasneje slišiš že za seboj. Med hitrim prehitevanjem se na strani avtomobila pridruži šum zraka. Med napovedjo o predrti gumi in med servisom lahko še vedno spremljaš, kdo pelje mimo. S **F9** odpri zvočne znake. Na mestih 9, 10 in 11 so prehitevanje po levi, po desni in avtomobilska troblja. Primer predvajaš z Enter.
+
+Po startu s **K** na kratko potrobiš. Tipko lahko spremeniš v Nastavitvah pod Upravljanje. V dvoboju oba potrebujeta vsaj 0.12.0 za izmenjavo zvoka troblje. Računalniški vozniki občasno potrobijo, ko jim kdo zapre pot ali ko obtičijo za počasnejšim avtomobilom.
+
+V meniju **Zvok in glasba** so Avtomobilske troblje neposredno pod Tekmeci. Začetna glasnost je 55 odstotkov. Zvoki menija imajo nove kratke klike za smeri ter različna znaka za potrditev in vrnitev. Glasnosti menija, motorjev in tribun ter obstoječe tipke in napredek se ohranijo.
+
 ## Dirke v 0.11.0
 
 V **Hitri dirki** s puščicama levo in desno v četrti vrstici izberi od enega do pet tekmecev. Privzeto so trije. Pojdi eno vrstico niže in odpri **Startno vrsto**. Vsak tekmec vozi drug avtomobil, tudi tvojega v seznamu ni. Tipka **T** med vožnjo prebere imena, avtomobile, položaj, razdaljo in težave. Nika, Jan, Leo, Sara in Rok se različno odločajo pri zaviranju in prehitevanju. Ob napaki lahko zdrsnejo ali trčijo. S poškodbami so mogoče tudi predrte gume in servis. V Karieri proti enemu tekmecu napreduješ z zmago, sicer tudi z drugim mestom.
@@ -58,7 +66,7 @@ Za gradnjo v Windows PowerShell potrebuješ prevajalnik C# iz .NET Framework 4.8
 - `node mix-test.mjs --recordings` z nameščenim FFmpeg preveri 20 motornih zank in tri vremenske posnetke ter oceni spremembo ravni motorjev in vremena med govorom. Ocena uporablja ciljne glasnosti pred filtri, prostorsko obdelavo in kompresijo. Razumljivost govora preveri še s slušalkami v dežju s petimi tekmeci.
 - `node loop-test.mjs --recordings` z nameščenim FFmpeg preveri stike zank motorja Subaru in spremembo povprečne ravni zvoka.
 - `./build.ps1` pripravi prenosni ZIP iz sledene vsebine in novega zaganjalnika v Launcher.cs. Pred izdajo uskladi VERSION, meni O igri, nogo in navodila. Nove datoteke najprej dodaj v Git.
-- Objavi stabilno oznako oblike v0.11.0 s priponko APEX23-Windows-0.11.0.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
+- Objavi stabilno oznako oblike v0.12.0 s priponko APEX23-Windows-0.12.0.zip. Pri naslednjih izdajah zamenjaj obe številki. ZIP dodaj pred objavo osnutka.
 - `./build.ps1 -Test -Live` po objavi dodatno preveri prenos z GitHuba in kontrolno vsoto.
 
 [Navodila](Navodila.txt) · [Instructions](Instructions.txt) · [Jeziki](JEZIKI.md) · [Avtorji in licence posnetkov](Posnetki.txt) · [Razvojni načrt](ROADMAP.md) · [Preglednica funkcij](FEATURES.md)

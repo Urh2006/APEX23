@@ -1,3 +1,15 @@
+APEX 23 — preizkusi različice 0.12.0 za Windows, 26. december 2026
+
+Zaganjalnik je prestal 30 preizkusov. Preverili smo 705 jezikovnih ključev v šestih jezikih, 1980 startnih vrst ter 99 krogov s pomagali brez trka v ograjo. Preverili smo tudi ohranitev zasedene tipke K, ločenih glasnosti in shranjenega napredka.
+
+V 27 simuliranih dirkah po dva kroga s petimi tekmeci smo zajeli vse tri proge, vremenske nastavitve in stopnje. Pet dogodkov je doseglo prag za trobljenje. Dva sta bila v dosegu igralca pred preverjanjem sočasnih zvočnih opozoril. V ločenem preizkusu na ravnini je voznik ob nenadni oviri potrobil, pri enaki hitrosti, ob prostem prehodu, na startu in ob vozilu s predrto gumo pa ne.
+
+V ločenem profilu Edge smo preverili vseh 63 zvočnih učinkov, menije v šestih jezikih, povečavo na 100, 150 in 225 odstotkov, F9, tipke, spremembo glasnosti, premor in dodelitev nove tipke za trobljo. Z mešalnikom igre smo pripravili stereo izhod pri 48 kHz za obe strani prehitevanja, servis, dež s petimi tekmeci, troblje in hitro menjavanje vrstic.
+
+Pri preizkusu predrte gume na makadamu smo vključili utišanje med govorom. Pri hitrosti igralca 8 m/s in tekmeca 31 m/s ter bočni razdalji treh metrov smo primerjali samo kanal tekmecev. V četrt sekunde okoli prehoda po levi je povprečna efektivna raven v levem kanalu zrasla s približno −29 na −17 dBFS. Meritev velja za ta primer in ne ocenjuje razumljivosti govora.
+
+Izmenjavo sporočil dvoboja smo preverili lokalno. Vožnje na dveh računalnikih, fizičnega volana, dejanskih bralnikov JAWS in NVDA ter poslušanja na igralčevih slušalkah nismo preverili.
+
 APEX 23 — preizkusi različice 0.11.0 za Windows, 23. december 2026
 
 V samodejnih preizkusih smo preverili 30 primerov zaganjalnika, 697 jezikovnih ključev v šestih jezikih in 99 krogov s pomagali brez trka v ograjo. Preizkus 1980 startnih vrst je preveril od enega do pet različnih tekmecev za vseh 11 vozil. Pri prenosu preizkusnega profila 0.10.0 smo preverili tudi tipke, barve, zgodovino, lastništvo, točke, nakup in ločen stari zapis.

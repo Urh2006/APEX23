@@ -54,7 +54,8 @@ export function startRival(driver,seed,i){
  b.driver=driver
  b.color=driver.color
  b.brain={rand,delay:.13+rand()*.28,aim:driver.x,pass:0,hold:0,judged:-1,until:-1,
-  error:0,variation:.98+rand()*.04,repair:0,stuck:0,wear:0,serviceCount:0,errors:0,walls:0}
+  error:0,variation:.98+rand()*.04,repair:0,stuck:0,wear:0,serviceCount:0,errors:0,walls:0,
+  blockedBy:null,blockedTime:0,hornWait:0}
  return b
 }
 
@@ -76,7 +77,7 @@ function plan(b,others,dt,rain,pace,level){
  const a=b.brain,d=b.driver,v=b.v
  const n=next(b.s),start=b.s+n.delta,turnId=Math.round(start)
  const loose=gravel(b.s+v*.45)
- let pressure=0,front=null,closest=Infinity,speedCap=Infinity
+ let pressure=0,front=null,closest=Infinity,speedCap=Infinity,boxed=false
  let left=true,right=true,offset=d.lane+line(b.s)*.56
  a.hold=Math.max(0,a.hold-dt)
  // Look behind as well as ahead before moving out. Keep the chosen side
@@ -95,6 +96,7 @@ function plan(b,others,dt,rain,pace,level){
  if(front&&closest<12+d.risk*10+Math.max(0,v-front.v)*1.8){
   const limitD=half(b.s)-1.65
   const canLeft=left&&front.d-3> -limitD,canRight=right&&front.d+3<limitD
+  boxed=!canLeft&&!canRight
   if(b.s>14&&v>9&&!a.hold&&(canLeft||canRight)){
    const side=canLeft&&canRight?(b.d<front.d?-1:1):canLeft?-1:1
    a.pass=clamp(front.d+side*3.18,-limitD,limitD)
@@ -135,14 +137,39 @@ function plan(b,others,dt,rain,pace,level){
  const caution=1-(1-d.risk)*(.045*rain+.023*Number(loose))
  const rate=pace*d.pace*caution*a.variation
  const speedScale=a.error?(a.error===2?1.37:1.08):rate
- return {speedScale,cap:Math.min(speedCap,b.puncture?16:Infinity),
+ return {speedScale,cap:Math.min(speedCap,b.puncture?16:Infinity),front,closest,boxed,
   gasLimit:clamp((rate-.55)*2.1,.52,1),aim:a.aim,lock,
   slide:a.error===1&&b.s>=start&&v>limit(b.s,rain)*.8}
 }
 
+// A pass cut short by hard braking, or a driver pinned behind a much slower car.
+// The same obstruction can prompt one reaction, even in a long queue.
+function checkBlock(b,control,dt,emit){
+ const a=b.brain,{front,closest,boxed,cap,clearSpeed}=control
+ const eligible=front&&b.s>90&&b.v>9&&!b.ghost&&!b.puncture&&!a.error&&
+  !front.rev&&!front.puncture&&front.v>4&&closest>4.5&&closest<14&&
+  Math.abs(front.d-b.d)<1.86&&clearSpeed>cap+5
+ const id=eligible?(front.driver?.num??0):null
+ if(a.blockedBy!==id){a.blockedTime=0;a.reacted=false;a.blockedBy=id}
+ if(!eligible||a.reacted)return
+ const forced=a.hold>0&&b.v-front.v>3&&b.brake>.6&&clearSpeed>b.v-1
+ const stuck=boxed&&clearSpeed>front.v+9
+ if(!forced&&!stuck){a.blockedTime=0;return}
+ a.blockedTime+=dt
+ const impatient=b.driver.risk
+ if(a.blockedTime>=(forced?.32-.14*impatient:2.1-.55*impatient)){
+  a.reacted=true
+  if(a.hornWait<=0){
+   a.hornWait=45
+   emit('horn',b)
+  }
+ }
+}
+
 export function runRival(b,dt,rain,pace,others,level,damage,remaining,emit){
  const a=b.brain
- if(b.service){repair(b,dt);return}
+ a.hornWait=Math.max(0,a.hornWait-dt)
+ if(b.service){a.blockedBy=null;repair(b,dt);return}
  if((a.delay-=dt)>0)return
  if(b.puncture||b.damage>=80){
   a.repair+=dt
@@ -158,6 +185,7 @@ export function runRival(b,dt,rain,pace,others,level,damage,remaining,emit){
  drive(b,input,{car:b.car,autoSteer:true,autoBrake:true,automatic:true,damage},rain,dt,k=>{
   if(k==='hit'){a.walls++;a.error=0;emit('wall',b)}
  },control)
+ checkBlock(b,control,dt,emit)
  // Hard off-track running and repeated slides can damage a loaded tyre.
  if(damage&&!b.puncture){
   const rough=b.tyres.includes(2)

@@ -10,7 +10,7 @@ import {
 
 /**
  * @typedef {{kind: 'ready', circuit: number, car: string, color: number, knownVehicle: boolean}} PeerReadyMessage
- * @typedef {{kind: 'control', event: 'ready' | 'pause' | 'resume' | 'leave' | 'go' | 'again'}} PeerControlMessage
+ * @typedef {{kind: 'control', event: 'ready' | 'pause' | 'resume' | 'leave' | 'go' | 'again' | 'horn'}} PeerControlMessage
  * @typedef {{kind: 'impact', severity: number, zone: number, side: number}} PeerImpactMessage
  * @typedef {{kind: 'telemetry', values: number[]}} PeerTelemetryMessage
  * @typedef {PeerReadyMessage | PeerControlMessage | PeerImpactMessage | PeerTelemetryMessage} PeerMessage
@@ -21,7 +21,7 @@ import {
 const READY_RE = /^ready\|([0-2])\|([a-z0-9][a-z0-9-]{0,47})(?:\|([0-6]))?$/
 const LEGACY_INDEX_RE = /^[0-4]$/
 const IMPACT_RE = /^impact\|(\d{1,2})\|(-?[12])\|(-?1)$/
-const CONTROL_EVENTS = new Set(['ready', 'pause', 'resume', 'leave', 'go', 'again'])
+const CONTROL_EVENTS = new Set(['ready', 'pause', 'resume', 'leave', 'go', 'again', 'horn'])
 
 /**
  * Encode a duel readiness message using the stable vehicle ID and selected paint index.

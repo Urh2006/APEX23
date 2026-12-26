@@ -163,3 +163,9 @@ APEX 23 0.11.0 · tribune, poškodbe in Mercedes-AMG GT R
 Učinke trobelj, žvižga in motorja V8 smo ustvarili za igro z orodjem OpenAI Sound. Posnetka smo razrezali, prilagodili višino in glasnost ter pripravili zanke s prelivanjem. To je zvočna upodobitev motorja V8. Vozilo ni bilo posneto v živo.
 
 hornOne, hornTwo, hornTrio, hornCrowd in fanWhistle so kratki odzivi s tribun. amgStart in amgPop sta zagon in izpuh ob spustu plina. amgIdle, amgMid in amgHigh so zanke za 900, 3000 in 5700 vrtljajev na minuto. Učinka flatBeat in metalSlide sestavljajo predelani izseki učinkov shift, grit, skid in bang iz obstoječe zbirke igre.
+
+APEX 23 0.12.0 · meniji in avtomobilske troblje
+
+Z orodjem OpenAI Sound smo za igro ustvarili zvoke menija in avtomobilskih trobelj. Izseke smo skrajšali, filtrirali, prilagodili višino in glasnost ter povezali v kratke znake. uiUp in uiDown ločita premikanje po seznamu, uiAdjust označuje spremembo vrednosti, uiAccept in uiBack pa potrditev in vrnitev.
+
+carHorn in carDouble sta enojni in dvojni pritisk na trobljo. Gre za igralni upodobitvi, ki se po višini prilagodita vozilu. Ob prehitevanju se motorjem pridruži obstoječi posnetek wind. Položaj in jakost igra sproti izračuna iz gibanja avtomobilov.

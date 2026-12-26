@@ -1,7 +1,19 @@
 APEX 23 — RALLYCROSS
-Game demo for Windows x64, version 0.11.0
+Game demo for Windows x64, version 0.12.0
 
 The complete Slovenian manual is in Navodila.txt. This file covers the essentials in English.
+
+NEW IN 0.12.0
+
+Rival engines are clearer as they approach from behind, pass on either side and pull away. Fast passes have a brief rush of air. You can still hear nearby cars during a puncture announcement and while your car is being serviced.
+
+Press F9, then End and Up four times to select Overtaking on the left. Press Enter to listen or repeat. Move down once for Overtaking on the right, then down again for Car horn.
+
+Tap K after the start to honk. Holding the key does not repeat the sound. To reassign it, open Settings and Controls. Horn comes after Service and tyre change. If K was already assigned, the game keeps your binding and chooses a free key for the horn. Both players need 0.12.0 or later to hear each other’s horns in a duel.
+
+An opponent may honk when forced to brake hard while attempting a pass or when boxed in behind a much slower car. Rivals can also honk at each other. Simply following another car does not trigger a horn. Co-driver calls and edge warnings take priority.
+
+In Settings, Sound and music, Opponents is row 7. Car horns follows in row 8, initially at 55 percent. Adjust with Left and Right in steps of five percentage points. Zero silences car horns independently of engines and crowd horns. Menu sounds is row 13. Up and Down have distinct pitches, Left and Right have directional clicks, and confirm and back use rising and falling pairs of notes. Your existing menu and opponent volumes are preserved.
 
 NEW IN 0.11.0
 
@@ -29,7 +41,7 @@ Menus and information are read by your screen reader when one is running. NVDA a
 
 INSTALLING AND UPDATING
 
-Extract the whole APEX23-Windows-0.11.0.zip into its own empty folder that you can write to. Run Apex23.exe in the main folder. The game needs Microsoft Edge WebView2 Runtime and .NET Framework 4.8. On start the launcher checks GitHub for a newer stable release. If there is one, use Tab and Enter to choose Yes to download, verify and install it, or No to play the current version. Escape cancels a download. Without a connection the game starts locally. Use the --offline parameter to skip the check.
+Extract the whole APEX23-Windows-0.12.0.zip into its own empty folder that you can write to. Run Apex23.exe in the main folder. The game needs Microsoft Edge WebView2 Runtime and .NET Framework 4.8. On start the launcher checks GitHub for a newer stable release. If there is one, use Tab and Enter to choose Yes to download, verify and install it, or No to play the current version. Escape cancels a download. Without a connection the game starts locally. Use the --offline parameter to skip the check.
 
 The game files are in the Game folder. Do not change files in Game or Previous, and do not keep your own files there. After an update you can run the previous version from the Previous folder. Automatic updates replace only the Game folder. A new outer launcher comes only with a new complete ZIP from https://github.com/Urh2006/APEX23/releases/latest.
 
@@ -45,7 +57,7 @@ KEYS
 
 The keys below are the default positions on a US keyboard. The game names the key that is printed on your own keyboard. You can change every key in Settings, Controls.
 
-Up arrow throttle. Down arrow brake. Left and right arrows steer. A shift up. Z shift down. V reverse. Space handbrake. T opponent positions. S speed. D gear and revs. F track position. C view. R back on track. P service and tyre change. B repeat section. G gearbox type. O next corner. I full status. Comma and full stop music volume, M music on and off, N next song, H house music.
+Up arrow throttle. Down arrow brake. Left and right arrows steer. A shift up. Z shift down. V reverse. Space handbrake. T opponent positions. S speed. D gear and revs. F track position. C view. R back on track. P service and tyre change. K horn. B repeat section. G gearbox type. O next corner. I full status. Comma and full stop music volume, M music on and off, N next song, H house music.
 
 F1 help. F2 speech. F3 direction. F4 co-driver. F5 contrast. F6 profile. F7 repeat. F8 read screen. F9 audio cues. F10 track and car. F11 full screen. Escape pauses while driving.
 

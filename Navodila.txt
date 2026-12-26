@@ -1,5 +1,17 @@
 APEX 23 — RALLYCROSS
-Igralni demo za Windows x64, različica 0.11.0
+Igralni demo za Windows x64, različica 0.12.0
+
+NOVO V RAZLIČICI 0.12.0
+
+Motor tekmeca zdaj jasneje slišiš že pri približevanju od zadaj. Ob hitrem prehitevanju zaslišiš tudi kratek šum zraka na strani avtomobila. Ko tekmec odpelje naprej, se zvok oddaljuje. Med obvestilom o predrti gumi se zvok bližnjega avtomobila manj utiša. Med tvojim servisom še vedno slišiš avtomobile, ki vozijo mimo.
+
+Pritisni F9 in nato End. S štirimi pritiski na puščico gor izbereš Prehitevanje po levi. Pritisni Enter za poslušanje. Vrstico niže je Prehitevanje po desni, še eno niže Avtomobilska troblja. Z Enter lahko vsak primer ponoviš. Escape se vrne v prejšnji meni.
+
+Po startu s tipko K na kratko potrobiš. Držanje tipke ne ponavlja zvoka. V Nastavitvah odpri Upravljanje. Vrstica Troblja je takoj pod vrstico Servis in menjava gume. Če si K prej dodelil drugi funkciji, igra tvojo izbiro obdrži in troblji poišče prosto tipko. V dvoboju za medsebojno trobljenje oba potrebujeta različico 0.12.0 ali novejšo.
+
+Tekmec lahko enkrat ali dvakrat kratko potrobi, če mora pri poskusu prehitevanja močno zavreti ali če obtiči za počasnejšim avtomobilom in ima obe strani zaprti. To velja tudi med računalniškimi vozniki. Samo bližina ni dovolj. Med napovedjo sovoznika in opozorilom ob robu se troblja tekmeca umakne.
+
+V glavnem meniju odpri Nastavitve, nato Zvok in glasba. V sedmi vrstici so Tekmeci. Takoj pod njimi so Avtomobilske troblje, privzeto 55 odstotkov. Levo in desno spremenita glasnost za pet odstotnih točk. Če jo nastaviš na nič, še vedno slišiš motorje. Navijaške fanfare imajo svojo nastavitev. V trinajsti vrstici so Zvoki menija. Gor je višji klik, dol nižji. Pri spreminjanju vrednosti se zvok oglasi levo ali desno. Ob potrditvi se drugi ton dvigne, ob vrnitvi se spusti. Obstoječa glasnost tekmecev in menija se ohrani.
 
 NOVO V RAZLIČICI 0.11.0
 
@@ -55,7 +67,7 @@ Popravljeno je preverjanje posodobitev v sistemu Windows. Če uporabljaš preizk
 
 POSODOBITVE OD RAZLIČICE 0.5.1
 
-Razširi celoten paket APEX23-Windows-0.11.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
+Razširi celoten paket APEX23-Windows-0.12.0.zip v svojo prazno mapo, v katero lahko pišeš. Zaženi Apex23.exe v glavni mapi. Zaganjalnik ob zagonu preveri zadnjo stabilno izdajo na GitHubu. Če je novejša, s tipkama Tab in Enter izberi Da za prenos, preverjanje in namestitev ali Ne za igro s trenutno različico. Med prenosom lahko pritisneš Escape za preklic. Če ni povezave, se igra zažene lokalno. Za zagon brez preverjanja uporabi parameter --offline.
 
 Datoteke igre so v mapi Game. V njej in v mapi Previous ne spreminjaj datotek in vanju ne shranjuj svojih posnetkov. Po posodobitvi lahko prejšnjo različico ročno zaženeš iz mape Previous z Apex23.exe. Pred tem zapri igro. Za posodobitev samega zunanjega zaganjalnika ali prehod z 0.4 prenesi nov celoten ZIP na https://github.com/Urh2006/APEX23/releases/latest.
 
@@ -85,7 +97,7 @@ Na primer, na suhem Lydden Hillu se prvi dolgi desni na makadamu zoži. Sovoznik
 
 TEKMECI IN TRKI
 
-Sovoznik pred startom opiše najbližjega tekmeca. Med vožnjo v presledkih med navodili opozori na bližnji avto, njegovo stran in razdaljo. »Zadaj levo, pet metrov« pomeni, da je avto za tabo in levo od tebe. »Desno ob tebi« pomeni, da sta približno vzporedna. »Naravnost spredaj« pomeni, da je avto pred tabo v isti liniji. Razdalja je približna, merjena med središčema vozil po progi. Motorji se prostorsko premikajo, od zadaj so bolj zamolkli. S F9 izberi Prehitevanje, da slišiš prihod zadaj in prehod po levi. Glasnost motorjev je pod Zvok in glasba, Tekmeci.
+Sovoznik pred startom opiše najbližjega tekmeca. Med vožnjo v presledkih med navodili opozori na bližnji avto, njegovo stran in razdaljo. »Zadaj levo, pet metrov« pomeni, da je avto za tabo in levo od tebe. »Desno ob tebi« pomeni, da sta približno vzporedna. »Naravnost spredaj« pomeni, da je avto pred tabo v isti liniji. Razdalja je približna, merjena med središčema vozil po progi. Motorji se prostorsko premikajo, od zadaj so bolj zamolkli. S F9 izberi Prehitevanje po levi ali Prehitevanje po desni. Glasnost motorjev je pod Zvok in glasba, Tekmeci.
 
 T prebere trenutno razporeditev vseh tekmecev na progi od najbližjega do najbolj oddaljenega. Med vožnjo ga lahko prekine pomembno navodilo. Za branje pri miru odpri premor in izberi Preberi stanje. T deluje tudi ob izključenih samodejnih napovedih. Če si T že uporabil za drugo funkcijo, poglej v Nastavitve, Upravljanje, Položaj tekmecev.
 
@@ -117,7 +129,7 @@ V Nastavitvah, Zvok in glasba so zaporedoma za Učinki tri nove možnosti. Navij
 
 V menijih zaslišiš ob premiku navzgor višji in ob premiku navzdol nižji kratek zvok. Levo in desno se zvok premakne na ustrezno stran. Potrditev ima svetlejši akord, Escape pa padajoč zvok.
 
-F9 odpre govoreči meni Zvočni znaki. Najdeš ga tudi v glavnem meniju pod Dostopnost. Med dirko F9 najprej ustavi vožnjo. S puščicama gor in dol izberi primer in pritisni Enter. Če želiš isti primer ponoviti, znova pritisni Enter. Primeri ne spreminjajo nastavitev vožnje. V meniju so po vrsti konec ovinka, levi rob, desni rob, asfalt in makadam, trava levo, trava desno, prostorska smer, meja oprijema in prehitevanje. Na koncu sta še Zvok in glasba ter Nazaj. Escape te vrne v prejšnji meni. Če si bil prej na progi, se odpre premor. Na Nadaljuj pritisni Enter in spet drži plin.
+F9 odpre govoreči meni Zvočni znaki. Najdeš ga tudi v glavnem meniju pod Dostopnost. Med dirko F9 najprej ustavi vožnjo. S puščicama gor in dol izberi primer in pritisni Enter. Če želiš isti primer ponoviti, znova pritisni Enter. Primeri ne spreminjajo nastavitev vožnje. V meniju so po vrsti konec ovinka, levi rob, desni rob, asfalt in makadam, trava levo, trava desno, prostorska smer, meja oprijema, prehitevanje po levi, prehitevanje po desni in avtomobilska troblja. Na koncu sta še Zvok in glasba ter Nazaj. Escape te vrne v prejšnji meni. Če si bil prej na progi, se odpre premor. Na Nadaljuj pritisni Enter in spet drži plin.
 
 Šola vožnje ponuja vsak ovinek posebej. Za vajo levega zavoja na Lydden Hillu izberi drugi ovinek, Devil’s Elbow. Z B ponoviš vajo med vožnjo. Po koncu vaje lahko izbereš Ponovi vožnjo ali Naslednji ovinek.
 
@@ -147,6 +159,7 @@ A prestavi navzgor. Y pod A na slovenski tipkovnici prestavi navzdol. Na angleš
 Prvi ročni ukaz izklopi samodejno prestavljanje. Če bi bili vrtljaji previsoki, menjalnik prestave ne zniža.
 G preklopi med samodejnim in ročnim prestavljanjem.
 T prebere razporeditev tekmecev okoli tebe.
+K na kratko potrobi.
 S pove hitrost, D prestavo in vrtljaje, F položaj ter podlago.
 O pove podatke o naslednjem ovinku. I pove trenutno stanje vožnje.
 C izmenjuje pogled za vozilom, iz kabine in od zgoraj.

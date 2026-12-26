@@ -1,5 +1,14 @@
 # Preglednica funkcij APEX 23
 
+## Novosti v 0.12.0
+
+| Opravilo | Dostop | Preverjanje |
+|---|---|---|
+| Prepoznaj stran prehitevanja | F9, vrstici 9 in 10 | Približevanje, prehod po levi in desni, oddaljevanje, napoved predrte gume in servis |
+| Potrobi ali poslušaj primer | Med vožnjo K, v F9 vrstica 11 | Blokirano prehitevanje, omejitev ponavljanja, premor in dvoboj |
+| Prilagodi troblje | Zvok in glasba, vrstica 8 | Ločeno od motorjev tekmecev in navijaških fanfar |
+| Razloči ukaze po zvoku | Zvok in glasba, vrstica 13 | Smeri, hitro ponavljanje, potrditev in vrnitev |
+
 ## Novosti v 0.11.0
 
 | Opravilo | Dostop | Preverjanje |
