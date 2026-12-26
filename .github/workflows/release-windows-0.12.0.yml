@@ -1,0 +1,80 @@
+name: Build and publish APEX 23 for Windows 0.12.0
+on:
+  push:
+    branches:
+      - release/windows-0.12.0
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'Urh2006/APEX23'
+    runs-on: windows-2025
+    timeout-minutes: 12
+    env:
+      GAME_SHA: 62c5f935ffa32c69c1c3818a48bc69ec2f5c78b5
+    steps:
+      - name: Fetch and verify the published game source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git init --quiet .
+          git config core.autocrlf true
+          git remote add origin https://github.com/Urh2006/APEX23.git
+          git fetch --no-tags --depth=1 origin main
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse FETCH_HEAD) -ne $env:GAME_SHA) { throw 'Unexpected source commit' }
+          git checkout --quiet --detach $env:GAME_SHA
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse 'HEAD^{tree}') -ne 'cc2cb9aae7dc10dda8664cb33a54133a4392c957') { throw 'Unexpected source tree' }
+          if ((Get-Content VERSION -Raw).Trim() -ne '0.12.0') { throw 'Unexpected version' }
+      - name: Test the launcher, game, languages and audio
+        shell: pwsh
+        run: .\build.ps1 -Test
+      - name: Build Windows ZIP
+        shell: pwsh
+        run: .\build.ps1
+      - name: Publish stable v0.12.0 with the Windows package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $latest = gh api repos/Urh2006/APEX23/releases/latest --jq .tag_name
+          if ($LASTEXITCODE -ne 0 -or $latest -ne 'v0.11.0') { throw 'Latest release changed' }
+          $main = gh api repos/Urh2006/APEX23/commits/main --jq .sha
+          if ($LASTEXITCODE -ne 0 -or $main -ne $env:GAME_SHA) { throw 'Main changed' }
+          $notes = @'
+          ## APEX 23 za Windows 0.12.0
+
+          - Tekmeca jasneje slišiš za seboj, ob svojem boku in med oddaljevanjem. Pri hitrem prehitevanju se na strani avta zasliši šum zraka. Tekmece slišiš tudi med obvestilom o predrti gumi in med servisom.
+          - S tipko K po startu na kratko potrobiš. Tipko lahko spremeniš v Nastavitvah pod Upravljanje. V dvoboju za medsebojno trobljenje oba posodobita igro.
+          - Tekmeci lahko potrobijo, če jim kdo med prehitevanjem zapre pot ali če obtičijo za počasnejšim avtomobilom. Med govornimi navodili in opozorili ob robu se troblja tekmeca umakne.
+          - V meniju Zvok in glasba je pod vrstico Tekmeci nova nastavitev Avtomobilske troblje. Privzeta glasnost je 55 odstotkov. Navijaške fanfare imajo svojo nastavitev.
+          - Novi menijski kliki ločijo smeri, potrditev in vrnitev. V meniju F9 so na mestih 9, 10 in 11 prehitevanje po levi, prehitevanje po desni in troblja. S puščicama izberi primer in pritisni Enter.
+
+          Za posodobitev zaženi Apex23.exe v glavni mapi. Za prvo namestitev prenesi APEX23-Windows-0.12.0.zip in ga v celoti razširi v prazno mapo. Igra ohrani profil, napredek in dosedanje tipke.
+
+          ## English
+
+          Rivals are easier to hear during passes, puncture alerts and service. Tap K to honk. Blocked drivers may honk occasionally. Adjust Car horns below Opponents. F9 lets you hear passes on both sides and the horn. Menu clicks now distinguish directions, confirm and back. Both players need 0.12.0 or later to exchange horn signals in a duel.
+
+          ## Deutsch
+
+          Gegner sind beim Überholen, bei Reifenpannen und im Service besser zu hören. Mit K hupst du. Blockierte Fahrer hupen gelegentlich. Unter Gegner findest du Autohupen. Mit F9 kannst du beide Überholrichtungen und die Hupe anhören. Neue Menütöne unterscheiden Richtungen, Bestätigen und Zurück. Für Hupen im Duell benötigen beide die neue Version.
+
+          ## Italiano
+
+          Gli avversari si sentono meglio durante i sorpassi, gli avvisi di foratura e le riparazioni. Premi K per suonare il clacson. Anche i piloti bloccati a volte suonano. Regola il volume sotto Avversari. Con F9 ascolti i sorpassi da entrambi i lati e il clacson. Nuovi suoni per direzioni, conferma e ritorno. Per il clacson nei duelli entrambi devono aggiornare il gioco.
+
+          ## Français
+
+          Les adversaires sont plus audibles pendant les dépassements, les alertes de crevaison et les réparations. Appuyez sur K pour klaxonner. Un pilote bloqué peut aussi klaxonner. Réglez le volume sous Adversaires. Avec F9, écoutez les dépassements des deux côtés et le klaxon. Les menus distinguent les directions, la validation et le retour. Pour les klaxons en duel, les deux joueurs doivent mettre à jour le jeu.
+
+          ## Español
+
+          Se oye mejor a los rivales al adelantar, durante los avisos de pinchazo y en las reparaciones. Pulsa K para tocar el claxon. Los pilotos bloqueados pueden pitar. Ajusta el volumen debajo de Rivales. F9 permite escuchar adelantamientos por ambos lados y el claxon. Los menús distinguen las direcciones, la confirmación y la vuelta atrás. Para oír el claxon en duelo, ambos jugadores deben actualizar el juego.
+          '@
+          $path = Join-Path $env:RUNNER_TEMP 'release.md'
+          Set-Content -LiteralPath $path -Value $notes -Encoding utf8NoBOM
+          gh release create v0.12.0 APEX23-Windows-0.12.0.zip --repo Urh2006/APEX23 --target $env:GAME_SHA --title "APEX 23 za Windows 0.12.0" --notes-file $path --latest
+          if ($LASTEXITCODE -ne 0) { throw 'Release failed' }
